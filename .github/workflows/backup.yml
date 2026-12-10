@@ -1,0 +1,34 @@
+# Daily database backup (Supabase's free plan has no backups of its own).
+# Needs one GitHub secret: SUPABASE_DB_URL  — see SETUP.md, step 7.
+name: Database backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # every day at 02:17 UTC
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+      - name: Dump the database
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "::error::Add the SUPABASE_DB_URL secret first (SETUP.md, step 7)"; exit 1; fi
+          mkdir backup
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage \
+            --file "backup/dose-$(date -u +%Y-%m-%d).sql"
+          gzip backup/*.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dose-db-backup-${{ github.run_number }}
+          path: backup/
+          retention-days: 14
