@@ -1,0 +1,99 @@
+import { publicClient } from "@/lib/supabase/public";
+import { isConfigured } from "@/lib/env";
+
+export type Row = Record<string, any>;
+
+const empty = <T,>(v: T) => v;
+
+export async function getSettings(): Promise<Row> {
+  if (!isConfigured()) return {};
+  const { data } = await publicClient().from("site_settings").select("*").eq("id", 1).maybeSingle();
+  return data ?? {};
+}
+
+export async function getNews(): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  const { data } = await publicClient().from("news_items").select("*").eq("is_active", true).order("sort_order");
+  return data ?? [];
+}
+
+export async function getAreas(featuredOnly = false): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  let q = publicClient().from("areas").select("*").eq("is_published", true).order("sort_order");
+  if (featuredOnly) q = q.eq("is_featured", true);
+  const { data } = await q;
+  return data ?? [];
+}
+
+export async function getDevelopers(featuredOnly = false): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  let q = publicClient()
+    .from("developers")
+    .select("*, projects(count)")
+    .eq("is_published", true)
+    .order("sort_order");
+  if (featuredOnly) q = q.eq("is_featured", true);
+  const { data } = await q;
+  return (data ?? []).map((d: Row) => ({ ...d, project_count: d.projects?.[0]?.count ?? 0 }));
+}
+
+export type ProjectFilters = {
+  q?: string; area?: string; developer?: string; status?: string; budget?: string; sort?: string;
+  page?: number; perPage?: number; featured?: boolean; excludeId?: string;
+};
+
+const PROJECT_LIST = "*, developer:developers(slug,name_en,name_ar), area:areas(slug,name_en,name_ar)";
+
+export async function getProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]; total: number }> {
+  if (!isConfigured()) return empty({ rows: [], total: 0 });
+  const perPage = f.perPage ?? 9;
+  const page = Math.max(1, f.page ?? 1);
+  let q = publicClient().from("projects").select(PROJECT_LIST, { count: "exact" }).eq("is_published", true);
+
+  if (f.featured) q = q.eq("is_featured", true);
+  if (f.status && f.status !== "all") q = q.eq("status", f.status);
+  if (f.excludeId) q = q.neq("id", f.excludeId);
+  if (f.area) {
+    const { data: a } = await publicClient().from("areas").select("id").eq("slug", f.area).maybeSingle();
+    q = q.eq("area_id", a?.id ?? "00000000-0000-0000-0000-000000000000");
+  }
+  if (f.developer) {
+    const { data: d } = await publicClient().from("developers").select("id").eq("slug", f.developer).maybeSingle();
+    q = q.eq("developer_id", d?.id ?? "00000000-0000-0000-0000-000000000000");
+  }
+  if (f.q) {
+    const term = f.q.replace(/[%,()]/g, " ").trim();
+    if (term) q = q.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
+  }
+  if (f.budget) {
+    const [min, max] = f.budget.split("-").map(Number);
+    if (!Number.isNaN(min)) q = q.gte("price_from", min);
+    if (max) q = q.lte("price_from", max);
+  }
+  if (f.sort === "price_asc") q = q.order("price_from", { ascending: true, nullsFirst: false });
+  else if (f.sort === "price_desc") q = q.order("price_from", { ascending: false, nullsFirst: false });
+  else q = q.order("sort_order").order("created_at", { ascending: false });
+
+  const { data, count } = await q.range((page - 1) * perPage, page * perPage - 1);
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export async function getProject(slug: string): Promise<Row | null> {
+  if (!isConfigured()) return null;
+  const { data } = await publicClient()
+    .from("projects")
+    .select("*, developer:developers(*), area:areas(slug,name_en,name_ar), units:project_units(*), plans:project_payment_plans(*)")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+  if (!data) return null;
+  data.units = (data.units ?? []).sort((a: Row, b: Row) => a.sort_order - b.sort_order);
+  data.plans = (data.plans ?? []).sort((a: Row, b: Row) => a.sort_order - b.sort_order);
+  return data;
+}
+
+export function mediaUrl(path: string | null | undefined) {
+  if (!path) return "";
+  if (/^https?:\/\//.test(path)) return path;
+  return `${process.env.SUPABASE_URL}/storage/v1/object/public/media/${path}`;
+}

@@ -1,0 +1,107 @@
+export const LOCALES = ["en", "ar"] as const;
+export type Locale = (typeof LOCALES)[number];
+/** Language the site opens in. Change to "ar" to make Arabic the default. */
+export const DEFAULT_LOCALE: Locale = "en";
+
+export function isLocale(v: string): v is Locale {
+  return (LOCALES as readonly string[]).includes(v);
+}
+export const dirOf = (l: Locale) => (l === "ar" ? "rtl" : "ltr");
+
+/** Pick the right language column: L(row, "name", "ar") → row.name_ar (falls back to English). */
+export function L(row: Record<string, unknown> | null | undefined, field: string, locale: Locale): string {
+  if (!row) return "";
+  const v = row[`${field}_${locale}`] as string | undefined;
+  return (v && v.trim()) || (row[`${field}_en`] as string) || "";
+}
+
+export function lines(text: string | null | undefined): string[] {
+  return (text ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
+export function formatPrice(n: number | null | undefined, locale: Locale) {
+  if (n == null) return "—";
+  const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0 });
+  return locale === "ar" ? `${fmt.format(n)} ج.م` : `EGP ${fmt.format(n)}`;
+}
+
+const en = {
+  latest: "Latest",
+  home: "Home", projects: "Projects", developers: "Developers", about: "About us", contact: "Contact us",
+  talkToAdvisor: "Talk to an advisor", switchLang: "عربي",
+  area: "Area", anyArea: "All areas", propertyType: "Property type", anyType: "Any type",
+  developer: "Developer", anyDeveloper: "All developers", search: "Search", apply: "Apply",
+  searchPlaceholder: "Project or developer name",
+  browseByArea: "Browse by area", allAreas: "All areas",
+  featuredProjects: "Featured projects", selectedThisSeason: "Selected this season", viewAllProjects: "View all projects",
+  devsKicker: "Developers", devsTitle: "The names behind the buildings",
+  devsBody: "Every developer we list is reviewed for delivery record before their projects reach you.",
+  allDevelopers: "All developers", projectsCount: "projects",
+  aboutKicker: "About Dose", ctaTitle: "Not sure where to start?", ctaAsk: "Ask us.",
+  bookCall: "Book a call", sendMessage: "Send a message",
+  explore: "Explore", follow: "Follow", rights: "All rights reserved.",
+  startingFrom: "Starting from", downPayment: "Down payment", installments: "Installments", years: "yrs",
+  all: "All", status_new_launch: "New launch", status_under_construction: "Under construction", status_ready: "Ready to move",
+  showing: "Showing", of: "of", noProjects: "No projects match these filters yet.",
+  projectsIntro: "Every project here is reviewed by our advisors. Filter by area, developer or budget, then talk to us about the ones that fit.",
+  cantFind: "Can't find the right fit?", cantFindBody: "Tell us your budget and area. An advisor will shortlist projects for you.",
+  by: "by", delivery: "Delivery", landArea: "Land area", acres: "acres", unitTypes: "Unit types", upTo: "Up to", from: "From",
+  overview: "Overview", unitsPrices: "Units & prices", paymentPlans: "Payment plans", amenities: "Amenities", location: "Location",
+  partnerDetails: "Partner details", unitType: "Unit type", bedrooms: "Bedrooms", size: "Size",
+  pricesNote: "Prices are indicative and set by the developer. Confirm current availability with an advisor.",
+  down: "down", over: "over", brochure: "Download brochure", masterPlan: "Master plan", photos: "photos",
+  partnersOnly: "Partners only", partnersTitle: "Full pricing, availability and documents",
+  partnersBody: "Signed-in partners see the live price list, unit inventory, commission terms and the developer's documents.",
+  partnerSignIn: "Partner sign in", openInDashboard: "Open in dashboard",
+  unitsAvailable: "Units available", pricePerM2: "Price per m²", commission: "Commission", documents: "Documents",
+  allByDeveloper: "All projects by this developer", similar: "Similar projects",
+  interested: "Interested in this project?", leaveNumber: "Leave your number and an advisor will call you back.",
+  fullName: "Full name", phone: "Phone number", email: "Email", message: "Message", bestTime: "Best time to call",
+  morning: "Morning", afternoon: "Afternoon", evening: "Evening", any: "Any",
+  requestCall: "Request a call", whatsapp: "WhatsApp", call: "Call",
+  thanks: "Thank you. An advisor will contact you shortly.", formError: "Please enter your name and phone number.",
+  pageAwaitingDesign: "This page is ready for its design.",
+  contactTitle: "Contact us", contactBody: "Send us a message and an advisor will get back to you.", send: "Send",
+};
+export type Dict = typeof en;
+
+const ar: Dict = {
+  latest: "الأحدث",
+  home: "الرئيسية", projects: "المشروعات", developers: "المطورون", about: "من نحن", contact: "تواصل معنا",
+  talkToAdvisor: "تحدث مع مستشار", switchLang: "English",
+  area: "المنطقة", anyArea: "كل المناطق", propertyType: "نوع العقار", anyType: "أي نوع",
+  developer: "المطور", anyDeveloper: "كل المطورين", search: "بحث", apply: "تطبيق",
+  searchPlaceholder: "اسم المشروع أو المطور",
+  browseByArea: "تصفح حسب المنطقة", allAreas: "كل المناطق",
+  featuredProjects: "مشروعات مميزة", selectedThisSeason: "مختارات هذا الموسم", viewAllProjects: "كل المشروعات",
+  devsKicker: "المطورون", devsTitle: "الأسماء وراء المباني",
+  devsBody: "نراجع سجل التسليم لكل مطور قبل أن تصل مشروعاته إليك.",
+  allDevelopers: "كل المطورين", projectsCount: "مشروعات",
+  aboutKicker: "عن دوز", ctaTitle: "لا تعرف من أين تبدأ؟", ctaAsk: "اسألنا.",
+  bookCall: "احجز مكالمة", sendMessage: "أرسل رسالة",
+  explore: "استكشف", follow: "تابعنا", rights: "جميع الحقوق محفوظة.",
+  startingFrom: "يبدأ من", downPayment: "المقدم", installments: "التقسيط", years: "سنوات",
+  all: "الكل", status_new_launch: "إطلاق جديد", status_under_construction: "تحت الإنشاء", status_ready: "استلام فوري",
+  showing: "عرض", of: "من", noProjects: "لا توجد مشروعات مطابقة حالياً.",
+  projectsIntro: "كل مشروع هنا راجعه مستشارونا. صفِّ حسب المنطقة أو المطور أو الميزانية، ثم تحدث معنا عن المناسب لك.",
+  cantFind: "لم تجد ما يناسبك؟", cantFindBody: "أخبرنا بميزانيتك والمنطقة، وسيختار لك مستشار المشروعات المناسبة.",
+  by: "من", delivery: "التسليم", landArea: "مساحة الأرض", acres: "فدان", unitTypes: "أنواع الوحدات", upTo: "حتى", from: "من",
+  overview: "نظرة عامة", unitsPrices: "الوحدات والأسعار", paymentPlans: "خطط السداد", amenities: "المرافق", location: "الموقع",
+  partnerDetails: "تفاصيل الشركاء", unitType: "نوع الوحدة", bedrooms: "غرف النوم", size: "المساحة",
+  pricesNote: "الأسعار استرشادية ويحددها المطور. تأكد من التوفر الحالي مع مستشار.",
+  down: "مقدم", over: "على", brochure: "تحميل الكتيب", masterPlan: "المخطط العام", photos: "صورة",
+  partnersOnly: "للشركاء فقط", partnersTitle: "الأسعار الكاملة والتوفر والمستندات",
+  partnersBody: "يرى الشركاء المسجلون قائمة الأسعار المحدثة والوحدات المتاحة وشروط العمولة ومستندات المطور.",
+  partnerSignIn: "دخول الشركاء", openInDashboard: "افتح في لوحة الشركاء",
+  unitsAvailable: "الوحدات المتاحة", pricePerM2: "سعر المتر", commission: "العمولة", documents: "المستندات",
+  allByDeveloper: "كل مشروعات هذا المطور", similar: "مشروعات مشابهة",
+  interested: "مهتم بهذا المشروع؟", leaveNumber: "اترك رقمك وسيتصل بك مستشار.",
+  fullName: "الاسم الكامل", phone: "رقم الهاتف", email: "البريد الإلكتروني", message: "الرسالة", bestTime: "أفضل وقت للاتصال",
+  morning: "صباحاً", afternoon: "ظهراً", evening: "مساءً", any: "أي",
+  requestCall: "اطلب مكالمة", whatsapp: "واتساب", call: "اتصال",
+  thanks: "شكراً لك. سيتواصل معك مستشار قريباً.", formError: "من فضلك أدخل الاسم ورقم الهاتف.",
+  pageAwaitingDesign: "هذه الصفحة جاهزة لتصميمها.",
+  contactTitle: "تواصل معنا", contactBody: "أرسل لنا رسالة وسيرد عليك أحد مستشارينا.", send: "إرسال",
+};
+
+export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

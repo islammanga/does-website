@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { dict, dirOf, isLocale, type Locale } from "@/lib/i18n";
+import { getNews, getSettings } from "@/lib/data";
+import { isConfigured } from "@/lib/env";
+import { Ticker } from "@/components/site/Ticker";
+import { Header, Footer, FloatingContact } from "@/components/site/Chrome";
+import "../../site.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { default: "Dose Investment", template: "%s · Dose Investment" },
+  description: "Real estate investment advisory.",
+};
+
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Josefin+Sans:wght@300;400&family=Manrope:wght@400;500;600&display=swap";
+
+export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+  const t = dict(locale);
+  const [settings, news] = await Promise.all([getSettings(), getNews()]);
+
+  return (
+    <html lang={locale} dir={dirOf(locale)}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href={FONTS} />
+      </head>
+      <body>
+        {!isConfigured() && (
+          <div style={{ background: "#b4553d", color: "#fff", padding: "10px 20px", fontSize: 14 }}>
+            The database is not connected yet. Add the Supabase keys (SETUP.md, step 4).
+          </div>
+        )}
+        <Ticker items={news} locale={locale} t={t} />
+        <Header locale={locale} t={t} />
+        <main>{children}</main>
+        <Footer locale={locale} t={t} s={settings} />
+        <FloatingContact locale={locale} t={t} s={settings} />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,229 @@
+/**
+ * ADMIN PORTAL — what can be edited, and how.
+ * To add a field to a form: add the column in Supabase (SQL), then add one line here.
+ */
+
+export type FieldType =
+  | "text" | "textarea" | "number" | "boolean" | "select" | "ref"
+  | "image" | "images" | "file" | "private-files" | "readonly";
+
+export type Field = {
+  name: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  help?: string;
+  options?: { value: string; label: string }[];
+  ref?: { table: string; label: string };
+  dir?: "rtl" | "ltr";
+  half?: boolean; // sits side by side with the next half field
+  group?: string; // heading above this field
+};
+
+export type Resource = {
+  key: string;
+  table: string;
+  title: string;
+  singular: string;
+  idField?: string;
+  singleton?: boolean;
+  canCreate?: boolean;
+  canDelete?: boolean;
+  slugFrom?: string;
+  order: { column: string; ascending?: boolean };
+  list: { name: string; label: string; type?: "boolean" | "ref" | "date" | "badge" }[];
+  filterBy?: { field: string; label: string; refTable: string };
+  fields: Field[];
+};
+
+const STATUS = [
+  { value: "new_launch", label: "New launch" },
+  { value: "under_construction", label: "Under construction" },
+  { value: "ready", label: "Ready to move" },
+];
+const en = (name: string, label: string, type: FieldType = "text", extra: Partial<Field> = {}): Field[] => [
+  { name: `${name}_en`, label: `${label} (English)`, type, half: type === "text", ...extra },
+  { name: `${name}_ar`, label: `${label} (Arabic)`, type, half: type === "text", dir: "rtl", ...extra, required: false, group: undefined },
+];
+
+export const RESOURCES: Record<string, Resource> = {
+  projects: {
+    key: "projects", table: "projects", title: "Projects", singular: "project", slugFrom: "name_en",
+    canCreate: true, canDelete: true,
+    order: { column: "sort_order" },
+    list: [
+      { name: "name_en", label: "Name" }, { name: "area_id", label: "Area", type: "ref" },
+      { name: "status", label: "Status", type: "badge" }, { name: "is_featured", label: "Featured", type: "boolean" },
+      { name: "is_published", label: "Published", type: "boolean" },
+    ],
+    fields: [
+      ...en("name", "Project name", "text", { required: true, group: "Basics" }),
+      { name: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to create it from the English name.", half: true, dir: "ltr" },
+      { name: "status", label: "Status", type: "select", options: STATUS, half: true },
+      { name: "developer_id", label: "Developer", type: "ref", ref: { table: "developers", label: "name_en" }, half: true },
+      { name: "area_id", label: "Area", type: "ref", ref: { table: "areas", label: "name_en" }, half: true },
+      ...en("unit_types", "Unit types (short line)"),
+      ...en("description", "Description", "textarea"),
+      { name: "price_from", label: "Starting price (EGP)", type: "number", half: true, group: "Numbers" },
+      { name: "down_payment_pct", label: "Down payment from (%)", type: "number", half: true },
+      { name: "installment_years", label: "Installments up to (years)", type: "number", half: true },
+      { name: "delivery_year", label: "Delivery year", type: "number", half: true },
+      { name: "land_area_acres", label: "Land area (acres)", type: "number", half: true },
+      { name: "sort_order", label: "Order in lists (low first)", type: "number", half: true },
+      { name: "cover_image_url", label: "Cover photo", type: "image", group: "Photos & files" },
+      { name: "gallery", label: "Gallery photos", type: "images" },
+      { name: "brochure_url", label: "Brochure (PDF)", type: "file", half: true },
+      { name: "master_plan_url", label: "Master plan (image or PDF)", type: "file", half: true },
+      ...en("amenities", "Amenities — one per line", "textarea", { group: "Amenities & location" }),
+      ...en("nearby", "Nearby — one per line, like: Mall | 10 min", "textarea"),
+      { name: "latitude", label: "Map latitude", type: "number", half: true, help: "In Google Maps, right-click the spot and click the numbers to copy them." },
+      { name: "longitude", label: "Map longitude", type: "number", half: true },
+      { name: "is_featured", label: "Show on the home page", type: "boolean", group: "Visibility" },
+      { name: "is_published", label: "Published (visible on the website)", type: "boolean" },
+    ],
+  },
+  project_private: {
+    key: "project_private", table: "project_private", title: "Partner-only details", singular: "partner details",
+    idField: "project_id", order: { column: "project_id" }, list: [],
+    fields: [
+      { name: "units_available", label: "Units available", type: "number", half: true },
+      { name: "price_per_m2", label: "Price per m² (EGP)", type: "number", half: true },
+      { name: "commission_pct", label: "Commission (%)", type: "number", half: true },
+      { name: "payment_details", label: "Payment details", type: "textarea" },
+      { name: "internal_notes", label: "Internal notes", type: "textarea" },
+      { name: "documents", label: "Documents (price lists, contracts…)", type: "private-files", help: "Only signed-in partners can open these." },
+    ],
+  },
+  project_units: {
+    key: "project_units", table: "project_units", title: "Unit types & prices", singular: "unit type",
+    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    filterBy: { field: "project_id", label: "Project", refTable: "projects" },
+    list: [{ name: "project_id", label: "Project", type: "ref" }, { name: "type_en", label: "Unit type" }, { name: "price_from", label: "Starting price" }],
+    fields: [
+      { name: "project_id", label: "Project", type: "ref", ref: { table: "projects", label: "name_en" }, required: true },
+      ...en("type", "Unit type", "text", { required: true }),
+      { name: "bedrooms", label: "Bedrooms (e.g. 1 – 3)", type: "text", half: true },
+      { name: "price_from", label: "Starting price (EGP)", type: "number", half: true },
+      { name: "size_from", label: "Size from (m²)", type: "number", half: true },
+      { name: "size_to", label: "Size to (m²)", type: "number", half: true },
+      { name: "sort_order", label: "Order", type: "number", half: true },
+    ],
+  },
+  project_payment_plans: {
+    key: "project_payment_plans", table: "project_payment_plans", title: "Payment plans", singular: "payment plan",
+    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    filterBy: { field: "project_id", label: "Project", refTable: "projects" },
+    list: [{ name: "project_id", label: "Project", type: "ref" }, { name: "name_en", label: "Plan" }, { name: "down_payment_pct", label: "Down %" }, { name: "years", label: "Years" }],
+    fields: [
+      { name: "project_id", label: "Project", type: "ref", ref: { table: "projects", label: "name_en" }, required: true },
+      ...en("name", "Plan name", "text", { required: true }),
+      { name: "down_payment_pct", label: "Down payment (%)", type: "number", half: true },
+      { name: "years", label: "Years", type: "number", half: true },
+      ...en("note", "Note (shown when years is empty)"),
+      { name: "is_highlighted", label: "Highlight in gold (most chosen)", type: "boolean" },
+      { name: "sort_order", label: "Order", type: "number", half: true },
+    ],
+  },
+  developers: {
+    key: "developers", table: "developers", title: "Developers", singular: "developer", slugFrom: "name_en",
+    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    list: [{ name: "name_en", label: "Name" }, { name: "is_featured", label: "Featured", type: "boolean" }, { name: "is_published", label: "Published", type: "boolean" }],
+    fields: [
+      ...en("name", "Name", "text", { required: true }),
+      { name: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to create it from the English name.", dir: "ltr" },
+      ...en("description", "Short description", "textarea"),
+      { name: "logo_url", label: "Logo", type: "image" },
+      { name: "sort_order", label: "Order", type: "number", half: true },
+      { name: "is_featured", label: "Show on the home page", type: "boolean" },
+      { name: "is_published", label: "Published", type: "boolean" },
+    ],
+  },
+  areas: {
+    key: "areas", table: "areas", title: "Areas", singular: "area", slugFrom: "name_en",
+    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    list: [{ name: "name_en", label: "Name" }, { name: "is_featured", label: "Featured", type: "boolean" }, { name: "is_published", label: "Published", type: "boolean" }],
+    fields: [
+      ...en("name", "Name", "text", { required: true }),
+      { name: "slug", label: "Web address (slug)", type: "text", dir: "ltr", help: "Leave empty to create it from the English name." },
+      { name: "image_url", label: "Photo", type: "image" },
+      { name: "sort_order", label: "Order", type: "number", half: true },
+      { name: "is_featured", label: "Show in the home page area strip", type: "boolean" },
+      { name: "is_published", label: "Published", type: "boolean" },
+    ],
+  },
+  news_items: {
+    key: "news_items", table: "news_items", title: "News ticker", singular: "news line",
+    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    list: [{ name: "text_en", label: "Text" }, { name: "is_active", label: "Showing", type: "boolean" }],
+    fields: [
+      { name: "text_en", label: "Text (English)", type: "text", required: true },
+      { name: "text_ar", label: "Text (Arabic)", type: "text", dir: "rtl" },
+      { name: "link_url", label: "Link (optional)", type: "text", dir: "ltr", help: "Where a click goes, e.g. /en/projects/sample-project-1" },
+      { name: "sort_order", label: "Order", type: "number", half: true },
+      { name: "is_active", label: "Show in the ticker", type: "boolean" },
+    ],
+  },
+  leads: {
+    key: "leads", table: "leads", title: "Leads", singular: "lead", canDelete: true,
+    order: { column: "created_at", ascending: false },
+    list: [{ name: "created_at", label: "Received", type: "date" }, { name: "name", label: "Name" }, { name: "phone", label: "Phone" }, { name: "project_id", label: "Project", type: "ref" }, { name: "status", label: "Status", type: "badge" }],
+    fields: [
+      { name: "status", label: "Status", type: "select", options: [{ value: "new", label: "New" }, { value: "contacted", label: "Contacted" }, { value: "closed", label: "Closed" }] },
+      { name: "name", label: "Name", type: "readonly", half: true },
+      { name: "phone", label: "Phone", type: "readonly", half: true },
+      { name: "email", label: "Email", type: "readonly", half: true },
+      { name: "best_time", label: "Best time to call", type: "readonly", half: true },
+      { name: "unit_type", label: "Unit type", type: "readonly", half: true },
+      { name: "source_page", label: "Sent from page", type: "readonly", half: true },
+      { name: "message", label: "Message", type: "readonly" },
+    ],
+  },
+  settings: {
+    key: "settings", table: "site_settings", title: "Site settings", singular: "settings", singleton: true,
+    order: { column: "id" }, list: [],
+    fields: [
+      { name: "whatsapp_number", label: "WhatsApp number (with country code, e.g. 201001234567)", type: "text", dir: "ltr", group: "WhatsApp & call buttons", half: true },
+      { name: "phone_number", label: "Phone number for the call button", type: "text", dir: "ltr", half: true },
+      ...en("whatsapp_message", "WhatsApp first message"),
+      { name: "show_whatsapp", label: "Show the WhatsApp button", type: "boolean" },
+      { name: "show_call", label: "Show the call button", type: "boolean" },
+      { name: "email", label: "Email", type: "text", dir: "ltr", group: "Contact details" },
+      ...en("address", "Address"),
+      { name: "instagram_url", label: "Instagram link", type: "text", dir: "ltr", half: true, group: "Social links" },
+      { name: "facebook_url", label: "Facebook link", type: "text", dir: "ltr", half: true },
+      { name: "linkedin_url", label: "LinkedIn link", type: "text", dir: "ltr", half: true },
+      { name: "youtube_url", label: "YouTube link", type: "text", dir: "ltr", half: true },
+      ...en("hero_kicker", "Home: small line above the headline", "text", { group: "Home page" }),
+      ...en("hero_title", "Home: headline"),
+      ...en("hero_subtitle", "Home: text under the headline", "textarea"),
+      { name: "hero_image_url", label: "Home: big background photo", type: "image" },
+      ...en("about_title", "About: title", "text", { group: "About section" }),
+      ...en("about_body", "About: text", "textarea"),
+      { name: "about_image_url", label: "About: photo", type: "image" },
+      { name: "stat1_value", label: "Number 1 (e.g. 12)", type: "text", group: "Three numbers (About section)" },
+      ...en("stat1_label", "Number 1 label"),
+      { name: "stat2_value", label: "Number 2", type: "text" },
+      ...en("stat2_label", "Number 2 label"),
+      { name: "stat3_value", label: "Number 3", type: "text" },
+      ...en("stat3_label", "Number 3 label"),
+    ],
+  },
+};
+
+export const NAV = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/projects", label: "Projects" },
+  { href: "/admin/project_units", label: "Unit types & prices" },
+  { href: "/admin/project_payment_plans", label: "Payment plans" },
+  { href: "/admin/developers", label: "Developers" },
+  { href: "/admin/areas", label: "Areas" },
+  { href: "/admin/news_items", label: "News ticker" },
+  { href: "/admin/leads", label: "Leads" },
+  { href: "/admin/settings", label: "Site settings" },
+  { href: "/admin/users", label: "User accounts" },
+  { href: "/admin/activity", label: "Activity log" },
+];
+
+export function slugify(s: string) {
+  return s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 80);
+}

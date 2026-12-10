@@ -1,0 +1,37 @@
+"use client";
+import { useActionState } from "react";
+import { submitLead, type LeadState } from "@/lib/actions/leads";
+import type { Dict } from "@/lib/i18n";
+
+export function LeadForm({ t, projectId, unitTypes, source, withMessage = false }: {
+  t: Dict; projectId?: string; unitTypes?: string[]; source: string; withMessage?: boolean;
+}) {
+  const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, { ok: false });
+  if (state.ok) return <p className="notice" role="status">{t.thanks}</p>;
+  return (
+    <form action={action} className="form">
+      {state.error && <p className="notice err" role="alert">{t.formError}</p>}
+      <input type="hidden" name="project_id" value={projectId ?? ""} />
+      <input type="hidden" name="source_page" value={source} />
+      {/* spam trap: real people never fill this in */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
+      <label>{t.fullName}<input name="name" required autoComplete="name" /></label>
+      <label>{t.phone}<input name="phone" type="tel" required autoComplete="tel" dir="ltr" /></label>
+      {withMessage && <label>{t.email}<input name="email" type="email" autoComplete="email" dir="ltr" /></label>}
+      {unitTypes && unitTypes.length > 0 && (
+        <label>{t.unitType}
+          <select name="unit_type"><option value="">{t.any}</option>{unitTypes.map((u) => <option key={u}>{u}</option>)}</select>
+        </label>
+      )}
+      {!withMessage && (
+        <label>{t.bestTime}
+          <select name="best_time"><option>{t.morning}</option><option>{t.afternoon}</option><option>{t.evening}</option></select>
+        </label>
+      )}
+      {withMessage && <label>{t.message}<textarea name="message" rows={5} /></label>}
+      <button type="submit" className="btn btn-gold" disabled={pending} style={{ marginTop: 6 }}>
+        {withMessage ? t.send : t.requestCall}
+      </button>
+    </form>
+  );
+}
