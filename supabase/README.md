@@ -6,7 +6,7 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 |---|---|
 | `01-setup.sql` | ✅ Run in production |
 | `02-sample-data.sql` | ✅ Run in production (delete the `[Sample]` rows before launch) |
-| `03-api-grants.sql` | ⏳ **Not run yet.** Lets the website read the tables; until it runs, the site shows no data |
+| `03-api-grants.sql` | ✅ Run in production 2026-12-13 (fixed "permission denied" on every table) |
 
 ## Rules
 

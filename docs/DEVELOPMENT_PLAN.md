@@ -50,11 +50,11 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 1: Verify the base and set up the workflow (about 0.5 day)
 
-- [ ] **1.1 Local development works** *(2026-12-13: all routes load locally; blocked on running `supabase/03-api-grants.sql`, as pages show no data until then)*
+- [ ] **1.1 Local development works** *(2026-12-13: all routes load locally with real data after `03-api-grants.sql`)*
   - Clone the repo and run `npm install`. Create `.env.local` from `.env.example` with the three Supabase values, which you get from the owner privately.
   - Run `npm run dev` and `npm run preview` (the Cloudflare runtime).
   - **Done when:** `/en`, `/ar`, `/en/projects`, a project page, `/login`, `/admin` and `/dashboard` all work locally against the real database.
-- [ ] **1.2 Smoke-test production.** *(2026-12-13: all routes respond, `/ar` is RTL, `/admin` and `/dashboard` redirect to login. Found: no data shown because of missing grants; fix is `03-api-grants.sql`)* Go through each item below on the live URL.
+- [ ] **1.2 Smoke-test production.** *(2026-12-13: all routes respond, `/ar` is RTL, `/admin` and `/dashboard` redirect to login. Missing table grants fixed with `03-api-grants.sql`; live site now shows data. Still to check by hand: lead form, partner account, deactivated login, photo upload)* Go through each item below on the live URL.
   - **Done when:** every item passes. Log anything broken as a task in Phase 2.
   - Home shows the ticker, featured projects and developers. `/ar` is right-to-left.
   - The project enquiry form creates a row in **Admin → Leads**.
