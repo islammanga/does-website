@@ -70,19 +70,19 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 2: Remaining public pages (about 3–4 days, as designs arrive)
 
-- [ ] **2.1 Developers list:** apply the design to `src/app/(site)/[locale]/developers/page.tsx`. Include search by name and pagination (12 per page), like the Projects page.
-- [ ] **2.2 Developer detail page** (new): `/[locale]/developers/[slug]` with logo, description, and a grid of that developer's projects using `ProjectCard`.
+- [x] **2.1 Developers list:** *(2026-12-13: built in the existing style, marked `AWAITING DESIGN`)* apply the design to `src/app/(site)/[locale]/developers/page.tsx`. Include search by name and pagination (12 per page), like the Projects page.
+- [x] **2.2 Developer detail page** (new): *(2026-12-13: built in the existing style, marked `AWAITING DESIGN`)* `/[locale]/developers/[slug]` with logo, description, and a grid of that developer's projects using `ProjectCard`.
   - Update the developer links on Home, the project page and the Developers list to point here.
   - Add generic SEO metadata.
-- [ ] **2.3 About page:** apply the design.
+- [x] **2.3 About page:** apply the design. *(2026-12-13: built in the existing style; intro, story, 3 numbers, 3 values and team all editable in admin; `04-about-contact.sql`)*
   - Any text, images or stats the design adds become new `site_settings` columns. For repeating blocks such as team members or timeline items, add a new table with RLS and an admin resource.
   - **Done when:** every visible word is editable in the admin portal, in both languages.
-- [ ] **2.4 Contact page:** apply the design.
+- [x] **2.4 Contact page:** apply the design. *(2026-12-13: built in the existing style; office map, opening hours and intro editable in admin)*
   - Add a map of the office, using the same OpenStreetMap embed as the project page, from new `office_lat` and `office_lng` settings.
   - Add opening hours as a bilingual settings field.
-- [ ] **2.5 Area page** (optional, ask the owner): `/[locale]/areas/[slug]` with an area intro and its projects.
-- [ ] **2.6 Error pages:** branded `not-found.tsx` and `error.tsx` for the public site, in both languages.
-- [ ] **2.7 Arabic QA pass:** check every public page in `/ar`.
+- [x] ~~**2.5 Area page**~~ *(owner: not needed)* `/[locale]/areas/[slug]` with an area intro and its projects.
+- [x] **2.6 Error pages:** branded `not-found.tsx` and `error.tsx` for the public site, in both languages.
+- [x] **2.7 Arabic QA pass:** *(2026-12-13: 16 pages × 2 widths checked: no overflow, no clipped headings, no JS errors; numbers now use Arabic digits via `fmtNum`/`fmtPct`. Fixed the hidden spam field overflowing forms on mobile)* check every public page in `/ar`.
   - Mirrored layout and arrows, Arabic font, numbers and prices formatted for Arabic, no clipped headings.
   - **Done when:** there are screenshots of each page in both languages with no layout bugs.
 

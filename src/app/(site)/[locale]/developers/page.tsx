@@ -1,33 +1,87 @@
+// AWAITING DESIGN — built with the existing visual language (Projects page pattern).
 import Link from "next/link";
 import type { Metadata } from "next";
-import { dict, L, type Locale } from "@/lib/i18n";
-import { getDevelopers, mediaUrl } from "@/lib/data";
+import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
+import { getDevelopersPage, mediaUrl } from "@/lib/data";
+import { Pager } from "@/components/site/Pager";
 
-export const metadata: Metadata = { title: "Developers" };
+const PER_PAGE = 12;
 
-// Basic working version — replace the layout once this page is designed.
-export default async function DevelopersPage({ params }: { params: Promise<{ locale: Locale }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const t = dict((await params).locale);
+  return { title: t.developers, description: t.devsBody };
+}
+
+export default async function DevelopersPage({ params, searchParams }: {
+  params: Promise<{ locale: Locale }>; searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { locale } = await params;
+  const sp = await searchParams;
   const t = dict(locale);
-  const devs = await getDevelopers();
+  const p = `/${locale}`;
+  const q = (sp.q ?? "").trim();
+  const page = Math.max(1, Number(sp.page) || 1);
+  const { rows, total } = await getDevelopersPage({ q, page, perPage: PER_PAGE });
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const href = (n: number) => {
+    const u = new URLSearchParams();
+    if (q) u.set("q", q);
+    if (n > 1) u.set("page", String(n));
+    const s = u.toString();
+    return `${p}/developers${s ? `?${s}` : ""}`;
+  };
+
   return (
-    <section className="wrap" style={{ paddingBlock: "56px 0" }}>
-      <div className="crumbs"><Link href={`/${locale}`}>{t.home}</Link><span>/</span>{t.developers}</div>
-      <h1 style={{ fontSize: "clamp(44px, 5vw, 72px)", marginBottom: 48 }}>{t.developers}</h1>
-      <div className="cards">
-        {devs.map((d) => (
-          <Link key={d.id} href={`/${locale}/projects?developer=${d.slug}`} className="card">
-            <div className="photo" style={{ aspectRatio: "3 / 2", background: "var(--cream)", padding: 32 }}>
-              {d.logo_url ? <img src={mediaUrl(d.logo_url)} alt="" style={{ objectFit: "contain" }} /> : <span style={{ color: "#6b6455" }}>{L(d, "name", locale)}</span>}
-            </div>
-            <div className="card-body">
-              <div className="card-title">{L(d, "name", locale)}</div>
-              <div className="card-meta" style={{ marginTop: 6 }}>{d.project_count} {t.projectsCount}</div>
-              {L(d, "description", locale) && <p className="muted" style={{ fontSize: 14, margin: "10px 0 0" }}>{L(d, "description", locale)}</p>}
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <>
+      <section className="wrap page-head">
+        <div>
+          <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><b>{t.developers}</b></div>
+          <h1>{t.developers}</h1>
+        </div>
+        <p className="muted">{t.devsBody}</p>
+      </section>
+
+      <section className="filters">
+        <form className="wrap" action={`${p}/developers`} role="search">
+          <label><span className="label">{t.search}</span><input type="search" name="q" defaultValue={q} placeholder={t.searchDevelopers} /></label>
+          <button type="submit" className="btn btn-gold">{t.search}</button>
+        </form>
+      </section>
+
+      <section className="wrap toolbar">
+        <span className="label">{t.devsKicker}</span>
+        <span style={{ fontSize: 14, color: "var(--text-faint)" }}>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</span>
+      </section>
+
+      <section className="wrap" style={{ paddingTop: 32 }}>
+        {rows.length ? (
+          <div className="dev-cards">
+            {rows.map((d) => {
+              const logo = mediaUrl(d.logo_url);
+              return (
+                <Link key={d.id} href={`${p}/developers/${d.slug}`} className="dev-tile">
+                  <div className="logo-box">{logo ? <img src={logo} alt="" loading="lazy" /> : <span>{L(d, "name", locale)}</span>}</div>
+                  <div className="card-body">
+                    <div className="card-meta num">{fmtNum(d.project_count, locale)} {t.projectsCount}</div>
+                    <div className="card-title">{L(d, "name", locale)}</div>
+                    {L(d, "description", locale) && <p className="muted clamp-2">{L(d, "description", locale)}</p>}
+                    <span className="arrow" aria-hidden="true">→</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : <p className="empty">{t.noDevelopers}</p>}
+      </section>
+
+      <Pager page={page} pages={pages} href={href} t={t} />
+
+      <section className="wrap" style={{ marginTop: 96 }}>
+        <div className="locked cta-box">
+          <div><h2>{t.cantFind}</h2><p className="muted">{t.cantFindBody}</p></div>
+          <Link href={`${p}/contact`} className="btn btn-gold">{t.talkToAdvisor}</Link>
+        </div>
+      </section>
+    </>
   );
 }

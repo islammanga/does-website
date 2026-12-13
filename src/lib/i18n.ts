@@ -19,6 +19,17 @@ export function lines(text: string | null | undefined): string[] {
   return (text ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
 }
 
+/** Numbers in the visitor's digits: 12 → "١٢" in Arabic. Years etc.: pass { grouping: false } so 2027 isn't "2,027". */
+export function fmtNum(n: number | string | null | undefined, locale: Locale, o: { grouping?: boolean } = {}) {
+  if (n == null || n === "") return "—";
+  const v = Number(n);
+  if (Number.isNaN(v)) return String(n);
+  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2, useGrouping: o.grouping ?? true }).format(v);
+}
+/** 10 → "10%" / "١٠٪" */
+export const fmtPct = (n: number | string | null | undefined, locale: Locale) =>
+  n == null || n === "" ? "—" : `${fmtNum(n, locale)}${locale === "ar" ? "٪" : "%"}`;
+
 export function formatPrice(n: number | null | undefined, locale: Locale) {
   if (n == null) return "—";
   const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0 });
@@ -62,6 +73,15 @@ const en = {
   thanks: "Thank you. An advisor will contact you shortly.", formError: "Please enter your name and phone number.",
   pageAwaitingDesign: "This page is ready for its design.",
   contactTitle: "Contact us", contactBody: "Send us a message and an advisor will get back to you.", send: "Send",
+  searchDevelopers: "Developer name", noDevelopers: "No developers match this search.",
+  developerProjects: "Projects", noDeveloperProjects: "No published projects from this developer yet.",
+  areas: "Areas", address: "Address", hours: "Opening hours", visitUs: "Visit our office", directions: "Get directions",
+  reachUs: "Reach us directly", ourStory: "Our story", valuesKicker: "Our approach", teamKicker: "Team",
+  prevPage: "Previous page", nextPage: "Next page", pagination: "Pagination",
+  notFoundTitle: "We couldn't find that page.", notFoundBody: "The link may be old, or the project may no longer be listed.",
+  backHome: "Back to home", browseProjects: "Browse projects",
+  errorTitle: "Something went wrong on our side.", errorBody: "Please try again. If it keeps happening, call or message us.",
+  tryAgain: "Try again",
 };
 export type Dict = typeof en;
 
@@ -102,6 +122,15 @@ const ar: Dict = {
   thanks: "شكراً لك. سيتواصل معك مستشار قريباً.", formError: "من فضلك أدخل الاسم ورقم الهاتف.",
   pageAwaitingDesign: "هذه الصفحة جاهزة لتصميمها.",
   contactTitle: "تواصل معنا", contactBody: "أرسل لنا رسالة وسيرد عليك أحد مستشارينا.", send: "إرسال",
+  searchDevelopers: "اسم المطور", noDevelopers: "لا يوجد مطورون مطابقون لهذا البحث.",
+  developerProjects: "المشروعات", noDeveloperProjects: "لا توجد مشروعات منشورة لهذا المطور حالياً.",
+  areas: "المناطق", address: "العنوان", hours: "مواعيد العمل", visitUs: "زر مكتبنا", directions: "الاتجاهات",
+  reachUs: "تواصل معنا مباشرة", ourStory: "قصتنا", valuesKicker: "منهجنا", teamKicker: "الفريق",
+  prevPage: "الصفحة السابقة", nextPage: "الصفحة التالية", pagination: "التنقل بين الصفحات",
+  notFoundTitle: "لم نجد هذه الصفحة.", notFoundBody: "ربما الرابط قديم، أو لم يعد المشروع معروضاً.",
+  backHome: "العودة للرئيسية", browseProjects: "تصفح المشروعات",
+  errorTitle: "حدث خطأ من جهتنا.", errorBody: "من فضلك حاول مرة أخرى. إذا تكرر الأمر، اتصل بنا أو راسلنا.",
+  tryAgain: "حاول مرة أخرى",
 };
 
 export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

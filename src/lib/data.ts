@@ -37,6 +37,38 @@ export async function getDevelopers(featuredOnly = false): Promise<Row[]> {
   return (data ?? []).map((d: Row) => ({ ...d, project_count: d.projects?.[0]?.count ?? 0 }));
 }
 
+/** Developers list page: search by name (either language) and paginate. */
+export async function getDevelopersPage(f: { q?: string; page?: number; perPage?: number } = {}): Promise<{ rows: Row[]; total: number }> {
+  if (!isConfigured()) return { rows: [], total: 0 };
+  const perPage = f.perPage ?? 12;
+  const page = Math.max(1, f.page ?? 1);
+  let q = publicClient()
+    .from("developers")
+    .select("*, projects(count)", { count: "exact" })
+    .eq("is_published", true)
+    .order("sort_order")
+    .order("name_en");
+  const term = (f.q ?? "").replace(/[%,()]/g, " ").trim();
+  if (term) q = q.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
+  const { data, count } = await q.range((page - 1) * perPage, page * perPage - 1);
+  return {
+    rows: (data ?? []).map((d: Row) => ({ ...d, project_count: d.projects?.[0]?.count ?? 0 })),
+    total: count ?? 0,
+  };
+}
+
+export async function getDeveloper(slug: string): Promise<Row | null> {
+  if (!isConfigured()) return null;
+  const { data } = await publicClient().from("developers").select("*").eq("slug", slug).eq("is_published", true).maybeSingle();
+  return data ?? null;
+}
+
+export async function getTeam(): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  const { data } = await publicClient().from("team_members").select("*").eq("is_published", true).order("sort_order");
+  return data ?? [];
+}
+
 export type ProjectFilters = {
   q?: string; area?: string; developer?: string; status?: string; budget?: string; sort?: string;
   page?: number; perPage?: number; featured?: boolean; excludeId?: string;

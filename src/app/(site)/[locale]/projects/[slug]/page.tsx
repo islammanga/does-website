@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { dict, formatPrice, L, lines, type Locale } from "@/lib/i18n";
+import { dict, fmtNum, fmtPct, formatPrice, L, lines, type Locale } from "@/lib/i18n";
 import { getProject, getProjects, mediaUrl, type Row } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { LeadForm } from "@/components/site/LeadForm";
@@ -52,7 +52,7 @@ export default async function ProjectPage({ params }: Props) {
             <span className="tag">{t[`status_${pr.status}` as keyof typeof t]}</span>
             <h1 style={{ fontSize: "clamp(44px, 5.5vw, 80px)", lineHeight: 1 }}>{L(pr, "name", locale)}</h1>
             <div className="muted" style={{ marginTop: 14, fontSize: 15 }}>
-              {dev && <>{t.by} <Link href={`${p}/projects?developer=${dev.slug}`}>{L(dev, "name", locale)}</Link></>}
+              {dev && <>{t.by} <Link href={`${p}/developers/${dev.slug}`}>{L(dev, "name", locale)}</Link></>}
               {pr.area && <><span style={{ margin: "0 8px", color: "#5e574a" }}>|</span>{L(pr.area, "name", locale)}</>}
             </div>
           </div>
@@ -73,11 +73,11 @@ export default async function ProjectPage({ params }: Props) {
 
       <section className="wrap" style={{ paddingTop: 40 }}>
         <div className="facts">
-          {pr.delivery_year && <div><span>{t.delivery}</span><b className="num">{pr.delivery_year}</b></div>}
-          {pr.land_area_acres && <div><span>{t.landArea}</span><b className="num">{pr.land_area_acres} {t.acres}</b></div>}
+          {pr.delivery_year && <div><span>{t.delivery}</span><b className="num">{fmtNum(pr.delivery_year, locale, { grouping: false })}</b></div>}
+          {pr.land_area_acres && <div><span>{t.landArea}</span><b className="num">{fmtNum(pr.land_area_acres, locale)} {t.acres}</b></div>}
           {L(pr, "unit_types", locale) && <div><span>{t.unitTypes}</span><b>{L(pr, "unit_types", locale)}</b></div>}
-          {down != null && <div><span>{t.downPayment}</span><b className="num">{t.from} {down}%</b></div>}
-          {yrs ? <div><span>{t.installments}</span><b className="num">{t.upTo} {yrs} {t.years}</b></div> : null}
+          {down != null && <div><span>{t.downPayment}</span><b className="num">{t.from} {fmtPct(down, locale)}</b></div>}
+          {yrs ? <div><span>{t.installments}</span><b className="num">{t.upTo} {fmtNum(yrs, locale)} {t.years}</b></div> : null}
         </div>
       </section>
 
@@ -106,7 +106,7 @@ export default async function ProjectPage({ params }: Props) {
                     <tr key={u.id}>
                       <th scope="row" style={{ color: "var(--text-strong)", fontWeight: 600 }}>{L(u, "type", locale)}</th>
                       <td className="muted">{u.bedrooms}</td>
-                      <td className="muted num">{u.size_from ?? ""}{u.size_to ? ` – ${u.size_to}` : ""} m²</td>
+                      <td className="muted num">{u.size_from != null ? fmtNum(u.size_from, locale) : ""}{u.size_to ? ` – ${fmtNum(u.size_to, locale)}` : ""} {locale === "ar" ? "م²" : "m²"}</td>
                       <td className="end num" style={{ color: "var(--gold)", fontWeight: 600 }}>{formatPrice(u.price_from, locale)}</td>
                     </tr>
                   ))}
@@ -123,8 +123,8 @@ export default async function ProjectPage({ params }: Props) {
                 {plans.map((pl) => (
                   <div key={pl.id} className={`plan${pl.is_highlighted ? " hl" : ""}`}>
                     <div className="label" style={pl.is_highlighted ? { color: "var(--gold)" } : undefined}>{L(pl, "name", locale)}</div>
-                    <b className="num">{pl.down_payment_pct}% {t.down}</b>
-                    <div className="muted" style={{ fontSize: 14 }}>{pl.years ? `${t.over} ${pl.years} ${t.years}` : L(pl, "note", locale)}</div>
+                    <b className="num">{fmtPct(pl.down_payment_pct, locale)} {t.down}</b>
+                    <div className="muted" style={{ fontSize: 14 }}>{pl.years ? `${t.over} ${fmtNum(pl.years, locale)} ${t.years}` : L(pl, "note", locale)}</div>
                   </div>
                 ))}
               </div>
@@ -175,7 +175,7 @@ export default async function ProjectPage({ params }: Props) {
                   <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: "var(--text-strong)", lineHeight: 1.2 }}>{L(dev, "name", locale)}</div>
                   {L(dev, "description", locale) && <p className="muted" style={{ margin: "6px 0 0", fontSize: 15 }}>{L(dev, "description", locale)}</p>}
                 </div>
-                <Link href={`${p}/projects?developer=${dev.slug}`} className="link-line">{t.allByDeveloper}</Link>
+                <Link href={`${p}/developers/${dev.slug}`} className="link-line">{t.allByDeveloper}</Link>
               </div>
             </section>
           )}

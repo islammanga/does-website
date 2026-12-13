@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dict, L, type Locale } from "@/lib/i18n";
+import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
 import { getAreas, getDevelopers, getProjects, getSettings, mediaUrl } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 
@@ -69,8 +69,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
           <div className="dev-grid" style={{ flex: "2 1 560px" }}>
             {devs.map((d) => (
-              <Link key={d.id} href={`${p}/projects?developer=${d.slug}`} className="row-link">
-                <span><strong>{L(d, "name", locale)}</strong><span className="sub">{d.project_count} {t.projectsCount}</span></span>
+              <Link key={d.id} href={`${p}/developers/${d.slug}`} className="row-link">
+                <span><strong>{L(d, "name", locale)}</strong><span className="sub">{fmtNum(d.project_count, locale)} {t.projectsCount}</span></span>
                 <span className="arrow" style={{ color: "var(--gold-dark)", fontSize: 18 }}>→</span>
               </Link>
             ))}

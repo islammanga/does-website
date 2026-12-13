@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { dict, L, type Locale } from "@/lib/i18n";
+import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
 import { getAreas, getDevelopers, getProjects } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
+import { Pager } from "@/components/site/Pager";
 
 export const metadata: Metadata = { title: "Projects" };
 const PER_PAGE = 9;
@@ -77,7 +78,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
             </Link>
           ))}
         </div>
-        <span style={{ fontSize: 14, color: "var(--text-faint)" }}>{t.showing} {rows.length} {t.of} {total}</span>
+        <span style={{ fontSize: 14, color: "var(--text-faint)" }}>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</span>
       </section>
 
       <section className="wrap" style={{ paddingTop: 32 }}>
@@ -86,15 +87,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
         ) : <p className="empty">{t.noProjects}</p>}
       </section>
 
-      {pages > 1 && (
-        <nav className="pager wrap num" aria-label="Pagination">
-          {page > 1 && <Link href={qs({ page: String(page - 1) })} aria-label="Previous page">‹</Link>}
-          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-            <Link key={n} href={qs({ page: String(n) })} aria-current={n === page ? "page" : undefined}>{n}</Link>
-          ))}
-          {page < pages && <Link href={qs({ page: String(page + 1) })} aria-label="Next page">›</Link>}
-        </nav>
-      )}
+      <Pager page={page} pages={pages} href={(n) => qs({ page: String(n) })} t={t} />
 
       <section className="wrap" style={{ marginTop: 96 }}>
         <div className="locked" style={{ display: "flex", flexWrap: "wrap", gap: 24, justifyContent: "space-between", alignItems: "center" }}>

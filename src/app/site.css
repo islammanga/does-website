@@ -43,7 +43,7 @@ html[dir="rtl"] .kicker, html[dir="rtl"] .label { letter-spacing: 0; }
 .num { font-variant-numeric: tabular-nums; }
 .photo { background: var(--photo); color: #5e574a; display: flex; align-items: center; justify-content: center; font-size: 13px; overflow: hidden; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sr-only, .form .sr-only { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; border: 1px solid transparent; }
@@ -233,3 +233,76 @@ html[dir="rtl"] .card:hover .arrow, html[dir="rtl"] .row-link:hover .arrow { tra
 .fab a:hover { transform: translateY(-2px); }
 .fab .wa { background: var(--gold); color: var(--black); }
 .fab .tel { background: var(--black); border: 1px solid var(--gold); color: var(--gold); }
+
+/* ---------------------------------------------------------------------
+   Phase 2 pages: Developers, Developer, About, Contact, 404 / error.
+   Built only from the tokens above — no new colours or fonts.
+   --------------------------------------------------------------------- */
+.crumbs b { color: var(--text); font-weight: 400; }
+.page-head { padding-block: 56px 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.page-head h1 { font-size: clamp(44px, 5vw, 72px); }
+.page-head > p { margin: 0; max-width: 420px; }
+.lead { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.55; color: var(--text-muted); max-width: 760px; margin: 28px 0 0; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cta-box { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+.cta-box h2 { font-size: 40px; margin-bottom: 8px; }
+.cta-box p { margin: 0; }
+.cta-row { padding-block: 88px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: center; }
+.cta-row h2 { font-size: clamp(36px, 4.5vw, 56px); max-width: 680px; }
+
+/* Developers list */
+.filters form[role="search"] label:first-child { flex: 1 1 320px; }
+.dev-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 48px 32px; }
+.dev-tile { color: var(--text); display: flex; flex-direction: column; }
+.dev-tile:hover { color: var(--text); }
+.dev-tile .logo-box, .dev-hero .logo-box { background: var(--cream); color: #6b6455; display: flex; align-items: center; justify-content: center; text-align: center; padding: 28px; font-family: var(--font-display); font-size: 20px; }
+.dev-tile .logo-box { aspect-ratio: 3 / 2; transition: outline-color .2s ease; outline: 1px solid transparent; outline-offset: 4px; }
+.dev-tile:hover .logo-box, .dev-tile:focus-visible .logo-box { outline-color: var(--gold); }
+.dev-tile .logo-box img, .dev-hero .logo-box img { max-height: 100%; object-fit: contain; }
+.dev-tile .card-body { display: flex; flex-direction: column; flex: 1; }
+.dev-tile .card-body p { font-size: 14px; margin: 8px 0 0; }
+.dev-tile .arrow { color: var(--gold); margin-top: auto; padding-top: 12px; }
+.dev-tile:hover .arrow { transform: translateX(6px); }
+html[dir="rtl"] .dev-tile:hover .arrow { transform: scaleX(-1) translateX(6px); }
+
+/* Developer detail */
+.dev-hero { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; }
+.dev-hero .logo-box { width: 200px; height: 200px; flex: none; }
+.dev-hero > div:last-child { flex: 1 1 420px; }
+.dev-hero h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.05; }
+.dev-hero p { margin: 16px 0 0; max-width: 640px; font-size: 17px; }
+
+/* About */
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--line-light); }
+.values > div { padding-block: 32px 8px; padding-inline: 0 32px; }
+.values > div + div { padding-inline-start: 32px; border-inline-start: 1px solid var(--line-light); }
+.values span { font-family: var(--font-display); font-size: 22px; color: var(--gold-dark); }
+.values h3 { font-size: 30px; color: var(--black); margin: 12px 0; }
+.values p { margin: 0; font-size: 15px; }
+@media (max-width: 640px) { .values > div, .values > div + div { padding: 28px 0; border-inline-start: 0; border-bottom: 1px solid var(--line-light); } }
+.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 40px 32px; }
+.team figure { margin: 0; }
+.team .photo { aspect-ratio: 4 / 5; font-family: var(--font-display); font-size: 64px; color: var(--line); }
+.team figcaption { padding-block: 16px; border-bottom: 1px solid var(--line); }
+.team figcaption b { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 500; color: var(--text-strong); line-height: 1.2; }
+.team figcaption span { font-size: 13px; color: var(--text-faint); letter-spacing: .08em; text-transform: uppercase; }
+html[dir="rtl"] .team figcaption span { letter-spacing: 0; }
+
+/* Contact */
+.contact-list, .hours { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.contact-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.contact-list li > a, .contact-list li > span:last-child { font-family: var(--font-display); font-size: 26px; color: var(--text-strong); display: inline-flex; align-items: center; gap: 12px; text-align: end; }
+.contact-list li > a:hover { color: var(--gold); }
+.contact-list svg { color: var(--gold); flex: none; }
+.hours li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.hours li span:last-child { color: var(--gold); }
+@media (max-width: 640px) { .contact-list li > a, .contact-list li > span:last-child { font-size: 21px; text-align: start; } }
+
+/* 404 / error */
+.status-page { padding-block: 120px 40px; max-width: 860px; margin-inline: auto; text-align: center; }
+.status-page h1 { font-size: clamp(40px, 5.5vw, 76px); }
+.status-page p { margin: 20px auto 40px; max-width: 520px; font-size: 17px; }
+.status-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+/* Keyboard focus, visible on every link and button */
+a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }

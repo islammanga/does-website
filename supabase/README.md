@@ -7,6 +7,8 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `01-setup.sql` | ✅ Run in production |
 | `02-sample-data.sql` | ✅ Run in production (delete the `[Sample]` rows before launch) |
 | `03-api-grants.sql` | ✅ Run in production 2026-12-13 (fixed "permission denied" on every table) |
+| `04-about-contact.sql` | ✅ Run in production 2026-12-13 (About/Contact settings, `team_members` table) |
+| `05-sample-phase2.sql` | ✅ Run in production 2026-12-13 (optional `[Sample]` About/Contact text, team, 11 extra developers; replace before launch) |
 
 ## Rules
 
