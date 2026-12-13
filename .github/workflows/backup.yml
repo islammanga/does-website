@@ -27,7 +27,7 @@ jobs:
             --schema=public --schema=auth --schema=storage \
             --file "backup/dose-$(date -u +%Y-%m-%d).sql"
           gzip backup/*.sql
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dose-db-backup-${{ github.run_number }}
           path: backup/
