@@ -1,0 +1,197 @@
+# Dose Investment: development plan
+
+> **For the developer:** give this file to Claude Code at the start of each session, together with `CLAUDE.md` (project rules) and `README.md` (code map). Work through the phases in order. Finish each task's **Done when** checks before moving on, and tick the box.
+
+---
+
+## 0. Where the project stands today
+
+### Live setup
+
+| Part | Where | Status |
+|---|---|---|
+| Code | GitHub `islammanga/does-website` (branch `main`) | ✅ Uploaded |
+| Hosting | Cloudflare Worker **`does-website`**, which auto-deploys on every push to `main` | ✅ Builds green |
+| Address | `https://does-website.islam-rashad2799.workers.dev` | ⚠️ Confirm workers.dev is **enabled** |
+| Database | Supabase project `pasmjntrnrewzkukiuin` (EU West, free plan) | ✅ `01-setup.sql` + `02-sample-data.sql` run |
+| Keys in Cloudflare | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | ⚠️ Must be type **Secret**, and the old exposed `sb_secret_…hV3z7f9g` key must be deleted in Supabase |
+| Backups | `.github/workflows/backup.yml` (nightly) | ⏳ Needs the GitHub secret `SUPABASE_DB_URL` (SETUP.md, step 7) |
+
+### Stack
+- Next.js 15 (App Router, TypeScript, Server Components and Server Actions) with plain CSS (`src/app/site.css`). There is no Tailwind and no UI library.
+- Supabase: Postgres with row-level security, Auth (email and password, **sign-ups off**), and Storage (`media` bucket is public, `documents` bucket is private).
+- Cloudflare Workers via `@opennextjs/cloudflare`. Free plan limits: 3 MiB bundle (currently about 1.2 MiB) and 10 ms CPU per request.
+
+### Already built
+- **Public site, English and Arabic (RTL):**
+  - Home, Projects list (search, filters, status tabs, pagination) and Project detail (gallery, facts, units table, payment plans, amenities, map, locked partner box, enquiry form), all coded from the approved designs.
+  - Developers, About and Contact pages exist as *working placeholders* that still need their designs.
+  - News ticker, and WhatsApp and call floating buttons, all controlled from Site settings.
+- **Login:** `/login` only. There is no sign-up page. New auth users get an *inactive* profile.
+- **Admin portal** (`/admin`):
+  - A generic editor driven by `src/lib/admin/resources.ts`, covering projects (with partner-only details and private documents), unit types, payment plans, developers, areas, news ticker, leads and site settings.
+  - User accounts (create, change role, deactivate, reset password) and an activity log.
+- **Partner dashboard** (`/dashboard`): a "market map" table with members-only columns, and a project page with signed document links.
+
+### Known gaps (planned below)
+- Developers, About and Contact pages need their real designs.
+- The member market map has a basic table instead of the designed one. The reference design file is *"خريطة السوق العقاري - محدّثة.html"*; ask the project owner for it.
+- There is no map view, no lead email alerts, no password reset, no spam protection, no SEO files and no caching.
+
+---
+
+## How designs reach the developer
+
+Designs are made on a Claude design canvas, which only the owner can open. For each page, the owner exports the artboard (**Share → Export → HTML or PNG**) and adds it to the repo under `design/<page-name>/`. Claude Code then converts it using the existing tokens and classes in `site.css`.
+
+**Rule:** if a design is missing, build the page with the existing visual language and mark it `// AWAITING DESIGN` at the top of the file. Don't invent a new style.
+
+---
+
+## Phase 1: Verify the base and set up the workflow (about 0.5 day)
+
+- [ ] **1.1 Local development works** *(2026-12-13: all routes load locally; blocked on running `supabase/03-api-grants.sql`, as pages show no data until then)*
+  - Clone the repo and run `npm install`. Create `.env.local` from `.env.example` with the three Supabase values, which you get from the owner privately.
+  - Run `npm run dev` and `npm run preview` (the Cloudflare runtime).
+  - **Done when:** `/en`, `/ar`, `/en/projects`, a project page, `/login`, `/admin` and `/dashboard` all work locally against the real database.
+- [ ] **1.2 Smoke-test production.** *(2026-12-13: all routes respond, `/ar` is RTL, `/admin` and `/dashboard` redirect to login. Found: no data shown because of missing grants; fix is `03-api-grants.sql`)* Go through each item below on the live URL.
+  - **Done when:** every item passes. Log anything broken as a task in Phase 2.
+  - Home shows the ticker, featured projects and developers. `/ar` is right-to-left.
+  - The project enquiry form creates a row in **Admin → Leads**.
+  - Admin can create a **Partner** account. That account sees `/dashboard` and gets redirected away from `/admin`.
+  - A deactivated account can't sign in.
+  - Uploading a photo in Admin → Projects shows it on the public project page.
+- [ ] **1.3 Add CI checks.** *(workflow written 2026-12-13; tick after a deliberately broken commit fails it)* Add `.github/workflows/ci.yml`, which runs `npm ci`, `npm run typecheck` and `npm run build` on every push and pull request.
+  - **Done when:** a commit with a deliberate type error fails the check.
+- [x] **1.4 Track database changes.** Add `supabase/README.md` explaining that every future schema change is a new numbered file (`03-…sql`, `04-…sql`), run once in the Supabase SQL Editor, and never edited after it has run.
+- [ ] **1.5 Recommend making the GitHub repo private.** *(2026-12-13: repo is currently **public**)* The Cloudflare connection keeps working.
+
+---
+
+## Phase 2: Remaining public pages (about 3–4 days, as designs arrive)
+
+- [ ] **2.1 Developers list:** apply the design to `src/app/(site)/[locale]/developers/page.tsx`. Include search by name and pagination (12 per page), like the Projects page.
+- [ ] **2.2 Developer detail page** (new): `/[locale]/developers/[slug]` with logo, description, and a grid of that developer's projects using `ProjectCard`.
+  - Update the developer links on Home, the project page and the Developers list to point here.
+  - Add generic SEO metadata.
+- [ ] **2.3 About page:** apply the design.
+  - Any text, images or stats the design adds become new `site_settings` columns. For repeating blocks such as team members or timeline items, add a new table with RLS and an admin resource.
+  - **Done when:** every visible word is editable in the admin portal, in both languages.
+- [ ] **2.4 Contact page:** apply the design.
+  - Add a map of the office, using the same OpenStreetMap embed as the project page, from new `office_lat` and `office_lng` settings.
+  - Add opening hours as a bilingual settings field.
+- [ ] **2.5 Area page** (optional, ask the owner): `/[locale]/areas/[slug]` with an area intro and its projects.
+- [ ] **2.6 Error pages:** branded `not-found.tsx` and `error.tsx` for the public site, in both languages.
+- [ ] **2.7 Arabic QA pass:** check every public page in `/ar`.
+  - Mirrored layout and arrows, Arabic font, numbers and prices formatted for Arabic, no clipped headings.
+  - **Done when:** there are screenshots of each page in both languages with no layout bugs.
+
+**Done when (whole phase):** every page in the main menu matches its design at 1440 px and 390 px widths, in both languages.
+
+---
+
+## Phase 3: Projects page upgrades (about 2–3 days)
+
+- [ ] **3.1 Map view** on `/[locale]/projects`, using the grid/map toggle from the design.
+  - Use Leaflet (`leaflet`, `react-leaflet`) in a client component loaded with `dynamic(() => import(...), { ssr: false })`, so it doesn't add to the Worker's CPU time.
+  - Use free tiles (OpenStreetMap, or CARTO's dark style to match the brand) with the attribution shown.
+  - Each project with `latitude`/`longitude` gets a gold pin, and a click shows a small card. The view keeps the current filters.
+  - **Done when:** filters update the pins, and projects without coordinates are simply left out.
+- [ ] **3.2 Gallery lightbox** on the project page: click a photo to open it full screen, with keyboard arrows and Esc. Build it yourself with no heavy library, and include it in the RTL check.
+- [ ] **3.3 Share and save:** a "Copy link" and a "Share on WhatsApp" button on the project page.
+- [ ] **3.4 Faster filters:** auto-submit the filter bar when a dropdown changes (a small client component), but keep the plain `<form>` so it still works without JavaScript.
+
+---
+
+## Phase 4: Admin portal improvements (about 4–5 days)
+
+- [ ] **4.1 Feedback and safety:**
+  - Show toast messages instead of the current notice strip.
+  - Disable the Save button while saving.
+  - Warn about unsaved changes before leaving a form.
+- [ ] **4.2 Image handling:** shrink images in the browser before upload (longest side 2000 px, WebP, about 80% quality) to protect the 1 GB storage limit. Show upload progress.
+  - **Done when:** a 6 MB phone photo uploads as less than 600 KB.
+- [ ] **4.3 Gallery ordering:** drag-and-drop reordering of gallery photos, and a "set as cover" option. Store the order in the `gallery` array.
+- [ ] **4.4 List tools:** add search, a filter (published or featured), and drag-to-reorder that writes `sort_order`. Apply this to projects, developers, areas and news items.
+- [ ] **4.5 Unit types and payment plans inside the project page:** edit them as inline rows on the project edit page instead of separate lists. Keep the existing tables.
+- [ ] **4.6 Leads:**
+  - CSV export with a date range.
+  - Status filter.
+  - Counter badge in the sidebar.
+  - Link from a lead to its project.
+- [ ] **4.7 Lead email alerts:** when a lead is created, email the address set in a new `notify_email` setting.
+  - Use a transactional email service with a free plan (for example Resend), called from the `submitLead` server action through `fetch`.
+  - Store its API key as a Cloudflare **Secret**.
+  - **Done when:** a test enquiry produces an email within a minute, and a failed email never blocks saving the lead.
+- [ ] **4.8 Preview before publishing:** a "Preview" link on unpublished projects that renders the public page for admins only.
+- [ ] **4.9 Media library** (optional): `/admin/media` lists files in the `media` bucket, with copy-link and delete. Warn before deleting a file that is still in use.
+
+---
+
+## Phase 5: Partner dashboard, the "market map" (about 4–6 days, needs the design file)
+
+- [ ] **5.1 Get the design.** Ask the owner for *"خريطة السوق العقاري - محدّثة.html"* and add it to `design/dashboard/`.
+  - List every field it shows. Any field missing from `projects` or `project_private` becomes a new column (in a new SQL file), with an admin field added in `resources.ts`.
+- [ ] **5.2 Rebuild `/dashboard`** to match the design: table and card views, filters (area, developer, status, price range, delivery year), sorting and search. The dashboard can be bilingual if the design is Arabic; confirm with the owner.
+- [ ] **5.3 Map view** for partners, reusing the Phase 3.1 component and showing members-only figures in the pin card.
+- [ ] **5.4 Compare:** select 2–4 projects and see them side by side.
+- [ ] **5.5 Export:** "Download Excel" (generated server-side as CSV, or `.xlsx` with a small library that still fits the 3 MiB Worker limit; check `npx wrangler deploy --dry-run` for the size) and "Print / PDF", using a print stylesheet.
+- [ ] **5.6 Favourites:** a new `favorites` table (`user_id`, `project_id`) with RLS that lets each user see only their own rows, plus a star toggle and a "My shortlist" filter.
+- [ ] **5.7 My account:** partners can change their own password.
+- [ ] **5.8 Forgot password:**
+  1. Set up custom SMTP in Supabase (**Authentication → Emails → SMTP**) using the same email service as 4.7, because Supabase's built-in email has a very low hourly limit.
+  2. Add "Forgot password?" to `/login`, using `resetPasswordForEmail` and a `/reset-password` page.
+  3. Set Supabase **Site URL** and **Redirect URLs** to the live domain.
+- [ ] **5.9 RLS tests:** a SQL script, `supabase/tests/rls.sql`, that proves:
+  - anonymous visitors can't read `project_private`, `leads` or `favorites`;
+  - an inactive member can't read them either;
+  - an active member can read only their own favourites.
+
+---
+
+## Phase 6: Speed, limits and security (about 2–3 days)
+
+- [ ] **6.1 Cache public pages.** Every public page currently queries Supabase on each request, which risks the 10 ms CPU limit (Error 1102).
+  - Turn on OpenNext caching with Workers KV (free) for the incremental cache, and give public pages `revalidate = 300`.
+  - In `saveRecord`, call `revalidatePath` for the affected pages so admin edits show up immediately.
+  - Remove `force-dynamic` from the `(site)` layout only after caching works. The `(app)` area stays dynamic.
+  - **Done when:** a repeat visit to a public page does no Supabase request (check Worker logs), and an admin edit appears on the live page within a few seconds.
+- [ ] **6.2 Spam protection:** add Cloudflare Turnstile (free) to the enquiry and contact forms, verified in `submitLead`, keeping the existing hidden honeypot field. Add a simple per-phone rate limit, such as at most 3 leads per phone per hour, checked in the database.
+- [ ] **6.3 Security headers** in `next.config.ts`: Content-Security-Policy (allow Google Fonts, Supabase, OSM/CARTO tiles, Turnstile), Referrer-Policy, X-Frame-Options, Permissions-Policy.
+  - **Done when:** securityheaders.com scores an A, and no page breaks.
+- [ ] **6.4 Storage backup:** extend the nightly GitHub Action to also download the `media` and `documents` buckets, using the service key stored as a GitHub secret, and keep the newest 7 days.
+- [ ] **6.5 Error tracking:** turn on Workers Logs (already enabled) and add an admin page or a short guide on reading errors. Optionally add a free error-tracking service.
+- [ ] **6.6 Automated tests:** Playwright end-to-end tests for these flows, run in CI against a separate **staging** Supabase project, never production:
+  - visitor submits an enquiry
+  - admin creates a project
+  - partner sees members-only data
+  - deactivated user is blocked
+
+---
+
+## Phase 7: Launch (about 1–2 days)
+
+- [ ] **7.1 Domain:** add the domain to Cloudflare and attach it to the Worker as a Custom Domain. Set Supabase **Site URL** and **Redirect URLs**, and redirect `www` to the main domain.
+- [ ] **7.2 SEO:**
+  - `app/sitemap.ts` listing all published pages in both languages, and `app/robots.ts`, which blocks `/admin`, `/dashboard` and `/login`.
+  - `hreflang` links between `/en` and `/ar`, and OpenGraph images (use a project's cover photo for its page).
+  - JSON-LD `RealEstateListing` data on project pages.
+- [ ] **7.3 Analytics:** turn on Cloudflare Web Analytics (free, no cookie banner needed) and submit the sitemap to Google Search Console.
+- [ ] **7.4 Default language:** confirm with the owner whether the site opens in Arabic. If so, set `DEFAULT_LOCALE = "ar"` in `src/lib/i18n.ts`.
+- [ ] **7.5 Content cut-over:** delete every `[Sample]` row (projects, developers, news), check the settings (WhatsApp number, phone, social links), and add real photos.
+- [ ] **7.6 Final checks:**
+  - Lighthouse scores of 90+ for performance, accessibility and SEO on Home and a project page, on mobile.
+  - All Phase 1.2 smoke tests pass on the real domain.
+  - The backup Action is green.
+  - Keys have been rotated and are stored as Secrets.
+- [ ] **7.7 Handover:** update `README.md` and `SETUP.md`, and write `ADMIN_GUIDE.md`, a short guide with screenshots for the people editing content.
+
+---
+
+## Later (not scheduled)
+- Individual **Units** listings (the reference site has a Units section) with their own page and filters.
+- Blog or news articles with a rich-text editor.
+- WhatsApp click tracking and lead-source analytics in the admin overview.
+- Multiple admin roles, such as "editor" (content only) versus "admin" (accounts too).
+- Moving from OpenNext to Cloudflare's recommended Next.js route (vinext) if it becomes necessary.
+- Upgrading to Supabase Pro ($25/mo) for daily backups and no pausing once the site is in real use, and to Workers Paid ($5/mo) if CPU limits are hit.

@@ -1,0 +1,28 @@
+# Database changes
+
+The database schema lives in the numbered SQL files in this folder. Each file is run **once**, by hand, in Supabase → **SQL Editor** → **New query** → paste → **Run**.
+
+| File | Status |
+|---|---|
+| `01-setup.sql` | ✅ Run in production |
+| `02-sample-data.sql` | ✅ Run in production (delete the `[Sample]` rows before launch) |
+| `03-api-grants.sql` | ⏳ **Not run yet.** Lets the website read the tables; until it runs, the site shows no data |
+
+## Rules
+
+1. **Never edit a file that has already been run.** Production would no longer match the file, and nobody could tell what is really in the database.
+2. **Every change is a new file** with the next number: `03-short-description.sql`, `04-…sql`, and so on.
+3. **Make it safe to re-run** where you can: `create table if not exists`, `add column if not exists`, `drop policy if exists` before `create policy`.
+4. **Every new table gets row-level security** turned on, plus policies named `dose_<table>_read` / `dose_<table>_admin` that use `public.is_admin()` / `public.is_member()`.
+   It also needs **grants** for the API roles (see `03-api-grants.sql` for the pattern). Newer Supabase projects don't add them automatically, and without them every query fails with "permission denied".
+5. **New editable fields** also go into `src/lib/admin/resources.ts`, so admins can edit them.
+6. When the file has been run, **add it to the table above** with ✅ and the date, in the same pull request or the next one.
+
+## Workflow for a developer
+
+1. Write `supabase/0N-description.sql`.
+2. Test it on a staging Supabase project if one exists. Never test on production.
+3. Push the code and the SQL file together, and tell the owner: "please run `0N-description.sql` in the SQL Editor."
+4. The owner runs it, and the table above is updated.
+
+Code that depends on the new columns must cope with them not existing yet, or must be deployed only after the SQL has been run.
