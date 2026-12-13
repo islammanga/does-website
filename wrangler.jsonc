@@ -8,5 +8,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Keep the variables set in the Cloudflare dashboard (SUPABASE_URL, SUPABASE_ANON_KEY)
+  // on every deploy. Without this, each push to main deletes dashboard "Text" variables
+  // and the site loses its database connection. Never put the keys themselves here.
+  "keep_vars": true
 }
