@@ -15,7 +15,7 @@
 | Address | `https://does-website.islam-rashad2799.workers.dev` | ⚠️ Confirm workers.dev is **enabled** |
 | Database | Supabase project `pasmjntrnrewzkukiuin` (EU West, free plan) | ✅ `01-setup.sql` + `02-sample-data.sql` run |
 | Keys in Cloudflare | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | ⚠️ Must be type **Secret**, and the old exposed `sb_secret_…hV3z7f9g` key must be deleted in Supabase |
-| Backups | `.github/workflows/backup.yml` (nightly) | ⏳ Needs the GitHub secret `SUPABASE_DB_URL` (SETUP.md, step 7) |
+| Backups | `.github/workflows/backup.yml` (nightly, 02:17 UTC) | ✅ Secret set and test run green (2026-12-13) |
 
 ### Stack
 - Next.js 15 (App Router, TypeScript, Server Components and Server Actions) with plain CSS (`src/app/site.css`). There is no Tailwind and no UI library.
