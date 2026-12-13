@@ -50,7 +50,7 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 1: Verify the base and set up the workflow (about 0.5 day)
 
-- [ ] **1.1 Local development works** *(2026-12-13: all routes load locally with real data after `03-api-grants.sql`)*
+- [x] **1.1 Local development works** *(2026-12-13: all routes load locally with real data after `03-api-grants.sql`)*
   - Clone the repo and run `npm install`. Create `.env.local` from `.env.example` with the three Supabase values, which you get from the owner privately.
   - Run `npm run dev` and `npm run preview` (the Cloudflare runtime).
   - **Done when:** `/en`, `/ar`, `/en/projects`, a project page, `/login`, `/admin` and `/dashboard` all work locally against the real database.
@@ -61,7 +61,7 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - Admin can create a **Partner** account. That account sees `/dashboard` and gets redirected away from `/admin`.
   - A deactivated account can't sign in.
   - Uploading a photo in Admin → Projects shows it on the public project page.
-- [ ] **1.3 Add CI checks.** *(workflow written 2026-12-13; tick after a deliberately broken commit fails it)* Add `.github/workflows/ci.yml`, which runs `npm ci`, `npm run typecheck` and `npm run build` on every push and pull request.
+- [x] **1.3 Add CI checks.** *(2026-12-13: a deliberate type error on a throwaway branch failed at `npm run typecheck`; `main` passes)* Add `.github/workflows/ci.yml`, which runs `npm ci`, `npm run typecheck` and `npm run build` on every push and pull request.
   - **Done when:** a commit with a deliberate type error fails the check.
 - [x] **1.4 Track database changes.** Add `supabase/README.md` explaining that every future schema change is a new numbered file (`03-…sql`, `04-…sql`), run once in the Supabase SQL Editor, and never edited after it has run.
 - [ ] **1.5 Recommend making the GitHub repo private.** *(2026-12-13: repo is currently **public**)* The Cloudflare connection keeps working.
