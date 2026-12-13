@@ -91,11 +91,13 @@ In Supabase, open **Project Settings** (the gear icon at the bottom left), then 
 
    | Type | Name | Value |
    |---|---|---|
-   | Text | `SUPABASE_URL` | the Project URL |
-   | Text | `SUPABASE_ANON_KEY` | the Publishable / anon key |
+   | **Secret** | `SUPABASE_URL` | the Project URL |
+   | **Secret** | `SUPABASE_ANON_KEY` | the Publishable / anon key |
    | **Secret** | `SUPABASE_SERVICE_ROLE_KEY` | the Secret / service_role key |
 
    Click **Deploy** to save.
+
+   > Use **Secret** for all three. Secrets stay in place when the site redeploys; "Text" variables can be wiped by a deploy, and the site then shows "The database is not connected yet".
 
 ✅ Your site is live at the address shown on the Worker page. It looks like `https://dose-investment.YOUR-NAME.workers.dev`.
 
