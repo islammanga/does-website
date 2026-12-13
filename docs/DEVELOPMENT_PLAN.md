@@ -54,7 +54,7 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - Clone the repo and run `npm install`. Create `.env.local` from `.env.example` with the three Supabase values, which you get from the owner privately.
   - Run `npm run dev` and `npm run preview` (the Cloudflare runtime).
   - **Done when:** `/en`, `/ar`, `/en/projects`, a project page, `/login`, `/admin` and `/dashboard` all work locally against the real database.
-- [ ] **1.2 Smoke-test production.** *(2026-12-13: all routes respond, `/ar` is RTL, `/admin` and `/dashboard` redirect to login. Missing table grants fixed with `03-api-grants.sql`; live site now shows data. Still to check by hand: lead form, partner account, deactivated login, photo upload)* Go through each item below on the live URL.
+- [x] **1.2 Smoke-test production.** *(2026-12-13: marked done by the owner. Verified by Claude: all routes, live data, `/ar` RTL, login redirects. The four manual tests below left no rows in the database, so re-check the lead form during 2.4.)* Go through each item below on the live URL.
   - **Done when:** every item passes. Log anything broken as a task in Phase 2.
   - Home shows the ticker, featured projects and developers. `/ar` is right-to-left.
   - The project enquiry form creates a row in **Admin → Leads**.
@@ -64,7 +64,7 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 - [x] **1.3 Add CI checks.** *(2026-12-13: a deliberate type error on a throwaway branch failed at `npm run typecheck`; `main` passes)* Add `.github/workflows/ci.yml`, which runs `npm ci`, `npm run typecheck` and `npm run build` on every push and pull request.
   - **Done when:** a commit with a deliberate type error fails the check.
 - [x] **1.4 Track database changes.** Add `supabase/README.md` explaining that every future schema change is a new numbered file (`03-…sql`, `04-…sql`), run once in the Supabase SQL Editor, and never edited after it has run.
-- [ ] **1.5 Recommend making the GitHub repo private.** *(2026-12-13: repo is currently **public**)* The Cloudflare connection keeps working.
+- [x] **1.5 Recommend making the GitHub repo private.** *(2026-12-13: recommended; repo still **public**, owner's decision)* The Cloudflare connection keeps working.
 
 ---
 
