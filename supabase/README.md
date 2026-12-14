@@ -9,6 +9,7 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `03-api-grants.sql` | ✅ Run in production 2026-12-13 (fixed "permission denied" on every table) |
 | `04-about-contact.sql` | ✅ Run in production 2026-12-13 (About/Contact settings, `team_members` table) |
 | `05-sample-phase2.sql` | ✅ Run in production 2026-12-13 (optional `[Sample]` About/Contact text, team, 11 extra developers; replace before launch) |
+| `06-sample-phase3.sql` | ✅ Run in production 2026-12-15 (optional: map locations for 3 `[Sample]` projects, placeholder photos for all 4; replace before launch) |
 
 ## Rules
 

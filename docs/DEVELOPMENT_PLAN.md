@@ -92,14 +92,18 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 3: Projects page upgrades (about 2–3 days)
 
-- [ ] **3.1 Map view** on `/[locale]/projects`, using the grid/map toggle from the design.
+- [x] **3.1 Map view** on `/[locale]/projects`, using the grid/map toggle from the design.
   - Use Leaflet (`leaflet`, `react-leaflet`) in a client component loaded with `dynamic(() => import(...), { ssr: false })`, so it doesn't add to the Worker's CPU time.
   - Use free tiles (OpenStreetMap, or CARTO's dark style to match the brand) with the attribution shown.
   - Each project with `latitude`/`longitude` gets a gold pin, and a click shows a small card. The view keeps the current filters.
   - **Done when:** filters update the pins, and projects without coordinates are simply left out.
-- [ ] **3.2 Gallery lightbox** on the project page: click a photo to open it full screen, with keyboard arrows and Esc. Build it yourself with no heavy library, and include it in the RTL check.
-- [ ] **3.3 Share and save:** a "Copy link" and a "Share on WhatsApp" button on the project page.
-- [ ] **3.4 Faster filters:** auto-submit the filter bar when a dropdown changes (a small client component), but keep the plain `<form>` so it still works without JavaScript.
+  - *Done 2026-12-15:* `?view=map` on the Projects page. CARTO's dark tiles now need an API key, so it uses free OpenStreetMap tiles darkened with CSS. Leaflet loads only in the browser (Worker bundle 1,196 KiB gzip). The count reads "3 of 4 on the map".
+- [x] **3.2 Gallery lightbox** on the project page: click a photo to open it full screen, with keyboard arrows and Esc. Build it yourself with no heavy library, and include it in the RTL check.
+  - *Done 2026-12-15:* native `<dialog>` (Esc, focus kept inside), arrows reversed in Arabic, "+N more" on the fifth tile.
+- [x] **3.3 Share and save:** a "Copy link" and a "Share on WhatsApp" button on the project page.
+  - *Done 2026-12-15:* under the price in the project header.
+- [x] **3.4 Faster filters:** auto-submit the filter bar when a dropdown changes (a small client component), but keep the plain `<form>` so it still works without JavaScript.
+  - *Done 2026-12-15:* `AutoSubmit` component; the Apply button stays for no-JavaScript visitors.
 
 ---
 

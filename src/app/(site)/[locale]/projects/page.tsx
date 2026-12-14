@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
-import { getAreas, getDevelopers, getProjects } from "@/lib/data";
+import { dict, fmtNum, formatPrice, L, type Locale } from "@/lib/i18n";
+import { getAreas, getDevelopers, getProjectPins, getProjects, mediaUrl } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Pager } from "@/components/site/Pager";
+import { AutoSubmit } from "@/components/site/AutoSubmit";
+import { MapView } from "@/components/site/MapView";
+import { GridIcon } from "@/components/site/Icons";
 
 export const metadata: Metadata = { title: "Projects" };
 const PER_PAGE = 9;
@@ -24,10 +27,18 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
   const p = `/${locale}`;
   const page = Math.max(1, Number(sp.page) || 1);
   const status = STATUSES.includes(sp.status as any) ? sp.status! : "all";
-  const [areas, devs, { rows, total }] = await Promise.all([
+  const view = sp.view === "map" ? "map" : "grid";
+  const filters = { q: sp.q, area: sp.area, developer: sp.developer, status, budget: sp.budget };
+  const [areas, devs, { rows, total }, map] = await Promise.all([
     getAreas(), getDevelopers(),
-    getProjects({ q: sp.q, area: sp.area, developer: sp.developer, status, budget: sp.budget, sort: sp.sort, page, perPage: PER_PAGE }),
+    view === "grid" ? getProjects({ ...filters, sort: sp.sort, page, perPage: PER_PAGE }) : { rows: [], total: 0 },
+    view === "map" ? getProjectPins(filters) : null,
   ]);
+  const pins = (map?.pins ?? []).map((r) => ({
+    id: r.id, lat: Number(r.latitude), lng: Number(r.longitude), name: L(r, "name", locale), href: `${p}/projects/${r.slug}`,
+    meta: L(r.area, "name", locale), price: formatPrice(r.price_from, locale), img: mediaUrl(r.cover_image_url),
+    status: t[`status_${r.status}` as keyof typeof t] as string,
+  }));
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (patch: SP) => {
     const u = new URLSearchParams();
@@ -49,6 +60,8 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
       <section className="filters">
         <form className="wrap" action={`${p}/projects`}>
           <input type="hidden" name="status" value={status} />
+          {view === "map" && <input type="hidden" name="view" value="map" />}
+          <AutoSubmit />
           <label><span className="label">{t.search}</span><input type="search" name="q" defaultValue={sp.q} placeholder={t.searchPlaceholder} /></label>
           <label><span className="label">{t.area}</span>
             <select name="area" defaultValue={sp.area ?? ""}><option value="">{t.anyArea}</option>{areas.map((a) => <option key={a.id} value={a.slug}>{L(a, "name", locale)}</option>)}</select>
@@ -78,16 +91,34 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
             </Link>
           ))}
         </div>
-        <span style={{ fontSize: 14, color: "var(--text-faint)" }}>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</span>
+        <div className="toolbar-end">
+          <span style={{ fontSize: 14, color: "var(--text-faint)" }}>
+            {view === "map"
+              ? <>{fmtNum(pins.length, locale)} {t.of} {fmtNum(map?.total ?? 0, locale)} {t.onMap}</>
+              : <>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</>}
+          </span>
+          <div className="view-toggle" role="group" aria-label={t.viewMode}>
+            <Link href={qs({ view: undefined, page: "1" })} aria-current={view === "grid" ? "true" : undefined}><GridIcon />{t.gridView}</Link>
+            <Link href={qs({ view: "map", page: "1" })} aria-current={view === "map" ? "true" : undefined}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+              {t.mapView}
+            </Link>
+          </div>
+        </div>
       </section>
 
       <section className="wrap" style={{ paddingTop: 32 }}>
-        {rows.length ? (
+        {view === "map" ? (
+          <>
+            <MapView pins={pins} dir={locale === "ar" ? "rtl" : "ltr"} cta={t.viewProject} label={t.mapView} />
+            {!pins.length && <p className="empty">{(map?.total ?? 0) ? t.noPins : t.noProjects}</p>}
+          </>
+        ) : rows.length ? (
           <div className="cards">{rows.map((pr) => <ProjectCard key={pr.id} p={pr} locale={locale} t={t} />)}</div>
         ) : <p className="empty">{t.noProjects}</p>}
       </section>
 
-      <Pager page={page} pages={pages} href={(n) => qs({ page: String(n) })} t={t} />
+      {view === "grid" && <Pager page={page} pages={pages} href={(n) => qs({ page: String(n) })} t={t} />}
 
       <section className="wrap" style={{ marginTop: 96 }}>
         <div className="locked" style={{ display: "flex", flexWrap: "wrap", gap: 24, justifyContent: "space-between", alignItems: "center" }}>

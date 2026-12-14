@@ -76,38 +76,59 @@ export type ProjectFilters = {
 
 const PROJECT_LIST = "*, developer:developers(slug,name_en,name_ar), area:areas(slug,name_en,name_ar)";
 
+const NONE = "00000000-0000-0000-0000-000000000000";
+
+/** Turns the area/developer slugs into ids (needed before building the query). */
+async function filterIds(f: ProjectFilters) {
+  const [a, d] = await Promise.all([
+    f.area ? publicClient().from("areas").select("id").eq("slug", f.area).maybeSingle() : null,
+    f.developer ? publicClient().from("developers").select("id").eq("slug", f.developer).maybeSingle() : null,
+  ]);
+  return { areaId: a?.data?.id ?? NONE, devId: d?.data?.id ?? NONE };
+}
+
+/** Applies the public filters to a projects query. Synchronous on purpose: a Supabase
+ *  query returned from an async function would be run (awaited) too early. */
+function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, ids: { areaId: string; devId: string }): Q {
+  let r: any = q;
+  if (f.featured) r = r.eq("is_featured", true);
+  if (f.status && f.status !== "all") r = r.eq("status", f.status);
+  if (f.excludeId) r = r.neq("id", f.excludeId);
+  if (f.area) r = r.eq("area_id", ids.areaId);
+  if (f.developer) r = r.eq("developer_id", ids.devId);
+  if (f.q) {
+    const term = f.q.replace(/[%,()]/g, " ").trim();
+    if (term) r = r.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
+  }
+  if (f.budget) {
+    const [min, max] = f.budget.split("-").map(Number);
+    if (!Number.isNaN(min)) r = r.gte("price_from", min);
+    if (max) r = r.lte("price_from", max);
+  }
+  return r;
+}
+
 export async function getProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]; total: number }> {
   if (!isConfigured()) return empty({ rows: [], total: 0 });
   const perPage = f.perPage ?? 9;
   const page = Math.max(1, f.page ?? 1);
-  let q = publicClient().from("projects").select(PROJECT_LIST, { count: "exact" }).eq("is_published", true);
-
-  if (f.featured) q = q.eq("is_featured", true);
-  if (f.status && f.status !== "all") q = q.eq("status", f.status);
-  if (f.excludeId) q = q.neq("id", f.excludeId);
-  if (f.area) {
-    const { data: a } = await publicClient().from("areas").select("id").eq("slug", f.area).maybeSingle();
-    q = q.eq("area_id", a?.id ?? "00000000-0000-0000-0000-000000000000");
-  }
-  if (f.developer) {
-    const { data: d } = await publicClient().from("developers").select("id").eq("slug", f.developer).maybeSingle();
-    q = q.eq("developer_id", d?.id ?? "00000000-0000-0000-0000-000000000000");
-  }
-  if (f.q) {
-    const term = f.q.replace(/[%,()]/g, " ").trim();
-    if (term) q = q.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
-  }
-  if (f.budget) {
-    const [min, max] = f.budget.split("-").map(Number);
-    if (!Number.isNaN(min)) q = q.gte("price_from", min);
-    if (max) q = q.lte("price_from", max);
-  }
+  let q = filterProjects(publicClient().from("projects").select(PROJECT_LIST, { count: "exact" }).eq("is_published", true), f, await filterIds(f));
   if (f.sort === "price_asc") q = q.order("price_from", { ascending: true, nullsFirst: false });
   else if (f.sort === "price_desc") q = q.order("price_from", { ascending: false, nullsFirst: false });
   else q = q.order("sort_order").order("created_at", { ascending: false });
 
   const { data, count } = await q.range((page - 1) * perPage, page * perPage - 1);
   return { rows: data ?? [], total: count ?? 0 };
+}
+
+/** Map view: every matching project that has a location (small columns only). */
+export async function getProjectPins(f: ProjectFilters = {}): Promise<{ pins: Row[]; total: number }> {
+  if (!isConfigured()) return { pins: [], total: 0 };
+  const cols = "id,slug,name_en,name_ar,status,price_from,latitude,longitude,cover_image_url,area:areas(name_en,name_ar)";
+  const q = filterProjects(publicClient().from("projects").select(cols, { count: "exact" }).eq("is_published", true), f, await filterIds(f));
+  const { data, count } = await q.order("sort_order").limit(500);
+  const pins = (data ?? []).filter((r: Row) => r.latitude != null && r.longitude != null);
+  return { pins, total: count ?? 0 };
 }
 
 export async function getProject(slug: string): Promise<Row | null> {

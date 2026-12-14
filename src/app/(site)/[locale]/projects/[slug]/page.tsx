@@ -5,6 +5,8 @@ import { dict, fmtNum, fmtPct, formatPrice, L, lines, type Locale } from "@/lib/
 import { getProject, getProjects, mediaUrl, type Row } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { LeadForm } from "@/components/site/LeadForm";
+import { Gallery } from "@/components/site/Gallery";
+import { ShareButtons } from "@/components/site/ShareButtons";
 import { DownloadIcon, GridIcon, LockIcon, PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { getSettings } from "@/lib/data";
 
@@ -59,16 +61,23 @@ export default async function ProjectPage({ params }: Props) {
           <div style={{ textAlign: "end" }}>
             <div className="label">{t.startingFrom}</div>
             <div className="num" style={{ fontFamily: "var(--font-display)", fontSize: 44, color: "var(--gold)", lineHeight: 1.1 }}>{formatPrice(pr.price_from, locale)}</div>
+            <ShareButtons
+              path={`${p}/projects/${pr.slug}`}
+              title={L(pr, "name", locale)}
+              labels={{ share: t.share, copy: t.copyLink, copied: t.linkCopied, whatsapp: t.shareWhatsApp }}
+            />
           </div>
         </div>
       </section>
 
       <section className="wrap">
-        <div className="gallery">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="photo">{gallery[i] ? <img src={gallery[i]} alt="" loading={i ? "lazy" : "eager"} /> : null}</div>
-          ))}
-        </div>
+        <Gallery
+          images={gallery}
+          name={L(pr, "name", locale)}
+          dir={locale === "ar" ? "rtl" : "ltr"}
+          fmt={gallery.map((_, k) => fmtNum(k + 1, locale))}
+          labels={{ open: t.openGallery, photo: t.photoOf, of: t.of, close: t.closeGallery, prev: t.prevPhoto, next: t.nextPhoto, more: t.morePhotos }}
+        />
       </section>
 
       <section className="wrap" style={{ paddingTop: 40 }}>
