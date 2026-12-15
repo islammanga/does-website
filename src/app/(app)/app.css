@@ -226,3 +226,69 @@ td.mm-tools { display: table-cell; }
 .pw-form { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
 .pw-show { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .pw-show input { width: auto; }
+
+/* client proposal (compare → PDF). One fixed Dose layout for every partner. */
+.pp-make { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px 20px; align-items: end; margin-bottom: 20px; }
+.pp-make h2 { margin: 0 0 2px; }
+.pp-make > div, .pp-make > .notice { grid-column: 1 / -1; }
+.pp-make .btn { justify-self: start; }
+@media (max-width: 700px) { .pp-make { grid-template-columns: 1fr; } }
+.pp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 210mm; margin: 0 auto 20px; }
+.pp-tools .help { flex-basis: 100%; margin: 0; }
+.pp { position: relative; max-width: 210mm; margin: 0 auto; background: #fff; padding: 14mm 14mm 8mm; box-shadow: 0 4px 24px rgba(0,0,0,.08); color: #141412; font-size: 12.5px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pp.wide { max-width: 297mm; }
+.pp table.pp-frame { border: 0; background: none; }
+.pp-frame > tbody > tr > td, .pp-frame > tfoot > tr > td { padding: 0; border: 0; }
+.pp-frame tr:hover td { background: none; }
+.pp-foot-space { height: 0; }
+.pp-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; border-bottom: 2px solid #b8913a; margin-bottom: 18px; }
+.pp-logo b { display: block; font-family: "Josefin Sans", sans-serif; font-weight: 300; letter-spacing: .18em; font-size: 26px; line-height: 1; color: #141412; }
+.pp-logo span { display: block; font-size: 8.5px; letter-spacing: .42em; color: #b8913a; margin-top: 5px; }
+.pp-meta { text-align: end; font-size: 11px; color: #6b6455; display: flex; flex-direction: column; }
+.pp-meta span:first-child { text-transform: uppercase; letter-spacing: .14em; color: #141412; font-weight: 600; }
+.pp-title { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+.pp-for { margin: 0 0 14px; color: #6b6455; }
+.pp-for b { color: #141412; }
+.pp-h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; margin: 20px 0 8px; color: #7a5d1d; break-after: avoid; }
+.pp table.pp-table { border: 1px solid #e4ded1; table-layout: fixed; }
+.pp-table th, .pp-table td { padding: 6px 9px; font-size: 12px; border-bottom: 1px solid #ece7dc; word-wrap: break-word; }
+.pp-table thead th { background: #141412; color: #fff; font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.pp-table thead th:first-child { background: #141412; }
+.pp-table tbody th { width: 22%; background: #f8f5ee; color: #6b6455; font-size: 10.5px; }
+.pp-table tbody tr:nth-child(even) td { background: #fcfbf8; }
+.pp-table tr:hover td { background: inherit; }
+.pp-table.small thead th { background: #f6efdd; color: #141412; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+.pp-table.small td { font-size: 11px; padding: 4px 8px; }
+.pp-sub { display: block; font-size: 10px; color: #6b6455; }
+.pp-best { background: #e3efe0; color: #2f5a27; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+.pp-key { font-size: 10.5px; color: #6b6455; margin: 6px 0 0; }
+.pp-plans { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pp-plans.n1 { grid-template-columns: 1fr; }
+.pp-plans.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pp-plans.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pp-plan { border: 1px solid #e4ded1; border-top: 3px solid #b8913a; padding: 8px 10px; break-inside: avoid; }
+.pp-plan h3 { font-size: 12.5px; margin: 0 0 4px; }
+.pp-plan ul { margin: 0; padding-inline-start: 16px; font-size: 11.5px; }
+.pp-plan p { margin: 0; color: #6b6455; font-size: 11.5px; }
+.pp-units { break-inside: auto; }
+.pp-plans + .pp-units { break-before: page; }
+.pp-note { margin: 18px 0 0; font-size: 9.5px; color: #6b6455; }
+.pp-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1.5px solid #b8913a; padding-top: 6px; margin-top: 18px; font-size: 10.5px; color: #141412; }
+.pp-foot-brand { font-family: "Josefin Sans", sans-serif; letter-spacing: .3em; font-size: 9px; color: #b8913a; white-space: nowrap; }
+@media (max-width: 800px) { .pp { padding: 18px 14px; } .pp-plans.n3, .pp-plans.n4 { grid-template-columns: 1fr 1fr; } }
+@media print {
+  @page { size: A4; margin: 12mm 12mm 10mm; }
+  body { background: #fff; }
+  .side, .no-print, .toast, .cmp-bar, .skip { display: none !important; }
+  .shell { display: block; min-height: 0; }
+  .main { padding: 0 !important; }
+  .pp, .pp.wide { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  .pp-foot { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; background: #fff; }
+  .pp-foot-space { height: 12mm; }
+  .pp-table tr, .pp-plan, .pp-head { break-inside: avoid; }
+  .pp-table thead { display: table-header-group; }
+  .pp-plans.n3, .pp-plans.n4 { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  .pp-plans.n4 { --n: 4; }
+  .pp.wide .pp-table th, .pp.wide .pp-table td { padding-block: 4px; }
+  .pp.wide .pp-head { margin-bottom: 10px; }
+}

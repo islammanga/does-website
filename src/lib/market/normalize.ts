@@ -66,11 +66,13 @@ const clean = (v: Cell): string => {
 const oneLine = (s: string) => s.replace(/\s*\n\s*/g, " ");
 
 /** "17,722,000 LE" → 17722000, "12.000.000" → 12000000, "4.5M" → 4500000. null if unreadable. */
-export function parseNumber(v: Cell): number | null {
+/** Prices: "2.7M" is millions. Sizes (area = true): "52 m" is 52 metres. */
+export function parseNumber(v: Cell, area = false): number | null {
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
   let s = clean(v).toLowerCase();
   if (!s) return null;
-  s = s.replace(/egp|le|l\.e\.?|جنيه|m²|m2|sqm|acres?/g, "").replace(/\s+/g, "");
+  s = s.replace(/egp|le|l\.e\.?|جنيه|m²|m2|sqm|acres?|متر|م/g, "").replace(/\s+/g, "");
+  if (area) s = s.replace(/(meters?|metres?|mt|m)$/, "");
   let mult = 1;
   if (/^\d+(\.\d+)?m$/.test(s)) { mult = 1e6; s = s.slice(0, -1); }
   else if (/^\d+(\.\d+)?k$/.test(s)) { mult = 1e3; s = s.slice(0, -1); }
@@ -81,15 +83,15 @@ export function parseNumber(v: Cell): number | null {
 }
 
 /** "51,816 : 63,268" → [51816, 63268]; a single value → [x, null]. */
-export function parseRange(v: Cell): [number | null, number | null, boolean] {
+export function parseRange(v: Cell, area = false): [number | null, number | null, boolean] {
   if (v === null || v === undefined || v === "") return [null, null, true];
   if (typeof v === "number") return [v, null, true];
   const parts = clean(v).split(/\s*(?::|–|—|\bto\b|\s-\s)\s*/i).filter(Boolean);
   if (parts.length === 2) {
-    const a = parseNumber(parts[0]), b = parseNumber(parts[1]);
+    const a = parseNumber(parts[0], area), b = parseNumber(parts[1], area);
     if (a !== null && b !== null) return [Math.min(a, b), Math.max(a, b), true];
   }
-  const n = parseNumber(v);
+  const n = parseNumber(v, area);
   return [n, null, n !== null || clean(v) === ""];
 }
 
@@ -254,8 +256,8 @@ export function parseWorkbook(sheets: Sheet[]): ParsedFile {
       if (priceTo !== null && priceFrom !== null && priceTo < priceFrom) [priceFrom, priceTo] = [priceTo, priceFrom];
 
       const [ppmA, ppmB] = parseRange(first(r, "ppm"));
-      const num = (f: Field) => parseNumber(first(r, f));
-      const bua = parseRange(first(r, "bua_from"));
+      const num = (f: Field) => parseNumber(first(r, f), true); // only sizes use it
+      const bua = parseRange(first(r, "bua_from"), true);
       let buaFrom = bua[0], buaTo = num("bua_to") ?? bua[1];
       if (buaTo !== null && buaFrom !== null && buaTo === buaFrom) buaTo = null;
       const u: MarketUnit = {

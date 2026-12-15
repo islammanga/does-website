@@ -5,20 +5,13 @@ import { area, beds, fmtInt, range } from "@/lib/market/format";
 import { OpenSavedPicks, SyncPicks } from "@/components/admin/Compare";
 import { MAX_COMPARE } from "@/lib/market/compare";
 import { StarButton } from "@/components/admin/StarButton";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STATUS: Record<string, string> = { ready: "Ready to move", under_construction: "Under construction" };
-
-type Unit = Record<string, any>;
-const nums = (units: Unit[], a: string, b?: string) =>
-  units.flatMap((u) => [u[a], b ? u[b] : null]).filter((x) => x != null).map(Number);
-const lo = (a: number[]) => (a.length ? Math.min(...a) : null);
-const hi = (a: number[]) => (a.length ? Math.max(...a) : null);
+import { areaText, loadCompare, parseIds, STATUS } from "@/lib/market/compare-data";
+import { requireMember } from "@/lib/auth";
 
 // Side-by-side comparison of 2–4 market projects: /dashboard/compare?ids=a,b,c
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string }> }) {
   const sp = await searchParams;
-  const ids = [...new Set((sp.ids ?? "").split(",").map((s) => s.trim()).filter((s) => UUID.test(s)))].slice(0, MAX_COMPARE);
+  const ids = parseIds(sp.ids);
   const supa = await serverClient();
 
   if (ids.length < 2) {
@@ -38,37 +31,18 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const [{ data }, { data: favs }] = await Promise.all([
-    supa.from("market_projects").select("*, units:market_units(*), site:projects(slug, is_published)").in("id", ids),
+  const me = await requireMember();
+  const [{ cols, bestPrice, bestPpm }, { data: favs }] = await Promise.all([
+    loadCompare(supa, ids),
     supa.from("favorites").select("market_project_id").in("market_project_id", ids),
   ]);
   const starred = new Set((favs ?? []).map((f) => f.market_project_id as string));
-  const projects = ids.map((id) => (data ?? []).find((p) => p.id === id)).filter(Boolean) as any[];
-
-  const cols = projects.map((p) => {
-    const units = (p.units ?? []) as Unit[];
-    const plans = [...new Set(units.map((u) => u.payment_plan || p.payment_plan).filter(Boolean))] as string[];
-    const cats = new Map<string, number>();
-    for (const u of units) cats.set(u.category, (cats.get(u.category) ?? 0) + 1);
-    const site = Array.isArray(p.site) ? p.site[0] : p.site;
-    return {
-      p, site, units, plans, cats,
-      priceMin: lo(nums(units, "price_from")), priceMax: hi(nums(units, "price_from", "price_to")),
-      ppmMin: lo(nums(units, "ppm_from")), ppmMax: hi(nums(units, "ppm_from", "ppm_to")),
-      buaMin: lo(nums(units, "bua_from")), buaMax: hi(nums(units, "bua_from", "bua_to")),
-      bedMin: lo(nums(units, "bedrooms")), bedMax: hi(nums(units, "bedrooms")),
-    };
-  });
-  const best = (k: "priceMin" | "ppmMin") => {
-    const v = cols.map((c) => c[k]).filter((x): x is number => x != null);
-    return v.length > 1 ? Math.min(...v) : null;
-  };
-  const bestPrice = best("priceMin"), bestPpm = best("ppmMin");
+  const projects = cols.map((c) => c.p);
   const without = (id: string) => ids.filter((x) => x !== id).join(",");
 
   const rows: [string, (c: (typeof cols)[number]) => React.ReactNode][] = [
     ["Developer", (c) => c.p.developer || "—"],
-    ["Area", (c) => [c.p.destination, c.p.region].filter((x: string, i: number, a: string[]) => x && a.indexOf(x) === i).join(", ") || "—"],
+    ["Area", (c) => areaText(c.p) || "—"],
     ["Status", (c) => STATUS[c.p.status] ?? c.p.status],
     ["Delivery", (c) => c.p.delivery || "—"],
     ["Starting price (EGP)", (c) => <span className={c.priceMin != null && c.priceMin === bestPrice ? "cmp-best" : ""}>{fmtInt(c.priceMin)}{c.priceMin === bestPrice && c.priceMin != null && <small> lowest</small>}</span>],
@@ -79,7 +53,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     ["Unit types", (c) => [...c.cats].map(([k, n]) => `${CATEGORY_LABEL[k] ?? k} (${n})`).join(", ") || "—"],
     ["Finishing", (c) => c.p.finishing || "—"],
     ["Payment plans", (c) => c.plans.length
-      ? <ul className="cmp-plans">{c.plans.flatMap((pl) => pl.split("\n")).filter((l) => l.trim()).slice(0, 8).map((l, i) => <li key={i}>{l}</li>)}</ul>
+      ? <ul className="cmp-plans">{[...new Set(c.plans.flatMap((pl) => pl.split("\n")).map((l) => l.trim()).filter(Boolean))].slice(0, 8).map((l, i) => <li key={i}>{l}</li>)}</ul>
       : "—"],
     ["Cash discount", (c) => c.p.cash_discount || "—"],
     ["Maintenance", (c) => c.p.maintenance || "—"],
@@ -103,6 +77,23 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         <div className="actions"><Link className="btn light" href="/dashboard">← Back to the market map</Link></div>
       </div>
       {projects.length < ids.length && <p className="notice">Some projects are no longer in the market data and were left out.</p>}
+
+      {projects.length >= 1 && (
+        <form className="card pp-make" action="/dashboard/compare/proposal" method="get" target="_blank">
+          <input type="hidden" name="ids" value={projects.map((p) => p.id).join(",")} />
+          <div>
+            <h2>Client proposal (PDF)</h2>
+            <p className="help">One page per comparison in the Dose layout, with your name and phone at the bottom of every page.</p>
+          </div>
+          <label className="f">Prepared for (client name, optional)<input name="client" maxLength={80} autoComplete="off" /></label>
+          <label className="pw-show"><input type="checkbox" name="units" value="1" /> Add each project&rsquo;s unit price list</label>
+          {me.phone ? (
+            <button className="btn gold" type="submit">Download PDF</button>
+          ) : (
+            <p className="notice err">Add your phone number in <Link href="/dashboard/account">My account</Link> first; it is printed on every proposal.</p>
+          )}
+        </form>
+      )}
       <div className="scroll">
         <table className="cmp-table">
           <thead>

@@ -4,6 +4,7 @@
 import { cookies, headers } from "next/headers";
 import { RESET_COOKIE } from "@/lib/reset";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { serverClient } from "@/lib/supabase/server";
 import { getCurrentProfile, requireMember } from "@/lib/auth";
 
@@ -35,6 +36,20 @@ function authError(e: { message?: string; code?: string } | null): string {
   if (m.includes("rate") || m.includes("too many")) return "Too many attempts. Wait a few minutes and try again.";
   if (m.includes("reauthentication")) return "For security, sign out, sign in again and then change the password.";
   return "The password couldn't be changed. Try again.";
+}
+
+/** My account → name and phone (printed on proposal PDFs). */
+export async function updateMyContact(_: FormState, form: FormData): Promise<FormState> {
+  await requireMember();
+  const name = String(form.get("full_name") ?? "").trim();
+  const phone = String(form.get("phone") ?? "").trim();
+  if (name.length < 2) return { error: "Enter your name." };
+  if (phone && !/^[0-9+() -]{6,40}$/.test(phone)) return { error: "Enter the phone number with digits only (you can use + and spaces)." };
+  const supa = await serverClient();
+  const { error } = await supa.rpc("set_my_contact", { p_full_name: name, p_phone: phone });
+  if (error) return { error: "Your details couldn't be saved. Try again." };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, message: "Saved. Your proposals will show these details." };
 }
 
 /** My account → change password (needs the current password). */

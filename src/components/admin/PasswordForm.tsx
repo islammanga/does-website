@@ -38,3 +38,19 @@ export function ForgotForm({ action }: { action: (s: FormState, f: FormData) => 
     </form>
   );
 }
+
+export function ContactForm({ action, name, phone }: { action: (s: FormState, f: FormData) => Promise<FormState>; name: string; phone: string }) {
+  const [state, run, pending] = useActionState<FormState, FormData>(action, {});
+  return (
+    <form action={run} className="pw-form">
+      {state.error && <p className="notice err" role="alert">{state.error}</p>}
+      {state.ok && <p className="notice" role="status">{state.message}</p>}
+      <label className="f">Name<input name="full_name" defaultValue={name} required minLength={2} maxLength={120} autoComplete="name" /></label>
+      <label className="f">Phone<input name="phone" type="tel" dir="ltr" defaultValue={phone} maxLength={40} autoComplete="tel" placeholder="+20 100 000 0000" /></label>
+      <p className="help">Your name and phone are printed at the bottom of every proposal PDF you download.</p>
+      <button className="btn gold" type="submit" disabled={pending}>
+        {pending ? <><span className="spinner" aria-hidden="true" /> Saving…</> : "Save details"}
+      </button>
+    </form>
+  );
+}

@@ -10,7 +10,8 @@
 --    * visitors (anon) can't read partner data, leads or favourites;
 --    * an inactive account can't either;
 --    * a partner reads the market map, but only their own favourites, and
---      can't star for someone else, import data or make themselves admin.
+--      can't star for someone else, import data or make themselves admin;
+--    * partners change only their own name and phone (set_my_contact).
 -- =====================================================================
 
 do $$
@@ -62,7 +63,13 @@ begin
   exception when insufficient_privilege then blocked := true;
   end;
   if not blocked then raise exception 'FAILED: a visitor can add a favourite'; end if;
-  passed := passed + 1;
+  blocked := false;
+  begin
+    perform public.set_my_contact('Visitor', '123');
+  exception when others then blocked := true;
+  end;
+  if not blocked then raise exception 'FAILED: a visitor can run set_my_contact'; end if;
+  passed := passed + 2;
   execute 'reset role';
 
   -- =====================================================================
@@ -82,7 +89,13 @@ begin
   exception when insufficient_privilege or check_violation or others then blocked := true;
   end;
   if not blocked then raise exception 'FAILED: an inactive account can add a favourite'; end if;
-  passed := passed + 4;
+  blocked := false;
+  begin
+    perform public.set_my_contact('Inactive', '123');
+  exception when others then blocked := true;
+  end;
+  if not blocked then raise exception 'FAILED: an inactive account can change its contact details'; end if;
+  passed := passed + 5;
   execute 'reset role';
 
   -- =====================================================================
@@ -119,9 +132,11 @@ begin
   end;
   if not blocked then raise exception 'FAILED: a partner can add market projects'; end if;
   update public.profiles set role = 'admin' where id = a;                       -- silently affects nothing
+  update public.profiles set phone = '999' where id = b;                        -- silently affects nothing
+  perform public.set_my_contact('Partner A', '+20 (100) 123-4567<b>');          -- own row only, cleaned
   select count(*) into n from public.market_search(p_favorites => true);
   if n <> 1 then raise exception 'FAILED: "My shortlist" shows % projects instead of 1', n; end if;
-  passed := passed + 9;
+  passed := passed + 10;
   execute 'reset role';
 
   -- checks that need the owner's view
@@ -129,7 +144,11 @@ begin
   if n <> 1 then raise exception 'FAILED: partner A deleted partner B''s favourite'; end if;
   select count(*) into n from public.profiles where id = a and role = 'admin';
   if n > 0 then raise exception 'FAILED: a partner made themselves an admin'; end if;
-  passed := passed + 2;
+  select count(*) into n from public.profiles where id = a and full_name = 'Partner A' and phone = '+20 (100) 123-4567' and role = 'member';
+  if n <> 1 then raise exception 'FAILED: set_my_contact didn''t save partner A''s cleaned name and phone'; end if;
+  select count(*) into n from public.profiles where id = b and phone <> '';
+  if n > 0 then raise exception 'FAILED: partner A changed partner B''s phone'; end if;
+  passed := passed + 4;
 
   -- ---------- clean up ----------
   delete from public.market_projects where id = mp;

@@ -1,5 +1,6 @@
 import { requireMember } from "@/lib/auth";
-import { PasswordForm } from "@/components/admin/PasswordForm";
+import { ContactForm, PasswordForm } from "@/components/admin/PasswordForm";
+import { updateMyContact } from "@/lib/actions/account";
 
 export default async function AccountPage() {
   const me = await requireMember();
@@ -9,12 +10,12 @@ export default async function AccountPage() {
       <div className="acct">
         <section className="card">
           <h2>Details</h2>
-          <dl className="mm-dl">
-            <div><dt>Name</dt><dd>{me.full_name || "—"}</dd></div>
+          <dl className="mm-dl" style={{ marginBottom: 20 }}>
             <div><dt>Email (used to sign in)</dt><dd>{me.email}</dd></div>
             <div><dt>Account type</dt><dd>{me.role === "admin" ? "Administrator" : "Partner"}</dd></div>
           </dl>
-          <p className="help">To change your name or email, ask the Dose team.</p>
+          <ContactForm action={updateMyContact} name={me.full_name ?? ""} phone={me.phone ?? ""} />
+          <p className="help">To change your email, ask the Dose team.</p>
         </section>
         <section className="card">
           <h2>Change password</h2>

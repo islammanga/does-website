@@ -196,18 +196,22 @@ export async function deleteMedia(form: FormData) {
 
 /* ---------------- user accounts ---------------- */
 
+/** Phone numbers shown on proposals: digits, spaces, + ( ) - only. */
+const cleanPhone = (v: FormDataEntryValue | null) => String(v ?? "").trim().replace(/[^0-9+() -]/g, "").slice(0, 40);
+
 export async function createUser(form: FormData) {
   await requireAdmin();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const full_name = String(form.get("full_name") ?? "").trim();
+  const phone = cleanPhone(form.get("phone"));
   const role = form.get("role") === "admin" ? "admin" : "member";
   if (!email || password.length < 8) redirect(`/admin/users?error=${encodeURIComponent("Enter an email and a password of at least 8 characters.")}`);
 
   const admin = adminClient();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
   if (error || !data.user) redirect(`/admin/users?error=${encodeURIComponent(error?.message ?? "Could not create the account.")}`);
-  await admin.from("profiles").upsert({ id: data.user.id, email, full_name, role, is_active: true });
+  await admin.from("profiles").upsert({ id: data.user.id, email, full_name, phone, role, is_active: true });
   redirect(`/admin/users?saved=1`);
 }
 
@@ -219,7 +223,7 @@ export async function updateUser(id: string, form: FormData) {
   if (id === me.id && (!is_active || role !== "admin")) {
     redirect(`/admin/users?error=${encodeURIComponent("You can't remove your own admin access.")}`);
   }
-  await admin.from("profiles").update({ role, is_active, full_name: String(form.get("full_name") ?? "") }).eq("id", id);
+  await admin.from("profiles").update({ role, is_active, full_name: String(form.get("full_name") ?? ""), phone: cleanPhone(form.get("phone")) }).eq("id", id);
   // Disabled accounts are also blocked from signing in at all.
   await admin.auth.admin.updateUserById(id, { ban_duration: is_active ? "none" : "876000h" });
   const password = String(form.get("password") ?? "");
