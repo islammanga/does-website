@@ -2,7 +2,8 @@ import Link from "next/link";
 import { serverClient } from "@/lib/supabase/server";
 import { CATEGORY_LABEL } from "@/lib/market/normalize";
 import { area, beds, fmtInt, range } from "@/lib/market/format";
-import { MAX_COMPARE, OpenSavedPicks, SyncPicks } from "@/components/admin/Compare";
+import { OpenSavedPicks, SyncPicks } from "@/components/admin/Compare";
+import { MAX_COMPARE } from "@/lib/market/compare";
 import { StarButton } from "@/components/admin/StarButton";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

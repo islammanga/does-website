@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export const MAX_COMPARE = 4;
+import { MAX_COMPARE } from "@/lib/market/compare";
 type Pick = { id: string; name: string };
 const KEY = "dose-compare";
 const EVENT = "dose-compare-change";
