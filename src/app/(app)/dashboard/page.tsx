@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { serverClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/supabase/all-rows";
 import { AutoSubmit } from "@/components/admin/AutoSubmit";
 import { MapView } from "@/components/site/MapView";
 import type { Pin } from "@/components/site/ProjectsMap";
@@ -24,7 +25,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const shortlist = sp.fav === "1";
   const [{ data: places }, { data: rows, error }, { data: last }, { data: favs }] = await Promise.all([
-    supa.from("market_projects").select("list_name, region, destination").limit(5000),
+    allRows<{ list_name: string; region: string; destination: string }>((a, b) => supa.from("market_projects").select("list_name, region, destination").order("id").range(a, b)),
     supa.rpc("market_search", {
       ...args,
       p_sort: sortArg(sp),

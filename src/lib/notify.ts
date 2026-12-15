@@ -30,7 +30,8 @@ export async function emailNewLead(lead: Lead, projectName: string, siteOrigin: 
         from, to: to.split(",").map((x) => x.trim()).filter(Boolean),
         subject: `New enquiry: ${String(lead.name ?? "").slice(0, 60)}${projectName ? ` — ${projectName}` : ""}`,
         html, text,
-        ...(lead.email ? { reply_to: lead.email } : {}),
+        // A malformed address would make Resend refuse the whole email, so only use a valid-looking one.
+        ...(lead.email && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(lead.email) ? { reply_to: lead.email } : {}),
       }),
       signal: AbortSignal.timeout(8000),
     });

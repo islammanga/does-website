@@ -211,26 +211,26 @@ export async function createUser(form: FormData) {
   const admin = adminClient();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
   if (error || !data.user) redirect(`/admin/users?error=${encodeURIComponent(error?.message ?? "Could not create the account.")}`);
-  await admin.from("profiles").upsert({ id: data.user.id, email, full_name, phone, role, is_active: true });
+  const { error: e2 } = await admin.from("profiles").upsert({ id: data.user.id, email, full_name, phone, role, is_active: true });
+  if (e2) redirect(`/admin/users?error=${encodeURIComponent(`The account was created, but its details were not saved: ${e2.message}`)}`);
   redirect(`/admin/users?saved=1`);
 }
 
 export async function updateUser(id: string, form: FormData) {
   const me = await requireAdmin();
   const admin = adminClient();
+  const fail = (m: string) => redirect(`/admin/users?error=${encodeURIComponent(m)}`);
   const role = form.get("role") === "admin" ? "admin" : "member";
   const is_active = form.get("is_active") === "on";
-  if (id === me.id && (!is_active || role !== "admin")) {
-    redirect(`/admin/users?error=${encodeURIComponent("You can't remove your own admin access.")}`);
-  }
-  await admin.from("profiles").update({ role, is_active, full_name: String(form.get("full_name") ?? ""), phone: cleanPhone(form.get("phone")) }).eq("id", id);
-  // Disabled accounts are also blocked from signing in at all.
-  await admin.auth.admin.updateUserById(id, { ban_duration: is_active ? "none" : "876000h" });
   const password = String(form.get("password") ?? "");
-  if (password) {
-    if (password.length < 8) redirect(`/admin/users?error=${encodeURIComponent("New password must be at least 8 characters.")}`);
-    await admin.auth.admin.updateUserById(id, { password });
-  }
+  // Check everything first, so a refused change never leaves the rest half-saved.
+  if (id === me.id && (!is_active || role !== "admin")) fail("You can't remove your own admin access.");
+  if (password && password.length < 8) fail("New password must be at least 8 characters. Nothing was changed.");
+  const { error } = await admin.from("profiles").update({ role, is_active, full_name: String(form.get("full_name") ?? "").trim(), phone: cleanPhone(form.get("phone")) }).eq("id", id);
+  if (error) fail(error.message);
+  // Disabled accounts are also blocked from signing in at all.
+  const { error: e2 } = await admin.auth.admin.updateUserById(id, { ban_duration: is_active ? "none" : "876000h", ...(password ? { password } : {}) });
+  if (e2) fail(`Details saved, but the sign-in change failed: ${e2.message}`);
   redirect(`/admin/users?saved=1`);
 }
 

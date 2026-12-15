@@ -9,7 +9,7 @@ export type MarketFilters = {
 export const FILTER_KEYS = ["q", "list", "region", "destination", "category", "beds", "min", "max", "finishing", "status", "map", "fav", "sort"] as const;
 
 export const PRICE_STEPS = [2, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50, 75, 100].map((m) => m * 1e6);
-export const FINISHING = ["Fully Finished", "Semi Finished", "Core & Shell"];
+export const FINISHING = ["Fully Finished", "Semi Finished", "Flexi Finished", "Core & Shell"];
 export const SORTS: [string, string][] = [["name", "Name A–Z"], ["price", "Price: low to high"], ["price_desc", "Price: high to low"], ["ppm", "Price per m²: low to high"], ["developer", "Developer A–Z"]];
 
 const str = (v: unknown, max = 120) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -19,6 +19,9 @@ const num = (v: unknown) => { const n = Number(v); return v && Number.isFinite(n
 export function filterArgs(f: MarketFilters) {
   const q = str(f.q, 80)?.replace(/[%_\\]/g, " ") ?? null;
   const beds = f.beds !== undefined && f.beds !== "" && /^\d$/.test(f.beds) ? Number(f.beds) : null;
+  // Min above max (an easy slip in two dropdowns): read them the other way round.
+  let lo = num(f.min), hi = num(f.max);
+  if (lo !== null && hi !== null && lo > hi) [lo, hi] = [hi, lo];
   return {
     p_q: q,
     p_list: str(f.list, 200),
@@ -26,8 +29,8 @@ export function filterArgs(f: MarketFilters) {
     p_destination: str(f.destination),
     p_category: f.category && CATEGORIES.includes(f.category) ? f.category : null,
     p_beds: beds,
-    p_price_min: num(f.min),
-    p_price_max: num(f.max),
+    p_price_min: lo,
+    p_price_max: hi,
     p_finishing: f.finishing && FINISHING.includes(f.finishing) ? f.finishing.replace(/ Finished$/, "").replace("Core & Shell", "Core") : null,
     p_status: f.status === "ready" || f.status === "under_construction" ? f.status : null,
     p_has_map: f.map === "1" ? true : null,

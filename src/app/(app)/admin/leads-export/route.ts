@@ -1,6 +1,7 @@
 // Leads → CSV download, for a date range (Cairo time) and optional status. Admins only.
 import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/supabase/all-rows";
 import { csvCell as cell } from "@/lib/csv";
 
 const TZ = "Africa/Cairo";
@@ -25,11 +26,14 @@ export async function GET(req: Request) {
   const status = url.searchParams.get("status") ?? "";
 
   const supa = await serverClient();
-  let q = supa.from("leads").select("*, project:projects(name_en)").order("created_at", { ascending: true }).limit(10000);
-  if (from) q = q.gte("created_at", from.toISOString());
-  if (to) q = q.lt("created_at", to.toISOString());
-  if (["new", "contacted", "closed"].includes(status)) q = q.eq("status", status);
-  const { data, error } = await q;
+  const query = () => {
+    let q = supa.from("leads").select("*, project:projects(name_en)").order("created_at", { ascending: true }).order("id");
+    if (from) q = q.gte("created_at", from.toISOString());
+    if (to) q = q.lt("created_at", to.toISOString());
+    if (["new", "contacted", "closed"].includes(status)) q = q.eq("status", status);
+    return q;
+  };
+  const { data, error } = await allRows((a, b) => query().range(a, b));
   if (error) return new Response(`Export failed: ${error.message}`, { status: 500 });
 
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

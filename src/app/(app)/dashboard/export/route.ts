@@ -2,6 +2,7 @@
 // Members only; the database (RLS) checks this again.
 import { requireMember } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/supabase/all-rows";
 import { csvFile } from "@/lib/csv";
 import { filterArgs, type MarketFilters } from "@/lib/market/filters";
 import { CATEGORY_LABEL } from "@/lib/market/normalize";
@@ -10,7 +11,8 @@ export async function GET(req: Request) {
   await requireMember();
   const sp = Object.fromEntries(new URL(req.url).searchParams) as MarketFilters;
   const supa = await serverClient();
-  const { data, error } = await supa.rpc("market_export", filterArgs(sp));
+  const args = filterArgs(sp);
+  const { data, error } = await allRows((a, b) => supa.rpc("market_export", args).range(a, b));
   if (error) return new Response(`Export failed: ${error.message}`, { status: 500 });
 
   const head = ["List", "Area", "District", "Developer", "Project", "Status", "Phase", "Unit type", "Category", "Bedrooms",

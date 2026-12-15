@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { serverClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/supabase/all-rows";
 import { MarketImport } from "@/components/admin/MarketImport";
 import { MapLookup } from "@/components/admin/MapLookup";
 
@@ -9,7 +10,7 @@ const when = (s: string) =>
 export default async function MarketImportPage() {
   const supa = await serverClient();
   const [{ data: existing }, { data: imports }, { count: waiting }, { count: failed }] = await Promise.all([
-    supa.from("market_projects").select("key, list_name").limit(5000),
+    allRows((a, b) => supa.from("market_projects").select("key, list_name").order("key").range(a, b)),
     supa.from("market_imports").select("*").order("created_at", { ascending: false }).limit(10),
     supa.from("market_projects").select("id", { count: "exact", head: true }).is("latitude", null).is("geo_checked_at", null).like("map_url", "https://%"),
     supa.from("market_projects").select("id", { count: "exact", head: true }).is("latitude", null).not("geo_checked_at", "is", null),

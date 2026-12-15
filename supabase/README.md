@@ -14,6 +14,7 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `08-sample-market.sql` | ✅ Run in production 2026-12-15 (six real projects from the market files on the public site, with developers, units and payment plans; hides the four `[Sample]` projects; placeholder photos; replace before launch) |
 | `09-partner-tools.sql` | ✅ Run in production 2026-12-15 (favourites, "My shortlist" filter, map look-up flag, import in parts) |
 | `10-partner-contact.sql` | ✅ Run in production 2026-12-15 (partner phone number; `set_my_contact` for name and phone in My account) |
+| `11-export-order.sql` | ✅ Run in production 2026-12-15 (exact order for the partner CSV export, which is now fetched 1,000 rows at a time) |
 | `tests/rls.sql` | Security tests. Run any time; it changes nothing. Last run 2026-12-15: all 29 checks passed. |
 
 ## Rules
