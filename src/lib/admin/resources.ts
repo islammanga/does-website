@@ -18,6 +18,7 @@ export type Field = {
   dir?: "rtl" | "ltr";
   half?: boolean; // sits side by side with the next half field
   group?: string; // heading above this field
+  cover?: string; // for "images": the cover-photo field that "Set as cover" fills
 };
 
 export type Resource = {
@@ -33,6 +34,9 @@ export type Resource = {
   order: { column: string; ascending?: boolean };
   list: { name: string; label: string; type?: "boolean" | "ref" | "date" | "badge" }[];
   filterBy?: { field: string; label: string; refTable: string };
+  search?: string[]; // columns the list search box looks in
+  filters?: { name: string; label: string; options?: { value: string; label: string }[] }[]; // no options = Yes/No
+  sortable?: boolean; // drag-to-reorder writes sort_order
   fields: Field[];
 };
 
@@ -41,6 +45,7 @@ const STATUS = [
   { value: "under_construction", label: "Under construction" },
   { value: "ready", label: "Ready to move" },
 ];
+const LEAD_STATUS = [{ value: "new", label: "New" }, { value: "contacted", label: "Contacted" }, { value: "closed", label: "Closed" }];
 const en = (name: string, label: string, type: FieldType = "text", extra: Partial<Field> = {}): Field[] => [
   { name: `${name}_en`, label: `${label} (English)`, type, half: type === "text", ...extra },
   { name: `${name}_ar`, label: `${label} (Arabic)`, type, half: type === "text", dir: "rtl", ...extra, required: false, group: undefined },
@@ -50,7 +55,8 @@ export const RESOURCES: Record<string, Resource> = {
   projects: {
     key: "projects", table: "projects", title: "Projects", singular: "project", slugFrom: "name_en",
     canCreate: true, canDelete: true,
-    order: { column: "sort_order" },
+    order: { column: "sort_order" }, search: ["name_en", "name_ar", "slug"], sortable: true,
+    filters: [{ name: "is_published", label: "Published" }, { name: "is_featured", label: "Featured" }],
     list: [
       { name: "name_en", label: "Name" }, { name: "area_id", label: "Area", type: "ref" },
       { name: "status", label: "Status", type: "badge" }, { name: "is_featured", label: "Featured", type: "boolean" },
@@ -71,7 +77,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "land_area_acres", label: "Land area (acres)", type: "number", half: true },
       { name: "sort_order", label: "Order in lists (low first)", type: "number", half: true },
       { name: "cover_image_url", label: "Cover photo", type: "image", group: "Photos & files" },
-      { name: "gallery", label: "Gallery photos", type: "images" },
+      { name: "gallery", label: "Gallery photos", type: "images", cover: "cover_image_url" },
       { name: "brochure_url", label: "Brochure (PDF)", type: "file", half: true },
       { name: "master_plan_url", label: "Master plan (image or PDF)", type: "file", half: true },
       ...en("amenities", "Amenities — one per line", "textarea", { group: "Amenities & location" }),
@@ -126,7 +132,8 @@ export const RESOURCES: Record<string, Resource> = {
   },
   developers: {
     key: "developers", table: "developers", title: "Developers", singular: "developer", slugFrom: "name_en",
-    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    canCreate: true, canDelete: true, order: { column: "sort_order" }, search: ["name_en", "name_ar", "slug"], sortable: true,
+    filters: [{ name: "is_published", label: "Published" }, { name: "is_featured", label: "Featured" }],
     list: [{ name: "name_en", label: "Name" }, { name: "is_featured", label: "Featured", type: "boolean" }, { name: "is_published", label: "Published", type: "boolean" }],
     fields: [
       ...en("name", "Name", "text", { required: true }),
@@ -140,7 +147,8 @@ export const RESOURCES: Record<string, Resource> = {
   },
   areas: {
     key: "areas", table: "areas", title: "Areas", singular: "area", slugFrom: "name_en",
-    canCreate: true, canDelete: true, order: { column: "sort_order" },
+    canCreate: true, canDelete: true, order: { column: "sort_order" }, search: ["name_en", "name_ar", "slug"], sortable: true,
+    filters: [{ name: "is_published", label: "Published" }, { name: "is_featured", label: "Featured" }],
     list: [{ name: "name_en", label: "Name" }, { name: "is_featured", label: "Featured", type: "boolean" }, { name: "is_published", label: "Published", type: "boolean" }],
     fields: [
       ...en("name", "Name", "text", { required: true }),
@@ -154,6 +162,7 @@ export const RESOURCES: Record<string, Resource> = {
   news_items: {
     key: "news_items", table: "news_items", title: "News ticker", singular: "news line",
     canCreate: true, canDelete: true, order: { column: "sort_order" },
+    search: ["text_en", "text_ar"], sortable: true, filters: [{ name: "is_active", label: "Showing" }],
     list: [{ name: "text_en", label: "Text" }, { name: "is_active", label: "Showing", type: "boolean" }],
     fields: [
       { name: "text_en", label: "Text (English)", type: "text", required: true },
@@ -166,9 +175,10 @@ export const RESOURCES: Record<string, Resource> = {
   leads: {
     key: "leads", table: "leads", title: "Leads", singular: "lead", canDelete: true,
     order: { column: "created_at", ascending: false },
+    search: ["name", "phone", "email"], filters: [{ name: "status", label: "Status", options: LEAD_STATUS }],
     list: [{ name: "created_at", label: "Received", type: "date" }, { name: "name", label: "Name" }, { name: "phone", label: "Phone" }, { name: "project_id", label: "Project", type: "ref" }, { name: "status", label: "Status", type: "badge" }],
     fields: [
-      { name: "status", label: "Status", type: "select", options: [{ value: "new", label: "New" }, { value: "contacted", label: "Contacted" }, { value: "closed", label: "Closed" }] },
+      { name: "status", label: "Status", type: "select", options: LEAD_STATUS },
       { name: "name", label: "Name", type: "readonly", half: true },
       { name: "phone", label: "Phone", type: "readonly", half: true },
       { name: "email", label: "Email", type: "readonly", half: true },
@@ -224,6 +234,7 @@ export const RESOURCES: Record<string, Resource> = {
   team_members: {
     key: "team_members", table: "team_members", title: "Team members", singular: "team member",
     canCreate: true, canDelete: true, order: { column: "sort_order" },
+    search: ["name_en", "name_ar", "role_en"], sortable: true, filters: [{ name: "is_published", label: "Showing" }],
     list: [{ name: "name_en", label: "Name" }, { name: "role_en", label: "Role" }, { name: "is_published", label: "Showing", type: "boolean" }],
     fields: [
       ...en("name", "Name", "text", { required: true }),
@@ -238,13 +249,12 @@ export const RESOURCES: Record<string, Resource> = {
 export const NAV = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/projects", label: "Projects" },
-  { href: "/admin/project_units", label: "Unit types & prices" },
-  { href: "/admin/project_payment_plans", label: "Payment plans" },
   { href: "/admin/developers", label: "Developers" },
   { href: "/admin/areas", label: "Areas" },
   { href: "/admin/news_items", label: "News ticker" },
   { href: "/admin/team_members", label: "Team members" },
   { href: "/admin/leads", label: "Leads" },
+  { href: "/admin/media", label: "Media library" },
   { href: "/admin/settings", label: "Site settings" },
   { href: "/admin/users", label: "User accounts" },
   { href: "/admin/activity", label: "Activity log" },

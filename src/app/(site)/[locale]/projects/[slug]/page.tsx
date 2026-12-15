@@ -10,17 +10,24 @@ import { ShareButtons } from "@/components/site/ShareButtons";
 import { DownloadIcon, GridIcon, LockIcon, PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { getSettings } from "@/lib/data";
 
-type Props = { params: Promise<{ locale: Locale; slug: string }> };
+type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: Promise<{ preview?: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const pr = await getProject(slug);
-  return pr ? { title: L(pr, "name", locale), description: L(pr, "description", locale).slice(0, 160) } : {};
+  const preview = (await searchParams).preview === "1";
+  const pr = await getProject(slug, { preview });
+  if (!pr) return {};
+  return {
+    title: L(pr, "name", locale),
+    description: L(pr, "description", locale).slice(0, 160),
+    ...(pr.is_published ? {} : { robots: { index: false, follow: false } }),
+  };
 }
 
-export default async function ProjectPage({ params }: Props) {
+export default async function ProjectPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
-  const pr = await getProject(slug);
+  const preview = (await searchParams).preview === "1";
+  const pr = await getProject(slug, { preview });
   if (!pr) notFound();
   const t = dict(locale);
   const p = `/${locale}`;
@@ -47,6 +54,13 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
+      {!pr.is_published && (
+        <div className="preview-bar" role="status">
+          <b>{locale === "ar" ? "معاينة" : "Preview"}</b>
+          <span>{locale === "ar" ? "هذا المشروع غير منشور. يراه المسؤولون فقط." : "This project is not published. Only admins can see this page."}</span>
+          <a href={`/admin/projects/${pr.id}`}>{locale === "ar" ? "العودة للتعديل" : "Back to editing"}</a>
+        </div>
+      )}
       <section className="wrap" style={{ paddingBlock: "40px 32px" }}>
         <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><Link href={`${p}/projects`}>{t.projects}</Link><span>/</span><b style={{ color: "var(--text)", fontWeight: 400 }}>{L(pr, "name", locale)}</b></div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 32, flexWrap: "wrap" }}>

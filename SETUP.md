@@ -134,6 +134,26 @@ Backups are kept for 14 days. The nightly backup also counts as database activit
 
 ---
 
+## Step 7b (optional): Email me when someone sends an enquiry
+
+Every new lead can also be emailed to you. It uses **Resend**, which is free for up to 100 emails a day.
+
+1. Go to **resend.com**, sign up with the email address that should receive the alerts, and open **API Keys**. Click **Create API Key** (permission: *Sending access*) and copy it into your private note.
+2. In Cloudflare, open the Worker, then **Settings**, then **Variables and Secrets**. Add two **Secrets**:
+
+   | Type | Name | Value |
+   |---|---|---|
+   | **Secret** | `RESEND_API_KEY` | the key from step 1 |
+   | **Secret** | `LEAD_ALERT_TO` | the email that receives alerts (several: separate with commas) |
+
+3. Send a test enquiry from any project page. The email arrives within a minute.
+
+> Until you add your own domain in Resend (**Domains**, then follow the steps), Resend only delivers to the email you signed up with, and the sender shows as `onboarding@resend.dev`. After adding a domain, add a third Secret `LEAD_ALERT_FROM`, for example `Dose Investment <alerts@yourdomain.com>`.
+>
+> If the email ever fails, the enquiry is still saved in **Leads**. Alerts never block a lead.
+
+---
+
 ## Step 8 (later): Connect your own domain
 
 When you buy a domain such as `doseinvestment.com`:
@@ -156,5 +176,6 @@ When you buy a domain such as `doseinvestment.com`:
 | Red bar: "The database is not connected yet" | Step 5.5: the three variables are missing or misspelled. |
 | Can't create users in the admin portal | `SUPABASE_SERVICE_ROLE_KEY` is missing or wrong (step 5.5). |
 | "This account is not active" when signing in | Another admin must tick **Active** for that account under **User accounts**. For the very first admin, run step 3.3 again. |
+| No email for new enquiries | Step 7b: check `RESEND_API_KEY` and `LEAD_ALERT_TO` are Secrets, and that `LEAD_ALERT_TO` is the email you signed up to Resend with (until you add a domain). |
 | Cloudflare build failed | Open the failed build and send the last 30 lines of the log to your developer. |
 | Pages show **Error 1102** under heavy traffic | The free plan's processing limit was reached. Upgrading the Worker to the *Workers Paid* plan ($5/month) fixes this with no code changes. |

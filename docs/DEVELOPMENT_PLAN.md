@@ -109,26 +109,35 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 4: Admin portal improvements (about 4–5 days)
 
-- [ ] **4.1 Feedback and safety:**
+- [x] **4.1 Feedback and safety:**
   - Show toast messages instead of the current notice strip.
   - Disable the Save button while saving.
   - Warn about unsaved changes before leaving a form.
-- [ ] **4.2 Image handling:** shrink images in the browser before upload (longest side 2000 px, WebP, about 80% quality) to protect the 1 GB storage limit. Show upload progress.
+  - *Done 2026-12-15:* `Toast`, `SubmitButton` (disabled, "Saving…" / "Uploading N files…"), `DirtyGuard` (tab close, reload and link clicks).
+- [x] **4.2 Image handling:** shrink images in the browser before upload (longest side 2000 px, WebP, about 80% quality) to protect the 1 GB storage limit. Show upload progress.
   - **Done when:** a 6 MB phone photo uploads as less than 600 KB.
-- [ ] **4.3 Gallery ordering:** drag-and-drop reordering of gallery photos, and a "set as cover" option. Store the order in the `gallery` array.
-- [ ] **4.4 List tools:** add search, a filter (published or featured), and drag-to-reorder that writes `sort_order`. Apply this to projects, developers, areas and news items.
-- [ ] **4.5 Unit types and payment plans inside the project page:** edit them as inline rows on the project edit page instead of separate lists. Keep the existing tables.
-- [ ] **4.6 Leads:**
+  - *Done 2026-12-15:* `ImageInput` shrinks to 2000 px WebP at 80% before the form is sent (8.0 MB test JPEG → 465 KB; 5 MB phone-size photos → about 400 KB). Progress shows while photos are prepared and on the Save button while uploading. A byte-by-byte upload bar isn't possible with server-action forms; photos are now small enough that uploads take seconds.
+- [x] **4.3 Gallery ordering:** drag-and-drop reordering of gallery photos, and a "set as cover" option. Store the order in the `gallery` array.
+  - *Done 2026-12-15:* `GalleryEditor`: drag or arrow buttons, Remove/Keep, "Set as cover" (the old cover takes the photo's place in the gallery).
+- [x] **4.4 List tools:** add search, a filter (published or featured), and drag-to-reorder that writes `sort_order`. Apply this to projects, developers, areas and news items.
+  - *Done 2026-12-15:* also team members and leads (search by name/phone/email). Reordering is available when no search or filter is active; only changed rows are written.
+- [x] **4.5 Unit types and payment plans inside the project page:** edit them as inline rows on the project edit page instead of separate lists. Keep the existing tables.
+  - *Done 2026-12-15:* `InlineRows` with add/remove/reorder and a "Gold" (highlighted) choice. The separate lists left the sidebar but still work at `/admin/project_units` and `/admin/project_payment_plans`.
+- [x] **4.6 Leads:**
   - CSV export with a date range.
   - Status filter.
   - Counter badge in the sidebar.
   - Link from a lead to its project.
-- [ ] **4.7 Lead email alerts:** when a lead is created, email the address set in a new `notify_email` setting.
+  - *Done 2026-12-15:* CSV at `/admin/leads-export` (Cairo dates, Excel-safe Arabic, formula-safe cells), status filter, gold badge with the number of new leads, project links in the list and on each lead.
+- [x] **4.7 Lead email alerts:** when a lead is created, email the address set in a new `notify_email` setting.
   - Use a transactional email service with a free plan (for example Resend), called from the `submitLead` server action through `fetch`.
   - Store its API key as a Cloudflare **Secret**.
   - **Done when:** a test enquiry produces an email within a minute, and a failed email never blocks saving the lead.
-- [ ] **4.8 Preview before publishing:** a "Preview" link on unpublished projects that renders the public page for admins only.
-- [ ] **4.9 Media library** (optional): `/admin/media` lists files in the `media` bucket, with copy-link and delete. Warn before deleting a file that is still in use.
+  - *Code done 2026-12-15, waiting for the owner:* `src/lib/notify.ts`, sent after the reply (`after()`), 8-second timeout, errors only logged. Changed from the plan: the address is a Cloudflare Secret `LEAD_ALERT_TO`, not a `notify_email` setting, because `site_settings` is readable by anyone through the public API. **Owner:** create the Resend account and add the Secrets (SETUP.md, step 7b), then send a test enquiry.
+- [x] **4.8 Preview before publishing:** a "Preview" link on unpublished projects that renders the public page for admins only.
+  - *Done 2026-12-15:* `?preview=1` (English and Arabic links on the project edit page). The query runs as the signed-in admin, so the database rules decide; visitors get the normal 404. Gold "Preview" bar and `noindex`.
+- [x] **4.9 Media library** (optional): `/admin/media` lists files in the `media` bucket, with copy-link and delete. Warn before deleting a file that is still in use.
+  - *Done 2026-12-15:* folder and in-use filters, storage used, "not used anywhere" shortcut. Files in use need "Delete anyway".
 
 ---
 

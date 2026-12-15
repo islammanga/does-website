@@ -131,14 +131,24 @@ export async function getProjectPins(f: ProjectFilters = {}): Promise<{ pins: Ro
   return { pins, total: count ?? 0 };
 }
 
-export async function getProject(slug: string): Promise<Row | null> {
+const PROJECT_FULL = "*, developer:developers(*), area:areas(slug,name_en,name_ar), units:project_units(*), plans:project_payment_plans(*)";
+
+/** A published project, or with `preview` an unpublished one too (only works for a signed-in admin,
+ *  because the query then runs as that user and the database's rules decide). */
+export async function getProject(slug: string, opts: { preview?: boolean } = {}): Promise<Row | null> {
   if (!isConfigured()) return null;
-  const { data } = await publicClient()
-    .from("projects")
-    .select("*, developer:developers(*), area:areas(slug,name_en,name_ar), units:project_units(*), plans:project_payment_plans(*)")
-    .eq("slug", slug)
-    .eq("is_published", true)
-    .maybeSingle();
+  let data: Row | null = null;
+  if (opts.preview) {
+    const { getCurrentProfile } = await import("@/lib/auth");
+    const me = await getCurrentProfile();
+    if (me?.role === "admin" && me.is_active) {
+      const { serverClient } = await import("@/lib/supabase/server");
+      ({ data } = await (await serverClient()).from("projects").select(PROJECT_FULL).eq("slug", slug).maybeSingle());
+    }
+  }
+  if (!data) {
+    ({ data } = await publicClient().from("projects").select(PROJECT_FULL).eq("slug", slug).eq("is_published", true).maybeSingle());
+  }
   if (!data) return null;
   data.units = (data.units ?? []).sort((a: Row, b: Row) => a.sort_order - b.sort_order);
   data.plans = (data.plans ?? []).sort((a: Row, b: Row) => a.sort_order - b.sort_order);

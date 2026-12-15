@@ -69,6 +69,16 @@ export async function saveRecord(resourceKey: string, id: string | null, returnT
     const [include, value] = await readField(supa, r.key, f, form);
     if (include) payload[f.name] = value;
   }
+  // "Set as cover" on a gallery photo: it becomes the cover, and the old cover takes its place.
+  for (const f of r.fields) {
+    const pick = String(form.get(`${f.name}__cover`) ?? "");
+    if (f.type !== "images" || !f.cover || !pick || files(form, f.cover).length) continue;
+    const old = String(form.get(`${f.name}__oldcover`) ?? "");
+    const gallery = payload[f.name] as string[];
+    if (!gallery.includes(pick)) continue;
+    payload[f.name] = gallery.map((x) => (x === pick ? old : x)).filter(Boolean);
+    payload[f.cover] = pick;
+  }
   if (r.slugFrom && "slug" in payload && !payload.slug) {
     payload.slug = slugify(String(payload[r.slugFrom] ?? "")) || crypto.randomUUID().slice(0, 8);
   }
@@ -105,6 +115,83 @@ export async function deleteRecord(resourceKey: string, id: string, form: FormDa
   if (error) redirect(`/admin/${r.key}/${id}?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/", "layout");
   redirect(`/admin/${r.key}?deleted=1`);
+}
+
+/** Child rows edited inline on the project page (unit types, payment plans). */
+const CHILD = {
+  project_units: { text: ["type_en", "type_ar", "bedrooms"], num: ["size_from", "size_to", "price_from"], required: "type_en", anchor: "units" },
+  project_payment_plans: { text: ["name_en", "name_ar", "note_en", "note_ar"], num: ["down_payment_pct", "years"], required: "name_en", anchor: "plans" },
+} as const;
+
+export async function saveChildRows(table: keyof typeof CHILD, projectId: string, form: FormData) {
+  await requireAdmin();
+  const spec = CHILD[table];
+  if (!spec) throw new Error("Unknown section");
+  const supa = await serverClient();
+  const back = `/admin/projects/${projectId}`;
+  const fail = (m: string) => redirect(`${back}?error=${encodeURIComponent(m)}#${spec.anchor}`);
+
+  const ids = form.getAll("id").map(String);
+  const keys = form.getAll("key").map(String);
+  const hl = String(form.get("highlight") ?? "");
+  const col = (c: string) => form.getAll(c).map((v) => String(v).trim());
+  const text = Object.fromEntries(spec.text.map((c) => [c, col(c)]));
+  const num = Object.fromEntries(spec.num.map((c) => [c, col(c)]));
+
+  const toDelete = form.getAll("delete").map(String).filter(Boolean);
+  if (toDelete.length) {
+    const { error } = await supa.from(table).delete().in("id", toDelete).eq("project_id", projectId);
+    if (error) fail(error.message);
+  }
+  for (let i = 0; i < ids.length; i++) {
+    const row: Record<string, unknown> = { project_id: projectId, sort_order: (i + 1) * 10 };
+    for (const c of spec.text) row[c] = text[c][i] ?? "";
+    for (const c of spec.num) { const v = (num[c][i] ?? "").replace(/,/g, ""); row[c] = v === "" ? null : Number(v); }
+    if (table === "project_payment_plans") row.is_highlighted = !!hl && keys[i] === hl;
+    if (!row[spec.required]) continue; // empty new row: skip
+    const { error } = ids[i]
+      ? await supa.from(table).update(row).eq("id", ids[i]).eq("project_id", projectId)
+      : await supa.from(table).insert(row);
+    if (error) fail(error.message);
+  }
+  revalidatePath("/", "layout");
+  redirect(`${back}?saved=1#${spec.anchor}`);
+}
+
+/** Drag-to-reorder on a list: writes sort_order 10, 20, 30… (only rows that changed). */
+export async function reorderRecords(resourceKey: string, ids: string[]): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const r = RESOURCES[resourceKey];
+  if (!r?.sortable || !Array.isArray(ids) || ids.length > 500) return { ok: false, error: "Not allowed" };
+  const supa = await serverClient();
+  const { data, error } = await supa.from(r.table).select("id, sort_order").in("id", ids);
+  if (error) return { ok: false, error: error.message };
+  const current = new Map((data ?? []).map((x: any) => [x.id, x.sort_order]));
+  const changes = ids.map((id, i) => [id, (i + 1) * 10] as const).filter(([id, n]) => current.has(id) && current.get(id) !== n);
+  for (const [id, n] of changes) {
+    const { error: e } = await supa.from(r.table).update({ sort_order: n }).eq("id", id);
+    if (e) return { ok: false, error: e.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Media library: delete a file from the `media` bucket. Files still in use need a second tick. */
+export async function deleteMedia(form: FormData) {
+  await requireAdmin();
+  const path = String(form.get("path") ?? "");
+  const back = `/admin/media${form.get("back") ? `?${String(form.get("back"))}` : ""}`;
+  const sep = back.includes("?") ? "&" : "?";
+  if (!/^[\w-]+\/[\w.-]+$/.test(path) && !/^[\w.-]+$/.test(path)) redirect(`${back}${sep}error=${encodeURIComponent("Unknown file.")}`);
+  const { mediaUsage } = await import("./media");
+  const uses = (await mediaUsage()).get(path) ?? [];
+  if (uses.length && form.get("force") !== "yes") {
+    redirect(`${back}${sep}error=${encodeURIComponent(`Not deleted: this file is still used by ${uses.join(", ")}. Tick “Delete anyway” to remove it.`)}`);
+  }
+  const supa = await serverClient();
+  const { error } = await supa.storage.from("media").remove([path]);
+  if (error) redirect(`${back}${sep}error=${encodeURIComponent(error.message)}`);
+  redirect(`${back}${sep}deleted=1`);
 }
 
 /* ---------------- user accounts ---------------- */

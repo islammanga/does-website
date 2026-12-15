@@ -362,3 +362,8 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid v
 .share-btn:hover { border-color: var(--gold); color: var(--gold); }
 @media (max-width: 720px) { .share { justify-content: flex-start; } }
 .projects-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.75) brightness(.8) contrast(.95) sepia(.15); }
+
+/* ===== Phase 4: admin preview bar on unpublished projects ===== */
+.preview-bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 10px 20px; background: var(--gold); color: var(--black); font-size: 14px; }
+.preview-bar b { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
+.preview-bar a { color: var(--black); text-decoration: underline; font-weight: 600; }

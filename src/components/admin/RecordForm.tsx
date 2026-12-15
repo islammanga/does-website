@@ -1,6 +1,10 @@
 import { mediaUrl } from "@/lib/data";
 import type { Field, Resource } from "@/lib/admin/resources";
 import { serverClient } from "@/lib/supabase/server";
+import { SubmitButton } from "./SubmitButton";
+import { DirtyGuard } from "./DirtyGuard";
+import { ImageInput } from "./ImageInput";
+import { GalleryEditor } from "./GalleryEditor";
 
 type Row = Record<string, any>;
 
@@ -21,6 +25,7 @@ export async function RecordForm({ resource, row, action, submitLabel = "Save", 
   const val = (f: Field) => (row ? row[f.name] : defaults[f.name]);
   return (
     <form action={action} className="fields card">
+      <DirtyGuard />
       {resource.fields.map((f) => {
         const v = val(f);
         const cls = f.half ? "half" : undefined;
@@ -50,7 +55,7 @@ export async function RecordForm({ resource, row, action, submitLabel = "Save", 
           case "file":
             input = (
               <div className={cls}>
-                <label className="f">{f.label}<input type="file" name={f.name} accept={f.type === "image" ? "image/*" : undefined} /></label>
+                <label className="f">{f.label}{f.type === "image" ? <ImageInput name={f.name} /> : <input type="file" name={f.name} />}</label>
                 {v ? (
                   <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 8 }}>
                     {f.type === "image" ? <img src={mediaUrl(v)} alt="" style={{ width: 120, height: 80, objectFit: "cover", border: "1px solid var(--line)" }} /> : <a href={mediaUrl(v)} target="_blank" rel="noreferrer">Current file ↗</a>}
@@ -61,14 +66,11 @@ export async function RecordForm({ resource, row, action, submitLabel = "Save", 
             ); break;
           case "images": {
             const list: string[] = Array.isArray(v) ? v : [];
+            const cover = f.cover && row ? (row[f.cover] as string | null) : null;
             input = (
               <div>
-                <label className="f">{f.label}<small>Choose several photos at once. Untick a photo to remove it.</small><input type="file" name={f.name} accept="image/*" multiple /></label>
-                {list.length > 0 && (
-                  <div className="thumbs" style={{ marginTop: 10 }}>
-                    {list.map((p) => <label key={p}><img src={mediaUrl(p)} alt="" /><span><input type="checkbox" name={`${f.name}__keep`} value={p} defaultChecked style={{ width: "auto" }} /> Keep</span></label>)}
-                  </div>
-                )}
+                <label className="f">{f.label}<small>Choose several photos at once. They are added at the end.</small><ImageInput name={f.name} multiple /></label>
+                <GalleryEditor name={f.name} items={list.map((p) => ({ path: p, url: mediaUrl(p) }))} coverPath={cover} coverUrl={cover ? mediaUrl(cover) : ""} />
               </div>
             ); break;
           }
@@ -95,7 +97,7 @@ export async function RecordForm({ resource, row, action, submitLabel = "Save", 
           </FieldWrap>
         );
       })}
-      <div className="actions"><button className="btn gold" type="submit">{submitLabel}</button></div>
+      <div className="actions"><SubmitButton label={submitLabel} /></div>
     </form>
   );
 }
