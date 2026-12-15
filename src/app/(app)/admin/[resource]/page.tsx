@@ -88,7 +88,7 @@ export default async function ListPage({ params, searchParams }: {
       <Flash sp={sp} />
 
       {(r.search || r.filters) && (
-        <form className="list-tools" role="search" action={`/admin/${r.key}`}>
+        <form key={JSON.stringify(sp)} className="list-tools" role="search" action={`/admin/${r.key}`}>
           <AutoSubmit />
           {sp.project && <input type="hidden" name="project" value={sp.project} />}
           {r.search && (

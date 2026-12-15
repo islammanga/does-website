@@ -38,7 +38,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
       <Flash sp={sp} />
-      <form className="list-tools" action="/admin/media">
+      <form key={JSON.stringify(sp)} className="list-tools" action="/admin/media">
         <AutoSubmit />
         <label className="f">Folder
           <select name="folder" defaultValue={sp.folder ?? ""}><option value="">All</option>{folders.map((f) => <option key={f}>{f}</option>)}</select>

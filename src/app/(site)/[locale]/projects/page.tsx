@@ -58,7 +58,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
       </section>
 
       <section className="filters">
-        <form className="wrap" action={`${p}/projects`}>
+        <form key={JSON.stringify(sp)} className="wrap" action={`${p}/projects`}>
           <input type="hidden" name="status" value={status} />
           {view === "map" && <input type="hidden" name="view" value="map" />}
           <AutoSubmit />

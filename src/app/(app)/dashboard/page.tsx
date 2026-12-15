@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/supabase/all-rows";
 import { AutoSubmit } from "@/components/admin/AutoSubmit";
@@ -38,6 +39,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const starred = new Set((favs ?? []).map((f) => f.market_project_id as string));
 
   const list = (rows ?? []) as any[];
+  // A page past the end (e.g. an old bookmark after the data shrank): back to page 1, same filters.
+  if (!error && !list.length && page > 1) redirect(`/dashboard${filterQuery(sp, { view: view === "map" ? "map" : undefined })}`);
   const total = Number(list[0]?.total ?? 0);
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const regions = [...new Set((places ?? []).map((p) => p.region))].filter(Boolean).sort();
@@ -75,7 +78,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      <form className="card list-tools mm-filters" role="search" action="/dashboard">
+      {/* key: a new form whenever the address changes, so the boxes never keep old choices (e.g. after "Clear") */}
+      <form key={filterQuery(sp, { view: sp.view })} className="card list-tools mm-filters" role="search" action="/dashboard">
         <AutoSubmit />
         {view === "map" && <input type="hidden" name="view" value="map" />}
         {shortlist && <input type="hidden" name="fav" value="1" />}

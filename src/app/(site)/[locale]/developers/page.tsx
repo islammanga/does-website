@@ -42,7 +42,7 @@ export default async function DevelopersPage({ params, searchParams }: {
       </section>
 
       <section className="filters">
-        <form className="wrap" action={`${p}/developers`} role="search">
+        <form key={JSON.stringify(sp)} className="wrap" action={`${p}/developers`} role="search">
           <label><span className="label">{t.search}</span><input type="search" name="q" defaultValue={q} placeholder={t.searchDevelopers} /></label>
           <button type="submit" className="btn btn-gold">{t.search}</button>
         </form>
