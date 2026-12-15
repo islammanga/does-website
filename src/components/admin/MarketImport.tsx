@@ -20,6 +20,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
   const [parsed, setParsed] = useState<ParsedFile | null>(null);
   const [prune, setPrune] = useState(true);
   const [done, setDone] = useState<Result | null>(null);
+  const [progress, setProgress] = useState("");
 
   async function read(list: FileList | null) {
     setError(""); setDone(null); setParsed(null);
@@ -56,24 +57,50 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
   async function upload() {
     if (!parsed) return;
     setBusy("importing"); setError("");
+    // Sent in parts of about 300 KB, so no single request is large or slow for
+    // the server. Every part is saved on its own; repeating an import is safe.
+    const parts = split(parsed.projects, 300_000);
+    const batch = crypto.randomUUID();
+    const lists = [...new Set(parsed.projects.map((p) => p.list_name))];
+    const keep_keys = parsed.projects.map((p) => p.key);
+    const total: Result = { added: 0, updated: 0, removed: 0, units: 0 };
+    let offset = 0;
     try {
-      const body = JSON.stringify({ file_name: files.join(", "), projects: parsed.projects });
-      const res = await fetch(`/admin/market-import/upload?prune=${prune ? 1 : 0}`, {
-        method: "POST", headers: { "content-type": "application/json" }, body,
-      });
-      // Signed out: the middleware sends the request to the login page instead.
-      if (res.redirected || !(res.headers.get("content-type") ?? "").includes("json"))
-        throw new Error("Your session has ended. Sign in again (in a new tab), then click Import again. Nothing was changed.");
-      const j = await res.json().catch(() => ({ message: "The server didn't answer. Nothing was changed." }));
-      if (!res.ok) throw new Error(j.message);
-      setDone(j as Result);
+      for (let i = 0; i < parts.length; i++) {
+        setProgress(`${i + 1} of ${parts.length}`);
+        const body = JSON.stringify({
+          file_name: files.join(", "), batch, final: i === parts.length - 1, offset, lists, keep_keys, projects: parts[i],
+        });
+        let res: Response;
+        try {
+          res = await fetch(`/admin/market-import/upload?prune=${prune ? 1 : 0}`, {
+            method: "POST", headers: { "content-type": "application/json" }, body,
+          });
+        } catch {
+          throw new Error(stopped(i, "The connection dropped."));
+        }
+        // Signed out: the middleware sends the request to the login page instead.
+        if (res.redirected) throw new Error(stopped(i, "Your session has ended. Sign in again in a new tab, then click Import again."));
+        const isJson = (res.headers.get("content-type") ?? "").includes("json");
+        const j = isJson ? await res.json().catch(() => null) : null;
+        if (!res.ok || !j) throw new Error(stopped(i, j?.message ?? `The server answered with error ${res.status}.`));
+        for (const k of ["added", "updated", "removed", "units"] as const) total[k] += Number(j[k] ?? 0);
+        offset += parts[i].length;
+      }
+      setDone(total);
       setParsed(null);
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The import failed.");
     } finally {
-      setBusy("");
+      setBusy(""); setProgress("");
     }
+  }
+
+  function stopped(i: number, why: string) {
+    return i === 0
+      ? `${why} Nothing was changed.`
+      : `${why} Parts 1–${i} were saved; the rest were not. Click Import again to finish (repeating is safe).`;
   }
 
   const units = parsed?.projects.reduce((n, p) => n + p.units.length, 0) ?? 0;
@@ -167,7 +194,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
 
           <div className="actions">
             <button className="btn gold" type="button" onClick={upload} disabled={!!busy}>
-              {busy === "importing" ? <><span className="spinner" aria-hidden="true" /> Importing…</> : `Import ${fmt(parsed.projects.length)} projects`}
+              {busy === "importing" ? <><span className="spinner" aria-hidden="true" /> Importing… part {progress}</> : `Import ${fmt(parsed.projects.length)} projects`}
             </button>
             <button className="btn light" type="button" onClick={() => { setParsed(null); setError(""); }} disabled={!!busy}>Cancel</button>
           </div>
@@ -185,4 +212,17 @@ function groupWarnings(ws: Warning[]) {
     map.set(label, [...(map.get(label) ?? []), w]);
   }
   return [...map].map(([label, items]) => ({ label, items }));
+}
+
+/** Splits the projects into parts of at most `max` characters of JSON (at least one project each). */
+function split<T>(items: T[], max: number): T[][] {
+  const out: T[][] = [];
+  let cur: T[] = [], size = 0;
+  for (const it of items) {
+    const n = JSON.stringify(it).length;
+    if (cur.length && size + n > max) { out.push(cur); cur = []; size = 0; }
+    cur.push(it); size += n;
+  }
+  if (cur.length) out.push(cur);
+  return out;
 }

@@ -8,5 +8,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supa = await serverClient();
   const { count: newLeads } = await supa.from("leads").select("id", { count: "exact", head: true }).eq("status", "new");
   const nav = NAV.map((n) => (n.href === "/admin/leads" ? { ...n, badge: newLeads ?? 0 } : n));
-  return <Shell profile={profile} nav={[...nav, { href: "/dashboard", label: "Partner dashboard ↗" }]} label="ADMIN PORTAL">{children}</Shell>;
+  return <Shell profile={profile} nav={[...nav, { href: "/dashboard/account", label: "My account" }, { href: "/dashboard", label: "Partner dashboard ↗" }]} label="ADMIN PORTAL">{children}</Shell>;
 }

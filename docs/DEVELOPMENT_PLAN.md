@@ -151,16 +151,20 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - *Done:* list with search, area, district, unit type, bedrooms, price range, finishing, status and list filters, five sort orders, 50 per page; project page with every unit (grouped by phase), payment plans, fees, company profile, facilities and licences. Filters live in one database function (`market_match`) used by the list, map and download. English only for now (the source files are English).
 - [x] **5.3 Map view** for partners, reusing the Phase 3.1 component and showing members-only figures in the pin card.
   - *Done:* same Leaflet component with a light style. 128 of 203 projects have coordinates; the other 75 only have short `maps.app.goo.gl` links in the files, which can't be read without opening them (possible follow-up: resolve them during import).
-- [ ] **5.4 Compare:** select 2–4 projects and see them side by side.
+- [x] **5.4 Compare:** select 2–4 projects and see them side by side.
+  - *Done:* "Compare" tick boxes in the list and on project pages (kept in the browser), a bar with **Compare now**, and `/dashboard/compare` with prices, price per m², sizes, unit types, plans and fees; lowest starting price and price per m² are marked. "Compare my shortlist" when nothing is picked.
 - [x] **5.5 Export:** "Download Excel" (generated server-side as CSV, or `.xlsx` with a small library that still fits the 3 MiB Worker limit; check `npx wrangler deploy --dry-run` for the size) and "Print / PDF", using a print stylesheet.
   - *Done:* "Download Excel (CSV)" at `/dashboard/export`: every unit matching the current filters, one row per unit, formula-safe cells, BOM for Arabic. Print/PDF not done yet.
-- [ ] **5.6 Favourites:** a new `favorites` table (`user_id`, `project_id`) with RLS that lets each user see only their own rows, plus a star toggle and a "My shortlist" filter.
-- [ ] **5.7 My account:** partners can change their own password.
-- [ ] **5.8 Forgot password:**
+  - *Also done:* Admin → Market data import → **Find map locations** opens the short `maps.app.goo.gl` links (Google hosts only, 8 per request) and saves the coordinates; imports are now sent in parts of about 300 KB, so a large file never needs one big request.
+- [x] **5.6 Favourites:** a new `favorites` table (`user_id`, `project_id`) with RLS that lets each user see only their own rows, plus a star toggle and a "My shortlist" filter.
+  - *Done* (`supabase/09-partner-tools.sql`): stars point at `market_projects` (the dashboard's projects), not website `projects`. ☆ in the list, on project pages and on the compare page; **My shortlist** in the menu with a count; the CSV download respects it.
+- [x] **5.7 My account:** partners can change their own password.
+  - *Done:* `/dashboard/account` (also linked from the admin menu). The current password is checked first.
+- [x] **5.8 Forgot password:** *(code done; the owner still has to do SETUP.md step 7c: URL configuration now, custom SMTP before partners use it)*
   1. Set up custom SMTP in Supabase (**Authentication → Emails → SMTP**) using the same email service as 4.7, because Supabase's built-in email has a very low hourly limit.
   2. Add "Forgot password?" to `/login`, using `resetPasswordForEmail` and a `/reset-password` page.
   3. Set Supabase **Site URL** and **Redirect URLs** to the live domain.
-- [ ] **5.9 RLS tests:** a SQL script, `supabase/tests/rls.sql`, that proves:
+- [x] **5.9 RLS tests:** *(done: 24 checks, run against production in a rolled-back transaction, and shown to fail when a leaky policy is added)* a SQL script, `supabase/tests/rls.sql`, that proves:
   - anonymous visitors can't read `project_private`, `leads` or `favorites`;
   - an inactive member can't read them either;
   - an active member can read only their own favourites.

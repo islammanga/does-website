@@ -1,13 +1,13 @@
-// Receives the market data that the import page has already read from the
-// Excel files in the browser, and passes it to the database's market_import
-// function in one transaction. The body (up to a few MB of JSON) is forwarded
-// as text, without parsing, to stay within the Worker's CPU limit; the
+// Receives one part of the market data that the import page has already read
+// from the Excel files in the browser, and passes it to the database's
+// market_import function (each part is one transaction). The body (about
+// 300 KB of JSON) is forwarded as text, without parsing, to stay within the Worker's CPU limit; the
 // database checks it, and checks again that the caller is an admin.
 import { getCurrentProfile } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/env";
 
-const MAX = 8 * 1024 * 1024;
+const MAX = 2 * 1024 * 1024; // the import page sends parts of about 300 KB
 const fail = (status: number, message: string) => Response.json({ message }, { status });
 
 export async function POST(req: Request) {
@@ -17,12 +17,14 @@ export async function POST(req: Request) {
   // Same-site requests only (a page on another site can't post with your login).
   const origin = req.headers.get("origin");
   const hosts = [req.headers.get("host"), req.headers.get("x-forwarded-host"), new URL(req.url).host].filter(Boolean);
-  if (!origin || !hosts.includes(new URL(origin).host)) return fail(403, "This request didn't come from the admin portal.");
+  let originHost = "";
+  try { originHost = origin ? new URL(origin).host : ""; } catch {}
+  if (!originHost || !hosts.includes(originHost)) return fail(403, "This request didn't come from the admin portal.");
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return fail(415, "Expected JSON.");
-  if (Number(req.headers.get("content-length") ?? 0) > MAX) return fail(413, "The data is too large (over 8 MB). Import fewer files at a time.");
+  if (Number(req.headers.get("content-length") ?? 0) > MAX) return fail(413, "This part is too large (over 2 MB). Reload the page and try again.");
 
   const body = await req.text();
-  if (body.length > MAX) return fail(413, "The data is too large (over 8 MB). Import fewer files at a time.");
+  if (body.length > MAX) return fail(413, "This part is too large (over 2 MB). Reload the page and try again.");
   if (!body.startsWith("{")) return fail(400, "The data couldn't be read.");
   const prune = new URL(req.url).searchParams.get("prune") === "1";
 

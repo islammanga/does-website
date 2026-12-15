@@ -12,6 +12,8 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `06-sample-phase3.sql` | ✅ Run in production 2026-12-15 (optional: map locations for 3 `[Sample]` projects, placeholder photos for all 4; replace before launch) |
 | `07-market-map.sql` | ✅ Run in production 2026-12-15 (partner market map: `market_projects`, `market_units`, `market_imports`, import/search/export functions; members read, admins write) |
 | `08-sample-market.sql` | ✅ Run in production 2026-12-15 (six real projects from the market files on the public site, with developers, units and payment plans; hides the four `[Sample]` projects; placeholder photos; replace before launch) |
+| `09-partner-tools.sql` | ✅ Run in production 2026-12-15 (favourites, "My shortlist" filter, map look-up flag, import in parts) |
+| `tests/rls.sql` | Security tests. Run any time; it changes nothing. Last run 2026-12-15: all 24 checks passed. |
 
 ## Rules
 

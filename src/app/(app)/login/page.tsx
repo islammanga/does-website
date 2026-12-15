@@ -41,6 +41,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <label className="f">Password<input name="password" type="password" required autoComplete="current-password" /></label>
           <button className="btn gold" type="submit">Sign in</button>
         </form>
+        <p className="sub" style={{ textAlign: "center", marginTop: 12, fontSize: 13 }}><a href="/forgot-password">Forgot your password?</a></p>
         <p className="sub" style={{ textAlign: "center", marginTop: 16, fontSize: 13 }}><a href="/">← Back to the website</a></p>
       </div>
     </div>

@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { serverClient } from "@/lib/supabase/server";
 import { MarketImport } from "@/components/admin/MarketImport";
+import { MapLookup } from "@/components/admin/MapLookup";
 
 const when = (s: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" }).format(new Date(s));
 
 export default async function MarketImportPage() {
   const supa = await serverClient();
-  const [{ data: existing }, { data: imports }] = await Promise.all([
+  const [{ data: existing }, { data: imports }, { count: waiting }, { count: failed }] = await Promise.all([
     supa.from("market_projects").select("key, list_name").limit(5000),
     supa.from("market_imports").select("*").order("created_at", { ascending: false }).limit(10),
+    supa.from("market_projects").select("id", { count: "exact", head: true }).is("latitude", null).is("geo_checked_at", null).like("map_url", "https://%"),
+    supa.from("market_projects").select("id", { count: "exact", head: true }).is("latitude", null).not("geo_checked_at", "is", null),
   ]);
   const lists = new Map<string, number>();
   for (const e of existing ?? []) lists.set(e.list_name, (lists.get(e.list_name) ?? 0) + 1);
@@ -28,6 +31,13 @@ export default async function MarketImportPage() {
 
       <MarketImport existing={existing ?? []} />
 
+      {(existing?.length ?? 0) > 0 && (
+        <div className="card" style={{ marginBottom: 24 }}>
+          <h2 style={{ marginTop: 0 }}>Map locations</h2>
+          <MapLookup waiting={waiting ?? 0} failed={failed ?? 0} />
+        </div>
+      )}
+
       <div className="card">
         <h2>How the file should look</h2>
         <ul className="help-list">
@@ -35,7 +45,7 @@ export default async function MarketImportPage() {
           <li>Next comes a header row with at least <b>Project</b> and <b>Unit Type</b>. Other columns it understands: Destination, Developer, Location On Map, Phase, No of Bedrooms, Land/BUA/Garden From–To, Price From, Price To, Price Per Meter, Finishing type, Delivery Date, Payment Plan, Cash Discount, Maintenance, Club and Parking fees, Company Profile, Project Area, Facilities.</li>
           <li>Then one row per unit. A blank (or merged) cell means &ldquo;same as above&rdquo;.</li>
           <li>Re-importing a list updates its projects, replaces their units, and (if you tick the box) removes projects that are no longer in it. Other lists aren&rsquo;t touched.</li>
-          <li>Map links with coordinates (<i>google.com/maps?q=30.02,31.47</i>) put the project on the map. Short links (<i>maps.app.goo.gl/…</i>) can&rsquo;t be read; open them and copy the coordinates instead.</li>
+          <li>Map links with coordinates (<i>google.com/maps?q=30.02,31.47</i>) put the project on the map. Short links (<i>maps.app.goo.gl/…</i>) are looked up with the <b>Find map locations</b> button after an import.</li>
         </ul>
       </div>
 

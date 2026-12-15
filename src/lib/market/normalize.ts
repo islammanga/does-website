@@ -113,10 +113,13 @@ export function percent(v: Cell): string {
 }
 
 export function coordinates(url: string): [number, number] | null {
-  const pats = [/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+  // Most exact first: the place's own pin (!3d…!4d…), then a query, then the map's centre (@…).
+  const u = (() => { try { return decodeURIComponent(url); } catch { return url; } })();
+  const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/,
+    /\/(?:search|place|dir)\/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/,
     /^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/];
   for (const p of pats) {
-    const m = url.match(p);
+    const m = u.match(p);
     if (m) {
       const lat = Number(m[1]), lng = Number(m[2]);
       if (lat > 21 && lat < 32.5 && lng > 24 && lng < 37.5) return [lat, lng]; // inside Egypt

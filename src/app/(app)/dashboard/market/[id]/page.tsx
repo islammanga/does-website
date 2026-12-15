@@ -4,6 +4,8 @@ import { serverClient } from "@/lib/supabase/server";
 import { CATEGORY_LABEL } from "@/lib/market/normalize";
 import { filterQuery, type MarketFilters } from "@/lib/market/filters";
 import { area, beds, fmtInt, range } from "@/lib/market/format";
+import { StarButton } from "@/components/admin/StarButton";
+import { CompareBar, CompareToggle } from "@/components/admin/Compare";
 
 const STATUS: Record<string, string> = { ready: "Ready to move", under_construction: "Under construction" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -12,12 +14,15 @@ export default async function MarketProject({ params, searchParams }: { params: 
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!UUID.test(id)) notFound();
   const supa = await serverClient();
-  const { data: p } = await supa
-    .from("market_projects")
-    .select("*, units:market_units(*), site:projects(slug, is_published)")
-    .eq("id", id)
-    .order("sort_order", { referencedTable: "market_units" })
-    .maybeSingle();
+  const [{ data: p }, { count: fav }] = await Promise.all([
+    supa
+      .from("market_projects")
+      .select("*, units:market_units(*), site:projects(slug, is_published)")
+      .eq("id", id)
+      .order("sort_order", { referencedTable: "market_units" })
+      .maybeSingle(),
+    supa.from("favorites").select("market_project_id", { count: "exact", head: true }).eq("market_project_id", id),
+  ]);
   if (!p) notFound();
 
   const units = (p.units ?? []) as any[];
@@ -68,6 +73,8 @@ export default async function MarketProject({ params, searchParams }: { params: 
           <p className="help">From the list &ldquo;{p.list_name}&rdquo; · updated {new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium" }).format(new Date(p.updated_at))}</p>
         </div>
         <div className="actions">
+          <StarButton id={p.id} name={p.name} on={!!fav} withText />
+          <CompareToggle id={p.id} name={p.name} withText />
           {p.map_url && /^https?:\/\//.test(p.map_url) && <a className="btn light" href={p.map_url} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>}
           {site?.slug && site.is_published && <a className="btn light" href={`/en/projects/${site.slug}`} target="_blank" rel="noopener">View on website ↗</a>}
           {site?.slug && <Link className="btn light" href={`/dashboard/projects/${site.slug}`}>Partner details</Link>}
@@ -143,6 +150,7 @@ export default async function MarketProject({ params, searchParams }: { params: 
           )}
         </div>
       )}
+      <CompareBar />
     </>
   );
 }

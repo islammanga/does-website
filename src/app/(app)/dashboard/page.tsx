@@ -6,20 +6,24 @@ import type { Pin } from "@/components/site/ProjectsMap";
 import { CATEGORY_LABEL, CATEGORIES } from "@/lib/market/normalize";
 import { activeFilters, filterArgs, filterQuery, FINISHING, PRICE_STEPS, sortArg, SORTS, type MarketFilters } from "@/lib/market/filters";
 import { area, beds, range, short } from "@/lib/market/format";
+import { StarButton } from "@/components/admin/StarButton";
+import { CompareBar, CompareToggle } from "@/components/admin/Compare";
+import { Flash } from "@/components/admin/Shell";
 
 const PER_PAGE = 50;
 const STATUS: Record<string, string> = { ready: "Ready to move", under_construction: "Under construction" };
 
 // The partner "market map": every project and unit price from the imported
 // Excel lists (Admin → Market data import). Members only (see layout).
-export default async function Dashboard({ searchParams }: { searchParams: Promise<MarketFilters> }) {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<MarketFilters & { saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const supa = await serverClient();
   const view = sp.view === "map" ? "map" : "list";
   const page = Math.max(1, Math.min(200, Number(sp.page) || 1));
   const args = filterArgs(sp);
 
-  const [{ data: places }, { data: rows, error }, { data: last }] = await Promise.all([
+  const shortlist = sp.fav === "1";
+  const [{ data: places }, { data: rows, error }, { data: last }, { data: favs }] = await Promise.all([
     supa.from("market_projects").select("list_name, region, destination").limit(5000),
     supa.rpc("market_search", {
       ...args,
@@ -28,7 +32,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       p_offset: view === "map" ? 0 : (page - 1) * PER_PAGE,
     }),
     supa.from("market_projects").select("updated_at").order("updated_at", { ascending: false }).limit(1),
+    supa.from("favorites").select("market_project_id").limit(2000),
   ]);
+  const starred = new Set((favs ?? []).map((f) => f.market_project_id as string));
 
   const list = (rows ?? []) as any[];
   const total = Number(list[0]?.total ?? 0);
@@ -52,11 +58,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
+      <Flash sp={sp} />
       <div className="top">
         <div>
-          <h1>Market map</h1>
+          <h1>{shortlist ? "My shortlist" : "Market map"}</h1>
           <p className="sub">
-            {places?.length ? `${places.length} projects across ${regions.length} areas` : "No market data yet"}
+            {shortlist
+              ? `${starred.size} saved project${starred.size === 1 ? "" : "s"}. Only you can see your shortlist.`
+              : places?.length ? `${places.length} projects across ${regions.length} areas` : "No market data yet"}
             {updated && ` · last updated ${updated}`}
           </p>
         </div>
@@ -68,6 +77,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <form className="card list-tools mm-filters" role="search" action="/dashboard">
         <AutoSubmit />
         {view === "map" && <input type="hidden" name="view" value="map" />}
+        {shortlist && <input type="hidden" name="fav" value="1" />}
         <label className="f grow">Search
           <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Project, developer or district" />
         </label>
@@ -137,7 +147,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </label>
         )}
         <button className="btn" type="submit">Search</button>
-        {n > 0 && <Link className="btn link" href={view === "map" ? "/dashboard?view=map" : "/dashboard"}>Clear {n} filter{n === 1 ? "" : "s"}</Link>}
+        {n > 0 && <Link className="btn link" href={`/dashboard${filterQuery({ fav: sp.fav }, { view: view === "map" ? "map" : undefined })}`}>Clear {n} filter{n === 1 ? "" : "s"}</Link>}
       </form>
 
       <div className="mm-bar">
@@ -158,6 +168,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div className="scroll">
           <table className="mm-table">
             <thead><tr>
+              <th scope="col" className="mm-tools"><span className="sr-only">Shortlist and compare</span></th>
               <th scope="col">Project</th><th scope="col">Area</th><th scope="col">Units</th>
               <th scope="col">Price (EGP)</th><th scope="col">Per m²</th><th scope="col">Size</th><th scope="col">Beds</th>
               <th scope="col">Delivery</th><th scope="col">Payment plan</th>
@@ -165,6 +176,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <tbody>
               {list.map((r) => (
                 <tr key={r.id}>
+                  <td className="mm-tools">
+                    <StarButton id={r.id} name={r.name} on={starred.has(r.id)} />
+                    <CompareToggle id={r.id} name={r.name} />
+                  </td>
                   <td>
                     <Link className="mm-name" href={`/dashboard/market/${r.id}${filterQuery(sp, { page: page > 1 ? String(page) : undefined })}`}>{r.name}</Link>
                     <span className="mm-dev">{r.developer}</span>
@@ -184,8 +199,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 </tr>
               ))}
               {!list.length && (
-                <tr><td colSpan={9} className="sub">
-                  {places?.length ? "No projects match these filters." : <>No market data yet. An admin can add it in <Link href="/admin/market-import">Admin → Market data import</Link>.</>}
+                <tr><td colSpan={10} className="sub">
+                  {shortlist && !starred.size ? <>Your shortlist is empty. Tap ☆ next to a project to save it here.</>
+                    : places?.length ? "No projects match these filters." : <>No market data yet. An admin can add it in <Link href="/admin/market-import">Admin → Market data import</Link>.</>}
                 </td></tr>
               )}
             </tbody>
@@ -200,6 +216,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {page < pages && <Link className="btn light" href={`/dashboard${filterQuery(sp, { page: String(page + 1) })}`}>Next →</Link>}
         </nav>
       )}
+      <CompareBar />
     </>
   );
 }

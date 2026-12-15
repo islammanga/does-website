@@ -152,6 +152,40 @@ Every new lead can also be emailed to you. It uses **Resend**, which is free for
 >
 > If the email ever fails, the enquiry is still saved in **Leads**. Alerts never block a lead.
 
+## Step 7c: Password-reset emails for partners ("Forgot your password?")
+
+The sign-in page has a **Forgot your password?** link. Supabase sends the reset email. Two settings make it work.
+
+**1. Tell Supabase the website's address** (needed now, takes one minute):
+
+1. In Supabase, open **Authentication**, then **URL Configuration**.
+2. Set **Site URL** to `https://does-website.islam-rashad2799.workers.dev`.
+3. Under **Redirect URLs**, click **Add URL** and add both:
+   - `https://does-website.islam-rashad2799.workers.dev/auth/confirm`
+   - `http://localhost:3000/auth/confirm` (for testing on a computer)
+4. Click **Save**.
+
+**2. Send the emails through Resend** (needed before partners use it):
+
+Supabase's own email sender only delivers to the people in your Supabase team, about 2 emails an hour. Partners won't get reset emails until you connect your own sender. This needs a domain (step 8) added in Resend.
+
+1. In Resend, open **Domains**, add your domain, and follow the steps until it shows **Verified**.
+2. In Supabase, open **Authentication**, then **Emails**, then **SMTP Settings**, and turn on **Enable custom SMTP**:
+
+   | Field | Value |
+   |---|---|
+   | Sender email | e.g. `no-reply@yourdomain.com` (must be on the verified domain) |
+   | Sender name | `Dose Investment` |
+   | Host | `smtp.resend.com` |
+   | Port | `465` |
+   | Username | `resend` |
+   | Password | your Resend API key (from step 7b) |
+
+3. Click **Save**. Then, under **Authentication**, then **Rate Limits**, set **emails per hour** to something like `30`.
+4. Test: sign out, click **Forgot your password?**, enter your own email, and follow the link. The link opens a page to choose a new password. It works once, for one hour, and must be opened in the same browser where you asked for it.
+
+> Partners can also change their password while signed in, under **My account** in the partner dashboard. That needs no email.
+
 ---
 
 ## Step 8 (later): Connect your own domain
@@ -160,7 +194,7 @@ When you buy a domain such as `doseinvestment.com`:
 
 1. In Cloudflare, open **Domains**, then **Add a domain**, and follow the steps. You'll change two "nameserver" values at the shop where you bought the domain.
 2. Open the Worker, then **Settings**, then **Domains & Routes**, then **+ Add**, then **Custom domain**. Enter `doseinvestment.com`.
-3. In Supabase, open **Authentication**, then **URL Configuration**, and set **Site URL** to `https://doseinvestment.com`.
+3. In Supabase, open **Authentication**, then **URL Configuration**. Set **Site URL** to `https://doseinvestment.com` and add `https://doseinvestment.com/auth/confirm` to **Redirect URLs** (see step 7c).
 
 ---
 
@@ -177,5 +211,7 @@ When you buy a domain such as `doseinvestment.com`:
 | Can't create users in the admin portal | `SUPABASE_SERVICE_ROLE_KEY` is missing or wrong (step 5.5). |
 | "This account is not active" when signing in | Another admin must tick **Active** for that account under **User accounts**. For the very first admin, run step 3.3 again. |
 | No email for new enquiries | Step 7b: check `RESEND_API_KEY` and `LEAD_ALERT_TO` are Secrets, and that `LEAD_ALERT_TO` is the email you signed up to Resend with (until you add a domain). |
+| "Forgot your password?" email never arrives | Step 7c: custom SMTP must be on (Supabase's own sender only emails your Supabase team). Check the spam folder, and **Authentication → Logs** in Supabase. |
+| The reset link says it has expired | Step 7c.1: the Redirect URLs must include `/auth/confirm` for this exact address. Links work once, for one hour, and only in the browser where the reset was asked for. |
 | Cloudflare build failed | Open the failed build and send the last 30 lines of the log to your developer. |
 | Pages show **Error 1102** under heavy traffic | The free plan's processing limit was reached. Upgrading the Worker to the *Workers Paid* plan ($5/month) fixes this with no code changes. |

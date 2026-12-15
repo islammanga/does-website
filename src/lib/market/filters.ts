@@ -3,10 +3,10 @@ import { CATEGORIES } from "./normalize";
 
 export type MarketFilters = {
   q?: string; list?: string; region?: string; destination?: string; category?: string; beds?: string;
-  min?: string; max?: string; finishing?: string; status?: string; map?: string; sort?: string; view?: string; page?: string;
+  min?: string; max?: string; finishing?: string; status?: string; map?: string; fav?: string; sort?: string; view?: string; page?: string;
 };
 
-export const FILTER_KEYS = ["q", "list", "region", "destination", "category", "beds", "min", "max", "finishing", "status", "map", "sort"] as const;
+export const FILTER_KEYS = ["q", "list", "region", "destination", "category", "beds", "min", "max", "finishing", "status", "map", "fav", "sort"] as const;
 
 export const PRICE_STEPS = [2, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50, 75, 100].map((m) => m * 1e6);
 export const FINISHING = ["Fully Finished", "Semi Finished", "Core & Shell"];
@@ -31,6 +31,7 @@ export function filterArgs(f: MarketFilters) {
     p_finishing: f.finishing && FINISHING.includes(f.finishing) ? f.finishing.replace(/ Finished$/, "").replace("Core & Shell", "Core") : null,
     p_status: f.status === "ready" || f.status === "under_construction" ? f.status : null,
     p_has_map: f.map === "1" ? true : null,
+    p_favorites: f.fav === "1" ? true : null,
   };
 }
 
@@ -47,4 +48,4 @@ export function filterQuery(f: MarketFilters, extra: Record<string, string | und
   return s ? `?${s}` : "";
 }
 
-export const activeFilters = (f: MarketFilters) => FILTER_KEYS.filter((k) => k !== "sort" && f[k]).length;
+export const activeFilters = (f: MarketFilters) => FILTER_KEYS.filter((k) => k !== "sort" && k !== "fav" && f[k]).length;
