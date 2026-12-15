@@ -30,6 +30,18 @@ export function fmtNum(n: number | string | null | undefined, locale: Locale, o:
 export const fmtPct = (n: number | string | null | undefined, locale: Locale) =>
   n == null || n === "" ? "—" : `${fmtNum(n, locale)}${locale === "ar" ? "٪" : "%"}`;
 
+/** Free text with numbers (e.g. bedrooms "3 – 4"): Arabic digits on the Arabic site. */
+export function digits(s: string | null | undefined, locale: Locale) {
+  const v = s ?? "";
+  return locale === "ar" ? v.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : v;
+}
+
+/** "years" after a number. Arabic uses the singular "سنة" from 11 up (١٢ سنة, not ١٢ سنوات). */
+export function yearsWord(n: number | null | undefined, locale: Locale) {
+  if (locale === "ar") return n != null && n >= 11 ? "سنة" : "سنوات";
+  return "yrs";
+}
+
 export function formatPrice(n: number | null | undefined, locale: Locale) {
   if (n == null) return "—";
   const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0 });

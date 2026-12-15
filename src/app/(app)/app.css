@@ -123,3 +123,70 @@ tr[draggable="true"] { cursor: grab; }
 .media-del { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* preview bar on the public site lives in site.css */
+
+/* ---------- Phase 5: market map (partner dashboard) ---------- */
+.nowrap { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.mm-filters { padding: 16px; }
+.mm-filters .f { min-width: 130px; flex: 1 1 130px; }
+.mm-filters .f.grow { flex: 3 1 240px; }
+.mm-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+.mm-bar .sub { margin: 0; }
+.mm-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
+.mm-toggle a { padding: 6px 16px; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--muted); }
+.mm-toggle a[aria-current="page"] { background: var(--ink); color: #fff; }
+.mm-table td { font-size: 14px; }
+.mm-name { font-weight: 700; text-decoration: none; }
+.mm-name:hover { text-decoration: underline; }
+.mm-dev { display: block; font-size: 12px; color: var(--muted); }
+.mm-table .badge { margin-top: 4px; }
+.mm-plan { min-width: 220px; max-width: 320px; font-size: 13px !important; color: #3d392f; }
+.mm-pager { display: flex; gap: 16px; align-items: center; justify-content: center; margin: 20px 0; }
+.mm-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; margin: 20px 0 8px; }
+.mm-facts div { background: #fff; padding: 14px 16px; }
+.mm-facts span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.mm-facts b { display: block; font-size: 16px; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
+.mm-plans { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.mm-plans li { background: #fff; border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); border-radius: 4px; padding: 12px 16px; }
+.mm-plans .help { display: block; margin-top: 4px; }
+.mm-plans ol { margin: 0; padding-inline-start: 20px; }
+.mm-plans ol li { border: 0; padding: 2px 0; background: none; }
+.mm-more-plans { display: block; font-size: 12px; color: var(--muted); }
+.mm-phase h3 { font-size: 15px; margin: 20px 0 8px; }
+.mm-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; }
+.mm-more h2 { margin-top: 0; }
+.mm-text { white-space: pre-line; margin: 0; font-size: 14px; color: #3d392f; }
+.mm-dl { margin: 0; display: grid; gap: 10px; }
+.mm-dl dt { font-size: 12px; color: var(--muted); }
+.mm-dl dd { margin: 0; }
+/* map (light version of the public site's map) */
+.projects-map { height: min(640px, 72vh); min-height: 380px; border: 1px solid var(--line); border-radius: 4px; background: #eee; z-index: 0; }
+.photo { background: #eee; }
+.gold-pin span { display: block; width: 26px; height: 26px; background: var(--gold); border: 2px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.gold-pin:hover span, .gold-pin:focus span { background: #8f6d22; }
+.gold-pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.pin-popup .leaflet-popup-content-wrapper { border-radius: 4px; padding: 0; }
+.pin-popup .leaflet-popup-content { margin: 0; width: 240px !important; }
+.pin-card { display: block; color: var(--ink); text-decoration: none; }
+.pin-card-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; }
+.pin-card-status { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.pin-card-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+.pin-card-meta { font-size: 13px; color: var(--muted); }
+.pin-card-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 13px; font-weight: 700; color: #7a5d1d; }
+/* import page */
+.mi { margin-bottom: 24px; }
+.mi input[type="file"] { padding: 10px; border: 1px dashed var(--line); background: var(--bg); border-radius: 4px; }
+.mi-preview h2 { margin-top: 24px; }
+.mi-preview .grid { margin-bottom: 16px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.mi-preview .stat { padding: 16px; }
+.mi-preview .stat b { font-size: 24px; }
+.mi-warn, .mi-sample { margin: 16px 0; }
+.mi-warn summary, .mi-sample summary { cursor: pointer; font-weight: 600; }
+.mi-warn ul { padding-inline-start: 20px; font-size: 13px; }
+.mi-warn li { margin: 8px 0; }
+.mi-prune { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 14px; }
+.mi-prune input { width: auto; flex: none; margin-top: 4px; }
+.mi-prune span { flex: 1; }
+.mi-prune small { display: block; color: var(--muted); }
+.help-list { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.7; }
+.help-list li { margin: 4px 0; }

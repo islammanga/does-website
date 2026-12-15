@@ -1,6 +1,7 @@
 // Leads → CSV download, for a date range (Cairo time) and optional status. Admins only.
 import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
+import { csvCell as cell } from "@/lib/csv";
 
 const TZ = "Africa/Cairo";
 
@@ -13,13 +14,6 @@ function cairoMidnight(day: string): Date | null {
     .formatToParts(new Date(guess)).map((p) => [p.type, p.value]));
   const asCairo = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
   return new Date(guess - (asCairo - guess));
-}
-
-/** One CSV cell. Cells starting with = + - @ are prefixed so spreadsheets don't run them as formulas. */
-function cell(v: unknown) {
-  let s = v == null ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export async function GET(req: Request) {

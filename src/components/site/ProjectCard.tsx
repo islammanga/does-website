@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { L, fmtNum, fmtPct, formatPrice, type Dict, type Locale } from "@/lib/i18n";
+import { L, fmtNum, fmtPct, formatPrice, type Dict, type Locale, yearsWord } from "@/lib/i18n";
 import { mediaUrl, type Row } from "@/lib/data";
 
 export function ProjectCard({ p, locale, t, compact = false }: { p: Row; locale: Locale; t: Dict; compact?: boolean }) {
@@ -23,7 +23,7 @@ export function ProjectCard({ p, locale, t, compact = false }: { p: Row; locale:
           <div className="card-facts">
             <div>{t.startingFrom}<b className="price num">{formatPrice(p.price_from, locale)}</b></div>
             <div>{t.downPayment}<b className="num">{fmtPct(p.down_payment_pct, locale)}</b></div>
-            <div>{t.installments}<b className="num">{p.installment_years != null ? `${fmtNum(p.installment_years, locale)} ${t.years}` : "—"}</b></div>
+            <div>{t.installments}<b className="num">{p.installment_years != null ? `${fmtNum(p.installment_years, locale)} ${yearsWord(p.installment_years, locale)}` : "—"}</b></div>
           </div>
         )}
       </div>

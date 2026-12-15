@@ -1,60 +1,211 @@
 import Link from "next/link";
 import { serverClient } from "@/lib/supabase/server";
-import { formatPrice } from "@/lib/i18n";
+import { AutoSubmit } from "@/components/admin/AutoSubmit";
+import { MapView } from "@/components/site/MapView";
+import type { Pin } from "@/components/site/ProjectsMap";
+import { CATEGORY_LABEL, CATEGORIES } from "@/lib/market/normalize";
+import { activeFilters, filterArgs, filterQuery, FINISHING, PRICE_STEPS, sortArg, SORTS, type MarketFilters } from "@/lib/market/filters";
+import { area, beds, range, short } from "@/lib/market/format";
 
-// The member "market map": every project with partner-only figures.
-// Replace/extend this layout once the dashboard design is ready.
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ area?: string; q?: string }> }) {
+const PER_PAGE = 50;
+const STATUS: Record<string, string> = { ready: "Ready to move", under_construction: "Under construction" };
+
+// The partner "market map": every project and unit price from the imported
+// Excel lists (Admin → Market data import). Members only (see layout).
+export default async function Dashboard({ searchParams }: { searchParams: Promise<MarketFilters> }) {
   const sp = await searchParams;
   const supa = await serverClient();
-  const { data: areas } = await supa.from("areas").select("id, name_en").order("sort_order");
-  let q = supa
-    .from("projects")
-    .select("id, slug, name_en, status, price_from, delivery_year, area:areas(name_en), developer:developers(name_en), private:project_private(units_available, price_per_m2, commission_pct)")
-    .eq("is_published", true)
-    .order("sort_order");
-  if (sp.area) q = q.eq("area_id", sp.area);
-  if (sp.q) q = q.ilike("name_en", `%${sp.q.replace(/[%,()]/g, " ")}%`);
-  const { data: rows } = await q;
-  const one = (x: any) => (Array.isArray(x) ? x[0] : x);
+  const view = sp.view === "map" ? "map" : "list";
+  const page = Math.max(1, Math.min(200, Number(sp.page) || 1));
+  const args = filterArgs(sp);
+
+  const [{ data: places }, { data: rows, error }, { data: last }] = await Promise.all([
+    supa.from("market_projects").select("list_name, region, destination").limit(5000),
+    supa.rpc("market_search", {
+      ...args,
+      p_sort: sortArg(sp),
+      p_limit: view === "map" ? 1000 : PER_PAGE,
+      p_offset: view === "map" ? 0 : (page - 1) * PER_PAGE,
+    }),
+    supa.from("market_projects").select("updated_at").order("updated_at", { ascending: false }).limit(1),
+  ]);
+
+  const list = (rows ?? []) as any[];
+  const total = Number(list[0]?.total ?? 0);
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const regions = [...new Set((places ?? []).map((p) => p.region))].filter(Boolean).sort();
+  const dests = [...new Set((places ?? []).filter((p) => !sp.region || p.region === sp.region).map((p) => p.destination))]
+    .filter((d) => d && d !== sp.region).sort();
+  const lists = [...new Set((places ?? []).map((p) => p.list_name))].sort();
+  const n = activeFilters(sp);
+  const updated = last?.[0]?.updated_at
+    ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium" }).format(new Date(last[0].updated_at)) : null;
+
+  const pins: Pin[] = view === "map"
+    ? list.filter((r) => r.latitude != null).map((r) => ({
+      id: r.id, lat: Number(r.latitude), lng: Number(r.longitude), name: r.name,
+      href: `/dashboard/market/${r.id}${filterQuery(sp, { view: "map" })}`,
+      meta: [r.developer, r.destination || r.region].filter(Boolean).join(" · "),
+      price: range(r.price_min, r.price_max), img: "", status: STATUS[r.status] ?? "",
+    }))
+    : [];
 
   return (
     <>
-      <div className="top"><div><h1>Market map</h1><p className="sub">All projects with partner-only pricing and availability.</p></div></div>
-      <form className="card" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end", marginBottom: 20 }}>
-        <label className="f" style={{ flex: "2 1 220px" }}>Search<input name="q" defaultValue={sp.q} placeholder="Project name" /></label>
-        <label className="f" style={{ flex: "1 1 180px" }}>Area
-          <select name="area" defaultValue={sp.area ?? ""}><option value="">All areas</option>{(areas ?? []).map((a) => <option key={a.id} value={a.id}>{a.name_en}</option>)}</select>
-        </label>
-        <button className="btn" type="submit">Filter</button>
-      </form>
-      <div className="scroll">
-        <table>
-          <thead><tr>
-            <th scope="col">Project</th><th scope="col">Area</th><th scope="col">Developer</th><th scope="col">Status</th>
-            <th scope="col">From</th><th scope="col">Price / m²</th><th scope="col">Units left</th><th scope="col">Commission</th><th scope="col">Delivery</th>
-          </tr></thead>
-          <tbody>
-            {(rows ?? []).map((r: any) => {
-              const pv = one(r.private) ?? {};
-              return (
-                <tr key={r.id}>
-                  <td><Link href={`/dashboard/projects/${r.slug}`} style={{ fontWeight: 600 }}>{r.name_en}</Link></td>
-                  <td>{one(r.area)?.name_en ?? "—"}</td>
-                  <td>{one(r.developer)?.name_en ?? "—"}</td>
-                  <td><span className={`badge ${r.status}`}>{r.status.replace(/_/g, " ")}</span></td>
-                  <td style={{ whiteSpace: "nowrap" }}>{formatPrice(r.price_from, "en")}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>{pv.price_per_m2 != null ? formatPrice(pv.price_per_m2, "en") : "—"}</td>
-                  <td>{pv.units_available ?? "—"}</td>
-                  <td>{pv.commission_pct != null ? `${pv.commission_pct}%` : "—"}</td>
-                  <td>{r.delivery_year ?? "—"}</td>
-                </tr>
-              );
-            })}
-            {!rows?.length && <tr><td colSpan={9} className="sub">No projects yet.</td></tr>}
-          </tbody>
-        </table>
+      <div className="top">
+        <div>
+          <h1>Market map</h1>
+          <p className="sub">
+            {places?.length ? `${places.length} projects across ${regions.length} areas` : "No market data yet"}
+            {updated && ` · last updated ${updated}`}
+          </p>
+        </div>
+        <div className="actions">
+          <a className="btn light" href={`/dashboard/export${filterQuery(sp)}`} download>Download Excel (CSV)</a>
+        </div>
       </div>
+
+      <form className="card list-tools mm-filters" role="search" action="/dashboard">
+        <AutoSubmit />
+        {view === "map" && <input type="hidden" name="view" value="map" />}
+        <label className="f grow">Search
+          <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Project, developer or district" />
+        </label>
+        <label className="f">Area
+          <select name="region" defaultValue={sp.region ?? ""}>
+            <option value="">All areas</option>
+            {regions.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </label>
+        {dests.length > 0 && (
+          <label className="f">District
+            <select name="destination" defaultValue={dests.includes(sp.destination ?? "") ? sp.destination : ""}>
+              <option value="">All districts</option>
+              {dests.map((d) => <option key={d} value={d}>{d.split("\n")[0]}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="f">Unit type
+          <select name="category" defaultValue={sp.category ?? ""}>
+            <option value="">Any type</option>
+            {CATEGORIES.filter((c) => c !== "other").map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+          </select>
+        </label>
+        <label className="f">Bedrooms
+          <select name="beds" defaultValue={sp.beds ?? ""}>
+            <option value="">Any</option><option value="0">Studio</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option>
+          </select>
+        </label>
+        <label className="f">Min price
+          <select name="min" defaultValue={sp.min ?? ""}>
+            <option value="">No min</option>
+            {PRICE_STEPS.map((p) => <option key={p} value={p}>EGP {short(p)}</option>)}
+          </select>
+        </label>
+        <label className="f">Max price
+          <select name="max" defaultValue={sp.max ?? ""}>
+            <option value="">No max</option>
+            {PRICE_STEPS.map((p) => <option key={p} value={p}>EGP {short(p)}</option>)}
+          </select>
+        </label>
+        <label className="f">Finishing
+          <select name="finishing" defaultValue={sp.finishing ?? ""}>
+            <option value="">Any</option>
+            {FINISHING.map((f) => <option key={f} value={f}>{f}</option>)}
+          </select>
+        </label>
+        <label className="f">Status
+          <select name="status" defaultValue={sp.status ?? ""}>
+            <option value="">Any</option>
+            <option value="ready">Ready to move</option>
+            <option value="under_construction">Under construction</option>
+          </select>
+        </label>
+        {lists.length > 1 && (
+          <label className="f">List
+            <select name="list" defaultValue={sp.list ?? ""}>
+              <option value="">All lists</option>
+              {lists.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </label>
+        )}
+        {view === "list" && (
+          <label className="f">Sort
+            <select name="sort" defaultValue={sortArg(sp)}>
+              {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
+        )}
+        <button className="btn" type="submit">Search</button>
+        {n > 0 && <Link className="btn link" href={view === "map" ? "/dashboard?view=map" : "/dashboard"}>Clear {n} filter{n === 1 ? "" : "s"}</Link>}
+      </form>
+
+      <div className="mm-bar">
+        <p className="sub" role="status">
+          {error ? "The list couldn't be loaded. Refresh the page." : view === "map"
+            ? `${pins.length} of ${total} matching projects on the map${total > pins.length ? " (the others have no coordinates yet)" : ""}`
+            : `${total} project${total === 1 ? "" : "s"}${n ? " match" : ""}${total > PER_PAGE ? ` · page ${page} of ${pages}` : ""}`}
+        </p>
+        <nav className="mm-toggle" aria-label="View">
+          <Link href={`/dashboard${filterQuery(sp)}`} aria-current={view === "list" ? "page" : undefined}>List</Link>
+          <Link href={`/dashboard${filterQuery(sp, { view: "map" })}`} aria-current={view === "map" ? "page" : undefined}>Map</Link>
+        </nav>
+      </div>
+
+      {view === "map" ? (
+        <MapView pins={pins} dir="ltr" cta="Open →" label="Map of matching projects" />
+      ) : (
+        <div className="scroll">
+          <table className="mm-table">
+            <thead><tr>
+              <th scope="col">Project</th><th scope="col">Area</th><th scope="col">Units</th>
+              <th scope="col">Price (EGP)</th><th scope="col">Per m²</th><th scope="col">Size</th><th scope="col">Beds</th>
+              <th scope="col">Delivery</th><th scope="col">Payment plan</th>
+            </tr></thead>
+            <tbody>
+              {list.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <Link className="mm-name" href={`/dashboard/market/${r.id}${filterQuery(sp, { page: page > 1 ? String(page) : undefined })}`}>{r.name}</Link>
+                    <span className="mm-dev">{r.developer}</span>
+                    {r.project_id && <span className="badge yes">On website</span>}
+                  </td>
+                  <td>{r.region}{r.destination && r.destination !== r.region && <span className="mm-dev">{r.destination.split("\n")[0]}</span>}</td>
+                  <td>
+                    {r.units}
+                    <span className="mm-dev">{(r.categories as string[]).map((c) => CATEGORY_LABEL[c] ?? c).join(", ")}</span>
+                  </td>
+                  <td className="nowrap num">{range(r.price_min, r.price_max)}</td>
+                  <td className="nowrap num">{range(r.ppm_min, r.ppm_max)}</td>
+                  <td className="nowrap num">{area(r.bua_min, r.bua_max)}</td>
+                  <td className="nowrap">{beds(r.beds_min, r.beds_max)}</td>
+                  <td><span className={`badge ${r.status === "ready" ? "yes" : "new"}`}>{STATUS[r.status]}</span><span className="mm-dev">{r.delivery}</span></td>
+                  <td className="mm-plan">{planSummary(r.payment_plan)}</td>
+                </tr>
+              ))}
+              {!list.length && (
+                <tr><td colSpan={9} className="sub">
+                  {places?.length ? "No projects match these filters." : <>No market data yet. An admin can add it in <Link href="/admin/market-import">Admin → Market data import</Link>.</>}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {view === "list" && pages > 1 && (
+        <nav className="mm-pager" aria-label="Pages">
+          {page > 1 && <Link className="btn light" href={`/dashboard${filterQuery(sp, { page: String(page - 1) })}`}>← Previous</Link>}
+          <span className="sub">Page {page} of {pages}</span>
+          {page < pages && <Link className="btn light" href={`/dashboard${filterQuery(sp, { page: String(page + 1) })}`}>Next →</Link>}
+        </nav>
+      )}
     </>
   );
+}
+
+function planSummary(plan: string | null) {
+  const lines = (plan ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return "—";
+  return <>{lines[0]}{lines.length > 1 && <span className="mm-more-plans">+{lines.length - 1} more option{lines.length > 2 ? "s" : ""}</span>}</>;
 }

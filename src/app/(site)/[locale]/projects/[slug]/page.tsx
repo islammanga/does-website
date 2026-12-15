@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { dict, fmtNum, fmtPct, formatPrice, L, lines, type Locale } from "@/lib/i18n";
+import { dict, fmtNum, fmtPct, formatPrice, L, lines, type Locale, yearsWord, digits } from "@/lib/i18n";
 import { getProject, getProjects, mediaUrl, type Row } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { LeadForm } from "@/components/site/LeadForm";
@@ -100,7 +100,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           {pr.land_area_acres && <div><span>{t.landArea}</span><b className="num">{fmtNum(pr.land_area_acres, locale)} {t.acres}</b></div>}
           {L(pr, "unit_types", locale) && <div><span>{t.unitTypes}</span><b>{L(pr, "unit_types", locale)}</b></div>}
           {down != null && <div><span>{t.downPayment}</span><b className="num">{t.from} {fmtPct(down, locale)}</b></div>}
-          {yrs ? <div><span>{t.installments}</span><b className="num">{t.upTo} {fmtNum(yrs, locale)} {t.years}</b></div> : null}
+          {yrs ? <div><span>{t.installments}</span><b className="num">{t.upTo} {fmtNum(yrs, locale)} {yearsWord(yrs, locale)}</b></div> : null}
         </div>
       </section>
 
@@ -128,7 +128,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                   {units.map((u) => (
                     <tr key={u.id}>
                       <th scope="row" style={{ color: "var(--text-strong)", fontWeight: 600 }}>{L(u, "type", locale)}</th>
-                      <td className="muted">{u.bedrooms}</td>
+                      <td className="muted">{digits(u.bedrooms, locale)}</td>
                       <td className="muted num">{u.size_from != null ? fmtNum(u.size_from, locale) : ""}{u.size_to ? ` – ${fmtNum(u.size_to, locale)}` : ""} {locale === "ar" ? "م²" : "m²"}</td>
                       <td className="end num" style={{ color: "var(--gold)", fontWeight: 600 }}>{formatPrice(u.price_from, locale)}</td>
                     </tr>
@@ -147,7 +147,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                   <div key={pl.id} className={`plan${pl.is_highlighted ? " hl" : ""}`}>
                     <div className="label" style={pl.is_highlighted ? { color: "var(--gold)" } : undefined}>{L(pl, "name", locale)}</div>
                     <b className="num">{fmtPct(pl.down_payment_pct, locale)} {t.down}</b>
-                    <div className="muted" style={{ fontSize: 14 }}>{pl.years ? `${t.over} ${fmtNum(pl.years, locale)} ${t.years}` : L(pl, "note", locale)}</div>
+                    <div className="muted" style={{ fontSize: 14 }}>{pl.years ? `${t.over} ${fmtNum(pl.years, locale)} ${yearsWord(pl.years, locale)}` : L(pl, "note", locale)}</div>
+                    {pl.years && L(pl, "note", locale) ? <div className="muted plan-note">{L(pl, "note", locale)}</div> : null}
                   </div>
                 ))}
               </div>

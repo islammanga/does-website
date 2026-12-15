@@ -143,12 +143,17 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 5: Partner dashboard, the "market map" (about 4–6 days, needs the design file)
 
-- [ ] **5.1 Get the design.** Ask the owner for *"خريطة السوق العقاري - محدّثة.html"* and add it to `design/dashboard/`.
+- [x] **5.1 Get the design.** Ask the owner for *"خريطة السوق العقاري - محدّثة.html"* and add it to `design/dashboard/`.
   - List every field it shows. Any field missing from `projects` or `project_private` becomes a new column (in a new SQL file), with an admin field added in `resources.ts`.
-- [ ] **5.2 Rebuild `/dashboard`** to match the design: table and card views, filters (area, developer, status, price range, delivery year), sorting and search. The dashboard can be bilingual if the design is Arabic; confirm with the owner.
-- [ ] **5.3 Map view** for partners, reusing the Phase 3.1 component and showing members-only figures in the pin card.
+  - *Done differently (2026-12-15):* the source is the owner's market Excel files (Ready To Move East/West Cairo, New Capital Residential; one block per project, one row per unit). The data goes in its own members-only tables (`market_projects`, `market_units`, `market_imports`; `supabase/07-market-map.sql`) instead of new columns on `projects`. Reasons: about 200 projects and 3,000 unit rows that are replaced on every import, can never leak to visitors whatever their contents, and must not overwrite the website's hand-written projects. A market project links to a website page through `project_id`, set automatically when the names match.
+  - Admin → **Market data import** (`/admin/market-import`): reads .xlsx in the browser (own small reader, `src/lib/market/xlsx.ts`, no library, nothing added to the Worker), cleans prices/bedrooms/percentages/coordinates (`src/lib/market/normalize.ts`), shows a preview with warnings, then imports in one transaction (`market_import()` in the database). Re-importing a list updates it and can remove projects no longer in it; other lists aren't touched.
+- [x] **5.2 Rebuild `/dashboard`** to match the design: table and card views, filters (area, developer, status, price range, delivery year), sorting and search. The dashboard can be bilingual if the design is Arabic; confirm with the owner.
+  - *Done:* list with search, area, district, unit type, bedrooms, price range, finishing, status and list filters, five sort orders, 50 per page; project page with every unit (grouped by phase), payment plans, fees, company profile, facilities and licences. Filters live in one database function (`market_match`) used by the list, map and download. English only for now (the source files are English).
+- [x] **5.3 Map view** for partners, reusing the Phase 3.1 component and showing members-only figures in the pin card.
+  - *Done:* same Leaflet component with a light style. 128 of 203 projects have coordinates; the other 75 only have short `maps.app.goo.gl` links in the files, which can't be read without opening them (possible follow-up: resolve them during import).
 - [ ] **5.4 Compare:** select 2–4 projects and see them side by side.
-- [ ] **5.5 Export:** "Download Excel" (generated server-side as CSV, or `.xlsx` with a small library that still fits the 3 MiB Worker limit; check `npx wrangler deploy --dry-run` for the size) and "Print / PDF", using a print stylesheet.
+- [x] **5.5 Export:** "Download Excel" (generated server-side as CSV, or `.xlsx` with a small library that still fits the 3 MiB Worker limit; check `npx wrangler deploy --dry-run` for the size) and "Print / PDF", using a print stylesheet.
+  - *Done:* "Download Excel (CSV)" at `/dashboard/export`: every unit matching the current filters, one row per unit, formula-safe cells, BOM for Arabic. Print/PDF not done yet.
 - [ ] **5.6 Favourites:** a new `favorites` table (`user_id`, `project_id`) with RLS that lets each user see only their own rows, plus a star toggle and a "My shortlist" filter.
 - [ ] **5.7 My account:** partners can change their own password.
 - [ ] **5.8 Forgot password:**
