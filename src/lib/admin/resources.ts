@@ -145,6 +145,8 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to create it from the English name.", dir: "ltr" },
       ...en("description", "Short description", "textarea"),
       { name: "logo_url", label: "Logo", type: "image" },
+      { name: "market_names", label: "Other spellings in the Excel files", type: "textarea", dir: "ltr",
+        help: "One per line, e.g. Akam for Akam Developments. Imports treat these names as this developer, so no duplicate is made." },
       { name: "sort_order", label: "Order", type: "number", half: true },
       { name: "is_featured", label: "Show on the home page", type: "boolean" },
       { name: "is_published", label: "Published", type: "boolean" },
