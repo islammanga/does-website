@@ -200,7 +200,7 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - Checked: every public page in both languages, the map and the forms load with no blocked content.
 - [x] **6.4 Storage backup:** the nightly Action (`.github/workflows/backup.yml`) now also copies the uploaded files (`.github/scripts/backup_files.py`), kept 7 days; the database dumps are kept 14 days.
   - The file list comes from the database. Public `media` files are downloaded by their public address, so no new key was needed.
-  - The private `documents` bucket (empty so far) is copied only once the owner adds the `SUPABASE_SERVICE_ROLE_KEY` GitHub secret; until then the run shows a warning when there are private files to skip.
+  - The private `documents` bucket is copied with the `SUPABASE_SERVICE_ROLE_KEY` GitHub secret (added 2026-12-16 with the owner's permission). Without that secret the run skips private files and shows a warning. **When rotating keys at launch (7.6), update this secret too.**
 - [x] **6.5 Error tracking:** Workers Logs are on; `docs/ERRORS.md` is a short guide for the owner on finding and reading errors.
   - Failed database reads are logged (`[data] … failed`), are never cached, and fall back to empty lists so the rest of the page still shows; a project or developer page shows the error page instead of a wrong "not found". Tested with the database unreachable.
   - Failed enquiries are logged (`[lead] …`).
