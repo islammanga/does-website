@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { turnstile } from "@/lib/env";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { dict, fill, fmtNum, fmtPct, formatPrice, L, lines, type Locale, yearsWord, digits } from "@/lib/i18n";
@@ -248,7 +249,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           {teaser && <ul className="ticks">{t.priceListItems.split("|").map((x) => <li key={x}>{x}</li>)}</ul>}
           <LeadForm t={t} projectId={pr.id} source={`${p}/projects/${pr.slug}`}
             unitTypes={teaser ? (L(pr, "unit_types", locale) || "").split(/[,،]\s*/).filter(Boolean) : units.map((u) => L(u, "type", locale))}
-            message={teaser ? t.priceListMsg : undefined} submitLabel={teaser ? t.getPriceList : undefined} />
+            message={teaser ? t.priceListMsg : undefined} submitLabel={teaser ? t.getPriceList : undefined}
+            turnstileKey={turnstile()?.siteKey} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
             {wa && <a className="btn btn-ghost" href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t.whatsapp}</a>}
             {s.phone_number && <a className="btn btn-ghost" href={`tel:${s.phone_number}`}><PhoneIcon size={18} />{t.call}</a>}

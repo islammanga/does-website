@@ -190,7 +190,11 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - Every admin save or delete, master-plan change, market import and "Find map locations" calls `refreshSite()`, so edits show up immediately. Otherwise data is kept for 24 hours (changes made straight in Supabase show up within a day, or after the next deploy, which starts a fresh cache).
   - Free-text searches are not cached, to stay inside KV's 1,000 free writes a day.
   - Tested locally with `opennextjs-cloudflare preview`: repeat visits went from about 2 s to about 30 ms with no Supabase call; a database change stayed hidden until the cache was cleared, then appeared.
-- [ ] **6.2 Spam protection:** add Cloudflare Turnstile (free) to the enquiry and contact forms, verified in `submitLead`, keeping the existing hidden honeypot field. Add a simple per-phone rate limit, such as at most 3 leads per phone per hour, checked in the database.
+- [x] **6.2 Spam protection.**
+  - Cloudflare Turnstile on the enquiry and contact forms (`src/components/site/Turnstile.tsx`), checked in `submitLead`. Keys are the Cloudflare Secrets `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET`; without them the forms work without the check. The widget "Dose Investment enquiry forms" currently allows only the workers.dev address: **add the real domain to it at launch** (Cloudflare → Turnstile).
+  - The hidden honeypot field stays.
+  - `supabase/15-lead-limits.sql` (run 2026-12-16): the same phone number at most 3 times an hour (extra copies are dropped quietly), and at most 30 visitor leads in any 10 minutes. Admins are not limited.
+  - The database key never reaches the browser, so the form is the only way in.
 - [ ] **6.3 Security headers** in `next.config.ts`: Content-Security-Policy (allow Google Fonts, Supabase, OSM/CARTO tiles, Turnstile), Referrer-Policy, X-Frame-Options, Permissions-Policy.
   - **Done when:** securityheaders.com scores an A, and no page breaks.
 - [ ] **6.4 Storage backup:** extend the nightly GitHub Action to also download the `media` and `documents` buckets, using the service key stored as a GitHub secret, and keep the newest 7 days.

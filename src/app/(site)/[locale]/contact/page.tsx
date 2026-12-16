@@ -1,6 +1,7 @@
 // AWAITING DESIGN — built with the existing visual language (project page form + location box).
 // Editable in Admin → Site settings: Contact details, Contact page (intro, hours, map pin).
 import Link from "next/link";
+import { turnstile } from "@/lib/env";
 import type { Metadata } from "next";
 import { dict, L, lines, type Locale } from "@/lib/i18n";
 import { getSettings } from "@/lib/data";
@@ -63,7 +64,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <aside className="detail-side" aria-labelledby="contact-form-title">
           <h2 id="contact-form-title" style={{ fontSize: 32, marginBottom: 8 }}>{t.sendMessage}</h2>
           <p className="muted" style={{ margin: "0 0 24px", fontSize: 15 }}>{t.contactBody}</p>
-          <LeadForm t={t} source={`${p}/contact`} withMessage />
+          <LeadForm t={t} source={`${p}/contact`} withMessage turnstileKey={turnstile()?.siteKey} />
         </aside>
       </section>
 

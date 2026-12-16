@@ -432,3 +432,4 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid v
 .preview-bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 10px 20px; background: var(--gold); color: var(--black); font-size: 14px; }
 .preview-bar b { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
 .preview-bar a { color: var(--black); text-decoration: underline; font-weight: 600; }
+.form .turnstile { min-height: 65px; }

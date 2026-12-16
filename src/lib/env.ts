@@ -21,3 +21,11 @@ export const mapboxToken = () => {
   const t = process.env.MAPBOX_TOKEN ?? "";
   return t.startsWith("pk.") ? t : "";
 };
+
+// Cloudflare Turnstile (bot check on the enquiry forms). Both are Cloudflare Secrets.
+// Without them the forms work without the check (the database limits still apply).
+export const turnstile = () => {
+  const siteKey = process.env.TURNSTILE_SITE_KEY ?? "";
+  const secret = process.env.TURNSTILE_SECRET ?? "";
+  return siteKey && secret ? { siteKey, secret } : null;
+};
