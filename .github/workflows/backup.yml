@@ -1,5 +1,7 @@
-# Daily database backup (Supabase's free plan has no backups of its own).
-# Needs one GitHub secret: SUPABASE_DB_URL  — see SETUP.md, step 7.
+# Daily backup of the database and the uploaded files (Supabase's free plan has no backups of its own).
+# Needs the GitHub secret SUPABASE_DB_URL (SETUP.md, step 7). Optional: SUPABASE_SERVICE_ROLE_KEY,
+# to also copy the private "documents" bucket (public photos are copied without it).
+# Download a backup: GitHub → Actions → "Database backup" → a run → Artifacts.
 name: Database backup
 
 on:
@@ -11,6 +13,7 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update -q
@@ -32,3 +35,15 @@ jobs:
           name: dose-db-backup-${{ github.run_number }}
           path: backup/
           retention-days: 14
+      - name: Copy the uploaded files
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PSQL: /usr/lib/postgresql/17/bin/psql
+        run: python3 -I .github/scripts/backup_files.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dose-files-backup-${{ github.run_number }}
+          path: files/
+          retention-days: 7
+          if-no-files-found: warn

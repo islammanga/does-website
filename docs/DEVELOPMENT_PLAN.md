@@ -198,7 +198,9 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 - [x] **6.3 Security headers** in `next.config.ts`: Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy.
   - The policy lists every outside service: Google Fonts, Supabase, the map tiles (OpenStreetMap, Esri, Mapbox), the OpenStreetMap location embeds and Turnstile. Images may come from any https address, because admins can paste photo links. **Adding a new outside service means adding its host there.**
   - Checked: every public page in both languages, the map and the forms load with no blocked content.
-- [ ] **6.4 Storage backup:** extend the nightly GitHub Action to also download the `media` and `documents` buckets, using the service key stored as a GitHub secret, and keep the newest 7 days.
+- [x] **6.4 Storage backup:** the nightly Action (`.github/workflows/backup.yml`) now also copies the uploaded files (`.github/scripts/backup_files.py`), kept 7 days; the database dumps are kept 14 days.
+  - The file list comes from the database. Public `media` files are downloaded by their public address, so no new key was needed.
+  - The private `documents` bucket (empty so far) is copied only once the owner adds the `SUPABASE_SERVICE_ROLE_KEY` GitHub secret; until then the run shows a warning when there are private files to skip.
 - [ ] **6.5 Error tracking:** turn on Workers Logs (already enabled) and add an admin page or a short guide on reading errors. Optionally add a free error-tracking service.
 - [ ] **6.6 Automated tests:** Playwright end-to-end tests for these flows, run in CI against a separate **staging** Supabase project, never production:
   - visitor submits an enquiry
