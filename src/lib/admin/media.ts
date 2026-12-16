@@ -7,6 +7,7 @@ const USES: { table: string; label: string; name: string; cols: string[]; list?:
   { table: "developers", label: "Developer", name: "name_en", cols: ["logo_url"] },
   { table: "areas", label: "Area", name: "name_en", cols: ["image_url"] },
   { table: "team_members", label: "Team member", name: "name_en", cols: ["photo_url"] },
+  { table: "master_plans", label: "Map master plan", name: "name", cols: ["image_path"] },
   { table: "site_settings", label: "Site settings", name: "id", cols: ["hero_image_url", "about_image_url"] },
 ];
 

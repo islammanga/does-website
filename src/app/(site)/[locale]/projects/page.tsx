@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { dict, fmtNum, formatPrice, L, type Locale } from "@/lib/i18n";
-import { getAreas, getDevelopers, getProjectPins, getProjects, mediaUrl } from "@/lib/data";
+import { getAreas, getDevelopers, getMasterPlans, getProjectPins, getProjects, mediaUrl } from "@/lib/data";
+import { mapboxToken } from "@/lib/env";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Pager } from "@/components/site/Pager";
 import { AutoSubmit } from "@/components/site/AutoSubmit";
@@ -34,6 +35,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
     view === "grid" ? getProjects({ ...filters, sort: sp.sort, page, perPage: PER_PAGE }) : { rows: [], total: 0 },
     view === "map" ? getProjectPins(filters) : null,
   ]);
+  const plans = map ? await getMasterPlans(map.pins.map((r) => r.id as string)) : [];
   const pins = (map?.pins ?? []).map((r) => ({
     id: r.id, lat: Number(r.latitude), lng: Number(r.longitude), name: L(r, "name", locale), href: `${p}/projects/${r.slug}`,
     meta: L(r.area, "name", locale), price: formatPrice(r.price_from, locale), img: mediaUrl(r.cover_image_url),
@@ -110,7 +112,10 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
       <section className="wrap" style={{ paddingTop: 32 }}>
         {view === "map" ? (
           <>
-            <MapView pins={pins} dir={locale === "ar" ? "rtl" : "ltr"} cta={t.viewProject} label={t.mapView} />
+            <MapView
+              pins={pins} plans={plans} dir={locale === "ar" ? "rtl" : "ltr"} cta={t.viewProject} label={t.mapView} token={mapboxToken()}
+              text={{ inView: t.mapInView, count: t.mapCount, countOne: t.mapCountOne, satellite: t.mapSatellite, streets: t.mapStreets, draw: t.mapDraw, finish: t.mapFinish, clear: t.mapClear, drawHelp: t.mapDrawHelp, none: t.mapNone }}
+            />
             {!pins.length && <p className="empty">{(map?.total ?? 0) ? t.noPins : t.noProjects}</p>}
           </>
         ) : rows.length ? (

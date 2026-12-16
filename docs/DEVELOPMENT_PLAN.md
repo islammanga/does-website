@@ -169,6 +169,10 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - anonymous visitors can't read `project_private`, `leads` or `favorites`;
   - an inactive member can't read them either;
   - an active member can read only their own favourites.
+- [x] **5.10 Satellite map with master plans** (owner's priority, added 2026-12-16; like the satellite maps on big Egyptian property portals, in Dose's own style).
+  - *Done:* MapLibre replaces Leaflet on the public Projects map and the partner map. Satellite photos (free Esri imagery; Mapbox satellite when a `MAPBOX_TOKEN` starting with `pk.` is set in Cloudflare), a street-map switch, name labels, a "Projects on the map" list, a count, and **Draw an area** to keep only the projects inside it. Arabic is right-to-left with Arabic digits.
+  - *Done:* Admin → **Map master plans**: upload a plan image (shrunk in the browser to at most 4096 px), link it to a website or market project, then line it up over the satellite photo (drag the centre to move, drag any gold corner to turn and resize, width/height boxes, nudge buttons, see-through slider, "hold to see under"). Plans stay hidden until **Show on the map** is ticked. Needs `supabase/12-master-plans.sql`.
+  - Plans load only when the map is zoomed in near them, so the page stays light.
 
 ---
 

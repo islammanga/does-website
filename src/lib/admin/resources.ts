@@ -255,6 +255,7 @@ export const NAV = [
   { href: "/admin/team_members", label: "Team members" },
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/media", label: "Media library" },
+  { href: "/admin/master-plans", label: "Map master plans" },
   { href: "/admin/market-import", label: "Market data import" },
   { href: "/admin/settings", label: "Site settings" },
   { href: "/admin/users", label: "User accounts" },

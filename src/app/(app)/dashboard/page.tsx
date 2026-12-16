@@ -4,7 +4,10 @@ import { serverClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/supabase/all-rows";
 import { AutoSubmit } from "@/components/admin/AutoSubmit";
 import { MapView } from "@/components/site/MapView";
-import type { Pin } from "@/components/site/ProjectsMap";
+import type { Pin } from "@/components/site/MapView";
+import { mediaUrl } from "@/lib/data";
+import { mapboxToken } from "@/lib/env";
+import { parseCorners, type MapPlan } from "@/lib/geo/plan";
 import { CATEGORY_LABEL, CATEGORIES } from "@/lib/market/normalize";
 import { activeFilters, filterArgs, filterQuery, FINISHING, PRICE_STEPS, sortArg, SORTS, type MarketFilters } from "@/lib/market/filters";
 import { area, beds, range, short } from "@/lib/market/format";
@@ -59,6 +62,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       price: range(r.price_min, r.price_max), img: "", status: STATUS[r.status] ?? "",
     }))
     : [];
+
+  // Master plans of the matching projects (linked to the market project, or to its website project).
+  let plans: MapPlan[] = [];
+  if (view === "map" && pins.length) {
+    const { data: mp } = await supa.from("master_plans").select("id,name,image_path,corners,opacity,project_id,market_project_id").eq("is_published", true).limit(1000);
+    const shown = new Set(pins.map((p) => p.id));
+    const bySite = new Map(list.filter((r) => r.project_id).map((r) => [r.project_id as string, r.id as string]));
+    plans = (mp ?? []).flatMap((r) => {
+      const pinId = r.market_project_id && shown.has(r.market_project_id) ? r.market_project_id : r.project_id ? bySite.get(r.project_id) : undefined;
+      const c = parseCorners(r.corners);
+      return pinId && c ? [{ id: r.id, name: r.name, url: mediaUrl(r.image_path)!, corners: c, opacity: Number(r.opacity), pinId }] : [];
+    });
+  }
 
   return (
     <>
@@ -168,7 +184,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {view === "map" ? (
-        <MapView pins={pins} dir="ltr" cta="Open →" label="Map of matching projects" />
+        <MapView
+          pins={pins} plans={plans} dir="ltr" cta="Open →" label="Map of matching projects" token={mapboxToken()} variant="portal"
+          text={{ inView: "Projects on the map", count: "{n} projects", countOne: "1 project", satellite: "Satellite", streets: "Street map", draw: "Draw an area", finish: "Done", clear: "Clear area",
+            drawHelp: "Click on the map to mark the corners of the area. Click the first point again, or Done, to finish.", none: "No projects in this part of the map. Zoom out or move the map." }}
+        />
       ) : (
         <div className="scroll">
           <table className="mm-table">

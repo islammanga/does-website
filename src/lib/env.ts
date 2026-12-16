@@ -13,3 +13,11 @@ export const leadAlert = () => ({
   to: process.env.LEAD_ALERT_TO ?? "",
   from: process.env.LEAD_ALERT_FROM || "Dose Investment <onboarding@resend.dev>",
 });
+
+// Mapbox public token (starts with "pk."), for the satellite map. Optional: without it the
+// map uses Esri's free imagery. Public by design (it is sent to the browser), but kept as a
+// Cloudflare variable so it can be changed or restricted to our domain without a rebuild.
+export const mapboxToken = () => {
+  const t = process.env.MAPBOX_TOKEN ?? "";
+  return t.startsWith("pk.") ? t : "";
+};

@@ -1,5 +1,6 @@
 import { publicClient } from "@/lib/supabase/public";
 import { isConfigured } from "@/lib/env";
+import { parseCorners, type MapPlan } from "@/lib/geo/plan";
 
 export type Row = Record<string, any>;
 
@@ -129,6 +130,19 @@ export async function getProjectPins(f: ProjectFilters = {}): Promise<{ pins: Ro
   const { data, count } = await q.order("sort_order").limit(500);
   const pins = (data ?? []).filter((r: Row) => r.latitude != null && r.longitude != null);
   return { pins, total: count ?? 0 };
+}
+
+/** Published master plans the visitor may see (the database decides: published plans of
+ *  published projects). Only the few columns the map needs. */
+export async function getMasterPlans(projectIds?: string[]): Promise<MapPlan[]> {
+  if (!isConfigured()) return [];
+  let q = publicClient().from("master_plans").select("id,name,image_path,corners,opacity,project_id").eq("is_published", true);
+  if (projectIds) { if (!projectIds.length) return []; q = q.in("project_id", projectIds); }
+  const { data } = await q.order("sort_order").limit(500);
+  return (data ?? []).flatMap((r: Row) => {
+    const c = parseCorners(r.corners);
+    return c ? [{ id: r.id, name: r.name, url: mediaUrl(r.image_path)!, corners: c, opacity: Number(r.opacity), pinId: r.project_id }] : [];
+  });
 }
 
 const PROJECT_FULL = "*, developer:developers(*), area:areas(slug,name_en,name_ar), units:project_units(*), plans:project_payment_plans(*)";

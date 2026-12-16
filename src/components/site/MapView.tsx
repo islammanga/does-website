@@ -1,12 +1,17 @@
 "use client";
 import dynamic from "next/dynamic";
-import type { Pin } from "./ProjectsMap";
+import type { MapPlan } from "@/lib/geo/plan";
+import type { MapText, Pin } from "./PlanMap";
 
-const ProjectsMap = dynamic(() => import("./ProjectsMap"), {
+const PlanMap = dynamic(() => import("./PlanMap"), {
   ssr: false,
-  loading: () => <div className="projects-map photo" aria-hidden="true" />,
+  loading: () => <div className="pmap-loading" aria-hidden="true" />,
 });
 
-export function MapView(props: { pins: Pin[]; dir: "ltr" | "rtl"; cta: string; label: string }) {
-  return <ProjectsMap {...props} />;
+export type { MapText, Pin };
+
+export function MapView(props: {
+  pins: Pin[]; plans: MapPlan[]; dir: "ltr" | "rtl"; cta: string; label: string; text: MapText; token?: string; variant?: "site" | "portal";
+}) {
+  return <PlanMap {...props} />;
 }
