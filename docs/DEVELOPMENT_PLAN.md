@@ -195,8 +195,9 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - The hidden honeypot field stays.
   - `supabase/15-lead-limits.sql` (run 2026-12-16): the same phone number at most 3 times an hour (extra copies are dropped quietly), and at most 30 visitor leads in any 10 minutes. Admins are not limited.
   - The database key never reaches the browser, so the form is the only way in.
-- [ ] **6.3 Security headers** in `next.config.ts`: Content-Security-Policy (allow Google Fonts, Supabase, OSM/CARTO tiles, Turnstile), Referrer-Policy, X-Frame-Options, Permissions-Policy.
-  - **Done when:** securityheaders.com scores an A, and no page breaks.
+- [x] **6.3 Security headers** in `next.config.ts`: Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy.
+  - The policy lists every outside service: Google Fonts, Supabase, the map tiles (OpenStreetMap, Esri, Mapbox), the OpenStreetMap location embeds and Turnstile. Images may come from any https address, because admins can paste photo links. **Adding a new outside service means adding its host there.**
+  - Checked: every public page in both languages, the map and the forms load with no blocked content.
 - [ ] **6.4 Storage backup:** extend the nightly GitHub Action to also download the `media` and `documents` buckets, using the service key stored as a GitHub secret, and keep the newest 7 days.
 - [ ] **6.5 Error tracking:** turn on Workers Logs (already enabled) and add an admin page or a short guide on reading errors. Optionally add a free error-tracking service.
 - [ ] **6.6 Automated tests:** Playwright end-to-end tests for these flows, run in CI against a separate **staging** Supabase project, never production:
