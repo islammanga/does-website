@@ -172,5 +172,6 @@ export async function getProject(slug: string, opts: { preview?: boolean } = {})
 export function mediaUrl(path: string | null | undefined) {
   if (!path) return "";
   if (/^https?:\/\//.test(path)) return path;
+  if (path.startsWith("/")) return path; // files shipped with the site, e.g. /developers/sodic-on-dark.webp
   return `${process.env.SUPABASE_URL}/storage/v1/object/public/media/${path}`;
 }

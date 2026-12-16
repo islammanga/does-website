@@ -177,6 +177,7 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - *Done* (`supabase/13-market-to-website.sql`): every project in the Excel files has a public page (191 published). Visitors see a teaser: starting price, sizes from, unit types, down payment from, installments up to, delivery year, cash discount up to, and one or two sample units. Locked rows and **Send me the full price list** turn the rest into a lead (the request is saved in the lead's message). Price per m², every unit, all plans and fees stay partners-only.
   - Each import updates the website too. **Per-area upload:** a file with only R7 and R8 updates only those areas (default); "replace the whole list" and "only add and update" are the other choices. Projects missing from the files are hidden, not deleted.
   - Admin: Projects → **Update from the market Excel files** (on for these pages; untick to stop updates), District; Areas → **Names used in the Excel files** (e.g. October Gardens → 6th of October). New developers were created without logos (135); add logos and photos over time.
+  - *Logos (2026-12-16):* 85 developers got their logo, taken from each developer's own website, trimmed and saved as WebP in `public/developers/` (`logo_url` = `/developers/<name>.webp`). White logos end in `-on-dark` and get a dark box. Uploading a logo in Admin → Developers replaces it. Still without a logo: 56 (mostly small developers without a findable website).
 
 ---
 

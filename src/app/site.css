@@ -284,6 +284,11 @@ html[dir="rtl"] .card:hover .arrow, html[dir="rtl"] .row-link:hover .arrow { tra
 .dev-tile .logo-box { aspect-ratio: 3 / 2; transition: outline-color .2s ease; outline: 1px solid transparent; outline-offset: 4px; }
 .dev-tile:hover .logo-box, .dev-tile:focus-visible .logo-box { outline-color: var(--gold); }
 .dev-tile .logo-box img, .dev-hero .logo-box img { max-height: 100%; object-fit: contain; }
+/* White logos (file name ends in "-on-dark") sit on a dark box instead of cream. */
+.logo-box:has(img[src*="-on-dark"]) { background: #1b1915; box-shadow: inset 0 0 0 1px var(--line); }
+/* Keep every logo inside its box, whatever its shape. */
+.dev-tile .logo-box, .dev-hero .logo-box, .devcard .logo-box { overflow: hidden; }
+.dev-tile .logo-box img, .dev-hero .logo-box img, .devcard .logo-box img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .dev-tile .card-body { display: flex; flex-direction: column; flex: 1; }
 .dev-tile .card-body p { font-size: 14px; margin: 8px 0 0; }
 .dev-tile .arrow { color: var(--gold); margin-top: auto; padding-top: 12px; }
