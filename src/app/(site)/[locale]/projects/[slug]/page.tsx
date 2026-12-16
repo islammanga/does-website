@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { dict, fmtNum, fmtPct, formatPrice, L, lines, type Locale, yearsWord, digits } from "@/lib/i18n";
+import { dict, fill, fmtNum, fmtPct, formatPrice, L, lines, type Locale, yearsWord, digits } from "@/lib/i18n";
 import { getProject, getProjects, mediaUrl, type Row } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { LeadForm } from "@/components/site/LeadForm";
@@ -41,12 +41,31 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const units: Row[] = pr.units ?? [];
   const plans: Row[] = pr.plans ?? [];
   const wa = (s.whatsapp_number ?? "").replace(/[^\d]/g, "");
-  const waText = encodeURIComponent(`${L(s, "whatsapp_message", locale)} — ${L(pr, "name", locale)}`);
+  // Projects from the market Excel files show a sample of their units; the rest is the "full price list" visitors ask for.
+  const hidden = Math.max(0, (pr.units_total ?? 0) - units.length);
+  const teaser = !!pr.market_sync && hidden > 0;
+  const waText = encodeURIComponent(teaser
+    ? fill(t.waPriceList, { p: L(pr, "name", locale) })
+    : `${L(s, "whatsapp_message", locale)} — ${L(pr, "name", locale)}`);
+  const place = [pr.district, L(pr.area, "name", locale)].filter(Boolean).join(locale === "ar" ? "، " : ", ");
   const dev = pr.developer as Row | null;
   const minDown = plans.filter((x) => x.down_payment_pct != null && x.down_payment_pct < 100).map((x) => x.down_payment_pct);
   const maxYears = plans.map((x) => x.years ?? 0);
   const down = minDown.length ? Math.min(...minDown) : pr.down_payment_pct;
   const yrs = maxYears.length ? Math.max(...maxYears) : pr.installment_years;
+  const yearsText = (n: number) => `${fmtNum(n, locale)} ${locale === "ar" ? yearsWord(n, locale) : "years"}`;
+  // No description written yet (pages made from the Excel files): a short one from the numbers.
+  const about = L(pr, "description", locale) || [
+    fill(t.autoAbout, {
+      p: L(pr, "name", locale), status: t[`statusWord_${pr.status}` as keyof typeof t] ?? "",
+      dev: L(dev, "name", locale) || "—", place: place || "Egypt",
+    }),
+    pr.price_from ? fill(t.autoPrice, { price: formatPrice(pr.price_from, locale) }) : "",
+    down != null && yrs ? fill(t.autoPlan, { down: fmtPct(down, locale), years: yearsText(yrs) }) : "",
+    t.autoAsk,
+  ].join("");
+  const moreText = hidden === 1 ? t.moreUnitsOne
+    : fill(t.moreUnits, { n: fmtNum(hidden, locale), w: hidden >= 3 && hidden <= 10 ? "وحدات أخرى" : "وحدة أخرى" });
   const sections = [
     ["overview", t.overview, true], ["units", t.unitsPrices, units.length > 0], ["payment", t.paymentPlans, plans.length > 0],
     ["amenities", t.amenities, amenities.length > 0], ["location", t.location, true], ["members", t.partnerDetails, true],
@@ -69,7 +88,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
             <h1 style={{ fontSize: "clamp(44px, 5.5vw, 80px)", lineHeight: 1 }}>{L(pr, "name", locale)}</h1>
             <div className="muted" style={{ marginTop: 14, fontSize: 15 }}>
               {dev && <>{t.by} <Link href={`${p}/developers/${dev.slug}`}>{L(dev, "name", locale)}</Link></>}
-              {pr.area && <><span style={{ margin: "0 8px", color: "#5e574a" }}>|</span>{L(pr.area, "name", locale)}</>}
+              {place && <><span style={{ margin: "0 8px", color: "#5e574a" }}>|</span>{place}</>}
             </div>
           </div>
           <div style={{ textAlign: "end" }}>
@@ -85,13 +104,18 @@ export default async function ProjectPage({ params, searchParams }: Props) {
       </section>
 
       <section className="wrap">
-        <Gallery
+        {gallery.length === 0 ? (
+          <div className="photo ph-hero" aria-hidden="true">
+            <span className="ph-name">{L(pr, "name", locale)}</span>
+            {place && <span className="ph-place">{place}</span>}
+          </div>
+        ) : <Gallery
           images={gallery}
           name={L(pr, "name", locale)}
           dir={locale === "ar" ? "rtl" : "ltr"}
           fmt={gallery.map((_, k) => fmtNum(k + 1, locale))}
           labels={{ open: t.openGallery, photo: t.photoOf, of: t.of, close: t.closeGallery, prev: t.prevPhoto, next: t.nextPhoto, more: t.morePhotos }}
-        />
+        />}
       </section>
 
       <section className="wrap" style={{ paddingTop: 40 }}>
@@ -99,8 +123,10 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           {pr.delivery_year && <div><span>{t.delivery}</span><b className="num">{fmtNum(pr.delivery_year, locale, { grouping: false })}</b></div>}
           {pr.land_area_acres && <div><span>{t.landArea}</span><b className="num">{fmtNum(pr.land_area_acres, locale)} {t.acres}</b></div>}
           {L(pr, "unit_types", locale) && <div><span>{t.unitTypes}</span><b>{L(pr, "unit_types", locale)}</b></div>}
+          {pr.size_from ? <div><span>{t.sizesFrom}</span><b className="num">{fmtNum(pr.size_from, locale)} {locale === "ar" ? "م²" : "m²"}</b></div> : null}
           {down != null && <div><span>{t.downPayment}</span><b className="num">{t.from} {fmtPct(down, locale)}</b></div>}
           {yrs ? <div><span>{t.installments}</span><b className="num">{t.upTo} {fmtNum(yrs, locale)} {yearsWord(yrs, locale)}</b></div> : null}
+          {pr.cash_discount_max ? <div><span>{t.cashDiscount}</span><b className="num">{fill(t.upToPct, { n: fmtPct(pr.cash_discount_max, locale) })}</b></div> : null}
         </div>
       </section>
 
@@ -112,7 +138,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
 
           <section id="overview" className="block" style={{ paddingTop: 56 }}>
             <h2>{t.overview}</h2>
-            <p className="muted" style={{ margin: "0 0 32px", maxWidth: 680, whiteSpace: "pre-line" }}>{L(pr, "description", locale)}</p>
+            <p className="muted" style={{ margin: "0 0 32px", maxWidth: 680, whiteSpace: "pre-line" }}>{about}</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               {pr.brochure_url && <a className="btn btn-ghost" href={mediaUrl(pr.brochure_url)} target="_blank" rel="noopener noreferrer"><DownloadIcon />{t.brochure}</a>}
               {pr.master_plan_url && <a className="btn btn-ghost" href={mediaUrl(pr.master_plan_url)} target="_blank" rel="noopener noreferrer"><GridIcon />{t.masterPlan}</a>}
@@ -133,8 +159,19 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                       <td className="end num" style={{ color: "var(--gold)", fontWeight: 600 }}>{formatPrice(u.price_from, locale)}</td>
                     </tr>
                   ))}
+                  {teaser && [0, 1, 2].map((k) => (
+                    <tr key={`lock${k}`} className="row-locked" aria-hidden="true">
+                      <th scope="row"><i /></th><td><i /></td><td><i /></td><td className="end"><LockIcon /></td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
+              {teaser && (
+                <div className="more-units">
+                  <div><b className="num">{moreText}</b><span className="muted">{t.sampleUnits}</span></div>
+                  <a href="#enquire" className="btn btn-gold">{t.getPriceList}</a>
+                </div>
+              )}
               <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--text-faint)" }}>{t.pricesNote}</p>
             </section>
           )}
@@ -205,10 +242,13 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           )}
         </div>
 
-        <aside className="detail-side">
-          <h2 style={{ fontSize: 30, marginBottom: 6 }}>{t.interested}</h2>
-          <p className="muted" style={{ margin: "0 0 24px", fontSize: 14 }}>{t.leaveNumber}</p>
-          <LeadForm t={t} projectId={pr.id} source={`${p}/projects/${pr.slug}`} unitTypes={units.map((u) => L(u, "type", locale))} />
+        <aside className="detail-side" id="enquire">
+          <h2 style={{ fontSize: 30, marginBottom: 6 }}>{teaser ? t.priceListTitle : t.interested}</h2>
+          <p className="muted" style={{ margin: "0 0 18px", fontSize: 14 }}>{teaser ? t.priceListBody : t.leaveNumber}</p>
+          {teaser && <ul className="ticks">{t.priceListItems.split("|").map((x) => <li key={x}>{x}</li>)}</ul>}
+          <LeadForm t={t} projectId={pr.id} source={`${p}/projects/${pr.slug}`}
+            unitTypes={teaser ? (L(pr, "unit_types", locale) || "").split(/[,،]\s*/).filter(Boolean) : units.map((u) => L(u, "type", locale))}
+            message={teaser ? t.priceListMsg : undefined} submitLabel={teaser ? t.getPriceList : undefined} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
             {wa && <a className="btn btn-ghost" href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t.whatsapp}</a>}
             {s.phone_number && <a className="btn btn-ghost" href={`tel:${s.phone_number}`}><PhoneIcon size={18} />{t.call}</a>}

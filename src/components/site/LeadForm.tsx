@@ -3,8 +3,10 @@ import { useActionState } from "react";
 import { submitLead, type LeadState } from "@/lib/actions/leads";
 import type { Dict } from "@/lib/i18n";
 
-export function LeadForm({ t, projectId, unitTypes, source, withMessage = false }: {
+export function LeadForm({ t, projectId, unitTypes, source, withMessage = false, message, submitLabel }: {
   t: Dict; projectId?: string; unitTypes?: string[]; source: string; withMessage?: boolean;
+  /** Sent with the lead when there is no message box, e.g. "Please send me the full price list." */
+  message?: string; submitLabel?: string;
 }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, { ok: false });
   if (state.ok) return <p className="notice" role="status">{t.thanks}</p>;
@@ -13,6 +15,7 @@ export function LeadForm({ t, projectId, unitTypes, source, withMessage = false 
       {state.error && <p className="notice err" role="alert">{t.formError}</p>}
       <input type="hidden" name="project_id" value={projectId ?? ""} />
       <input type="hidden" name="source_page" value={source} />
+      {!withMessage && message && <input type="hidden" name="message" value={message} />}
       {/* spam trap: real people never fill this in */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
       <label>{t.fullName}<input name="name" required autoComplete="name" /></label>
@@ -30,7 +33,7 @@ export function LeadForm({ t, projectId, unitTypes, source, withMessage = false 
       )}
       {withMessage && <label>{t.message}<textarea name="message" rows={5} /></label>}
       <button type="submit" className="btn btn-gold" disabled={pending} style={{ marginTop: 6 }}>
-        {withMessage ? t.send : t.requestCall}
+        {submitLabel ?? (withMessage ? t.send : t.requestCall)}
       </button>
     </form>
   );

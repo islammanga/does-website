@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/i18n";
 
@@ -11,6 +11,9 @@ export default async function MemberProject({ params }: { params: Promise<{ slug
     .select("*, area:areas(name_en), developer:developers(name_en), units:project_units(*), plans:project_payment_plans(*)")
     .eq("slug", slug).maybeSingle();
   if (!p) notFound();
+  // Projects from the market price lists: the full market page has every unit.
+  const { data: mk } = await supa.from("market_projects").select("id").eq("project_id", p.id).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+  if (mk) redirect(`/dashboard/market/${mk.id}`);
   const { data: priv } = await supa.from("project_private").select("*").eq("project_id", p.id).maybeSingle();
   const docs: { name: string; path: string }[] = priv?.documents ?? [];
   const signed = docs.length

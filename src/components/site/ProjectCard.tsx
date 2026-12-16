@@ -1,17 +1,19 @@
 import Link from "next/link";
-import { L, fmtNum, fmtPct, formatPrice, type Dict, type Locale, yearsWord } from "@/lib/i18n";
+import { L, fill, fmtNum, fmtPct, formatPrice, type Dict, type Locale, yearsWord } from "@/lib/i18n";
 import { mediaUrl, type Row } from "@/lib/data";
 
 export function ProjectCard({ p, locale, t, compact = false }: { p: Row; locale: Locale; t: Dict; compact?: boolean }) {
   const img = mediaUrl(p.cover_image_url);
+  const place = [p.district, L(p.area, "name", locale)].filter(Boolean).join(" · ");
   return (
     <Link href={`/${locale}/projects/${p.slug}`} className="card">
       <div className="photo">
-        {img ? <img src={img} alt="" loading="lazy" /> : null}
+        {img ? <img src={img} alt="" loading="lazy" /> : <span className="ph-card" aria-hidden="true"><b>{L(p, "name", locale)}</b>{place}</span>}
         <span className="card-badge">{t[`status_${p.status}` as keyof Dict]}</span>
+        {p.cash_discount_max ? <span className="card-offer num">{fill(t.cashBadge, { n: fmtPct(p.cash_discount_max, locale) })}</span> : null}
       </div>
       <div className="card-body">
-        <div className="card-meta">{[L(p.developer, "name", locale), L(p.area, "name", locale)].filter(Boolean).join(" · ")}</div>
+        <div className="card-meta">{[L(p.developer, "name", locale), place].filter(Boolean).join(" · ")}</div>
         <div className="card-title">{L(p, "name", locale)}</div>
         {!compact && L(p, "unit_types", locale) && <div className="muted" style={{ fontSize: 14, marginTop: 6 }}>{L(p, "unit_types", locale)}</div>}
         {compact ? (

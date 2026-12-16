@@ -6,8 +6,11 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ParsedFile, Warning } from "@/lib/market/normalize";
 
-type Existing = { key: string; list_name: string };
-type Result = { added: number; updated: number; removed: number; units: number };
+type Existing = { key: string; list_name: string; destination: string };
+type Result = { added: number; updated: number; removed: number; units: number; site_new: number; site_updated: number; site_hidden: number };
+/** What a re-import may remove: only the areas in the file (default), the whole lists, or nothing. */
+type Scope = "areas" | "lists" | "none";
+const areaKey = (list: string, destination: string) => `${list}|${destination}`.toLowerCase();
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const money = (n: number | null) => (n == null ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}M` : fmt(Math.round(n)));
@@ -18,7 +21,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
   const [error, setError] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   const [parsed, setParsed] = useState<ParsedFile | null>(null);
-  const [prune, setPrune] = useState(true);
+  const [scope, setScope] = useState<Scope>("areas");
   const [done, setDone] = useState<Result | null>(null);
   const [progress, setProgress] = useState("");
 
@@ -49,10 +52,20 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
     const have = new Set(existing.map((e) => e.key));
     const keys = new Set(parsed.projects.map((p) => p.key));
     const lists = new Set(parsed.projects.map((p) => p.list_name));
+    const areas = new Set(parsed.projects.map((p) => areaKey(p.list_name, p.destination)));
     const added = parsed.projects.filter((p) => !have.has(p.key)).length;
-    const removed = existing.filter((e) => lists.has(e.list_name) && !keys.has(e.key));
-    return { added, updated: parsed.projects.length - added, removed };
-  }, [parsed, existing]);
+    const inScope = (e: Existing) => scope === "areas" ? areas.has(areaKey(e.list_name, e.destination)) : scope === "lists" ? lists.has(e.list_name) : false;
+    const removed = existing.filter((e) => inScope(e) && !keys.has(e.key));
+    // Areas in the file, e.g. "Residential Projects - New Capital": R7 (29), R8 (41)
+    const byList = new Map<string, Map<string, number>>();
+    for (const p of parsed.projects) {
+      const m = byList.get(p.list_name) ?? new Map<string, number>();
+      m.set(p.destination || "(no destination)", (m.get(p.destination || "(no destination)") ?? 0) + 1);
+      byList.set(p.list_name, m);
+    }
+    const untouched = new Set(existing.filter((e) => lists.has(e.list_name) && !areas.has(areaKey(e.list_name, e.destination))).map((e) => e.destination));
+    return { added, updated: parsed.projects.length - added, removed, byList, untouched: [...untouched].sort(), areas: [...areas] };
+  }, [parsed, existing, scope]);
 
   async function upload() {
     if (!parsed) return;
@@ -63,17 +76,18 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
     const batch = crypto.randomUUID();
     const lists = [...new Set(parsed.projects.map((p) => p.list_name))];
     const keep_keys = parsed.projects.map((p) => p.key);
-    const total: Result = { added: 0, updated: 0, removed: 0, units: 0 };
+    const areas = scope === "areas" ? [...new Set(parsed.projects.map((p) => areaKey(p.list_name, p.destination)))] : undefined;
+    const total: Result = { added: 0, updated: 0, removed: 0, units: 0, site_new: 0, site_updated: 0, site_hidden: 0 };
     let offset = 0;
     try {
       for (let i = 0; i < parts.length; i++) {
         setProgress(`${i + 1} of ${parts.length}`);
         const body = JSON.stringify({
-          file_name: files.join(", "), batch, final: i === parts.length - 1, offset, lists, keep_keys, projects: parts[i],
+          file_name: files.join(", "), batch, final: i === parts.length - 1, offset, lists, keep_keys, areas, projects: parts[i],
         });
         let res: Response;
         try {
-          res = await fetch(`/admin/market-import/upload?prune=${prune ? 1 : 0}`, {
+          res = await fetch(`/admin/market-import/upload?prune=${scope === "none" ? 0 : 1}`, {
             method: "POST", headers: { "content-type": "application/json" }, body,
           });
         } catch {
@@ -84,7 +98,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
         const isJson = (res.headers.get("content-type") ?? "").includes("json");
         const j = isJson ? await res.json().catch(() => null) : null;
         if (!res.ok || !j) throw new Error(stopped(i, j?.message ?? `The server answered with error ${res.status}.`));
-        for (const k of ["added", "updated", "removed", "units"] as const) total[k] += Number(j[k] ?? 0);
+        for (const k of Object.keys(total) as (keyof Result)[]) total[k] += Number(j[k] ?? 0);
         offset += parts[i].length;
       }
       setDone(total);
@@ -118,7 +132,8 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
       {done && (
         <p className="notice" role="status">
           Imported: {fmt(done.added)} new, {fmt(done.updated)} updated, {fmt(done.removed)} removed projects · {fmt(done.units)} units.
-          Partners see the new data now.
+          Partners see the new data now. Website: {fmt(done.site_updated)} project pages updated
+          {done.site_new ? `, ${fmt(done.site_new)} new` : ""}{done.site_hidden ? `, ${fmt(done.site_hidden)} hidden (no longer in the files)` : ""}.
         </p>
       )}
 
@@ -182,15 +197,30 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
             </div>
           </details>
 
-          {diff.removed.length > 0 && (
-            <label className="mi-prune">
-              <input type="checkbox" checked={prune} onChange={(e) => setPrune(e.currentTarget.checked)} />
-              <span>
-                Remove {fmt(diff.removed.length)} project{diff.removed.length === 1 ? "" : "s"} that {diff.removed.length === 1 ? "is" : "are"} in the same lists but not in this file
-                <small> ({diff.removed.slice(0, 6).map((r) => r.key.split("|").pop()).join(", ")}{diff.removed.length > 6 ? ", …" : ""})</small>
-              </span>
-            </label>
-          )}
+          <div className="mi-areas">
+            <h3>Areas in this file</h3>
+            <ul>
+              {[...diff.byList].map(([list, m]) => (
+                <li key={list}><b>{list}</b>: {[...m].map(([d, n]) => `${d} (${fmt(n)})`).join(", ")}</li>
+              ))}
+            </ul>
+            <fieldset className="mi-scope">
+              <legend>Projects that are on the site but not in this file</legend>
+              <label><input type="radio" name="scope" checked={scope === "areas"} onChange={() => setScope("areas")} />
+                <span><b>Update only the areas in this file</b> (recommended). In these areas, projects missing from the file are removed.
+                  {diff.untouched.length > 0 && <small> Not touched: {diff.untouched.slice(0, 10).join(", ")}{diff.untouched.length > 10 ? ", …" : ""}.</small>}</span></label>
+              <label><input type="radio" name="scope" checked={scope === "lists"} onChange={() => setScope("lists")} />
+                <span><b>Replace the whole list.</b> Use when the file has every area of the list.</span></label>
+              <label><input type="radio" name="scope" checked={scope === "none"} onChange={() => setScope("none")} />
+                <span><b>Only add and update.</b> Nothing is removed.</span></label>
+            </fieldset>
+            {diff.removed.length > 0 ? (
+              <p className="notice err">
+                {fmt(diff.removed.length)} project{diff.removed.length === 1 ? "" : "s"} will be removed (and hidden on the website):{" "}
+                {diff.removed.slice(0, 8).map((r) => r.key.split("|").pop()).join(", ")}{diff.removed.length > 8 ? ", …" : ""}
+              </p>
+            ) : <p className="help">Nothing will be removed.</p>}
+          </div>
 
           <div className="actions">
             <button className="btn gold" type="button" onClick={upload} disabled={!!busy}>

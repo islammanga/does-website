@@ -124,6 +124,26 @@ html[dir="rtl"] .ticker-track { animation-name: tick-rtl; }
 .card:hover { color: var(--text); }
 .card .photo { position: relative; aspect-ratio: 4 / 3; }
 .card-badge { position: absolute; top: 14px; inset-inline-start: 14px; padding: 4px 10px; background: var(--black); color: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.card-offer { position: absolute; bottom: 14px; inset-inline-start: 14px; padding: 4px 10px; background: var(--gold); color: var(--black); font-size: 12px; font-weight: 600; }
+/* No photo yet (pages made from the Excel price lists): the name on a quiet branded panel. */
+.ph-card, .ph-hero { background: radial-gradient(120% 90% at 85% 10%, rgba(201,169,97,.16), transparent 60%), linear-gradient(160deg, #1b1915, #0f0e0c); }
+.ph-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 24px; text-align: center; color: var(--text-faint); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.ph-card b { font-family: var(--font-display); font-size: 28px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--gold); line-height: 1.15; }
+.ph-hero { aspect-ratio: 21 / 8; flex-direction: column; gap: 10px; border: 1px solid var(--line); text-align: center; padding: 24px; }
+@media (max-width: 720px) { .ph-hero { aspect-ratio: 4 / 3; } }
+.ph-hero .ph-name { font-family: var(--font-display); font-size: clamp(36px, 5vw, 64px); color: var(--gold); line-height: 1.05; }
+.ph-hero .ph-place { color: var(--text-faint); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+/* Teaser price list: a couple of real units, then locked rows and the call to action. */
+.row-locked th, .row-locked td { color: var(--text-faint); }
+.row-locked i { display: inline-block; height: 12px; width: 70%; background: var(--line); opacity: .7; }
+.row-locked td:nth-child(3) i { width: 45%; }
+.more-units { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 18px 20px; border: 1px solid var(--gold); background: var(--panel); }
+.more-units > div { display: grid; gap: 4px; }
+.more-units b { color: var(--text-strong); font-size: 16px; }
+.more-units span { font-size: 13px; }
+.ticks { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.ticks li { position: relative; padding-inline-start: 24px; color: var(--text); }
+.ticks li::before { content: ""; position: absolute; inset-inline-start: 2px; top: .45em; width: 10px; height: 6px; border-left: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(-45deg); } /* a tick looks the same in both directions */
 .card-body { padding-block: 18px; border-bottom: 1px solid var(--line); }
 .card-meta { font-size: 12px; color: var(--text-faint); letter-spacing: .12em; text-transform: uppercase; }
 .card-title { font-family: var(--font-display); font-size: 28px; color: var(--text-strong); line-height: 1.2; margin-top: 4px; }

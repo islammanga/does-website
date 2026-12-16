@@ -42,6 +42,10 @@ export function yearsWord(n: number | null | undefined, locale: Locale) {
   return "yrs";
 }
 
+/** "Up to {n}" → "Up to 40%": fills {name} placeholders. */
+export const fill = (text: string, vars: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+
 export function formatPrice(n: number | null | undefined, locale: Locale) {
   if (n == null) return "—";
   const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0 });
@@ -100,6 +104,16 @@ const en = {
   backHome: "Back to home", browseProjects: "Browse projects",
   errorTitle: "Something went wrong on our side.", errorBody: "Please try again. If it keeps happening, call or message us.",
   tryAgain: "Try again",
+  sizesFrom: "Sizes from", cashDiscount: "Cash discount", upToPct: "Up to {n}", cashBadge: "Up to {n} off for cash",
+  moreUnits: "+ {n} more units in the full price list", moreUnitsOne: "+ 1 more unit in the full price list",
+  sampleUnits: "A sample of the available units.",
+  getPriceList: "Send me the full price list", priceListTitle: "Get the full price list",
+  priceListBody: "Every unit with its size, price and floor, all payment plans, the exact cash discount and the fees: sent to you on WhatsApp by an advisor, free.",
+  priceListItems: "Every available unit and price|All payment plans and offers|The exact cash discount|Maintenance, club and parking fees|Floor plans and brochure",
+  priceListMsg: "Please send me the full price list.", waPriceList: "Hello, please send me the full price list of {p}.",
+  autoAbout: "{p} is {status} project by {dev} in {place}.", autoPrice: " Units start from {price}.",
+  autoPlan: " Down payment from {down} with installments up to {years}.", autoAsk: " Ask us for the full price list and the latest offers.",
+  statusWord_ready: "a ready-to-move", statusWord_under_construction: "an under-construction", statusWord_new_launch: "a newly launched",
 };
 export type Dict = typeof en;
 
@@ -155,6 +169,16 @@ const ar: Dict = {
   backHome: "العودة للرئيسية", browseProjects: "تصفح المشروعات",
   errorTitle: "حدث خطأ من جهتنا.", errorBody: "من فضلك حاول مرة أخرى. إذا تكرر الأمر، اتصل بنا أو راسلنا.",
   tryAgain: "حاول مرة أخرى",
+  sizesFrom: "المساحات من", cashDiscount: "خصم الكاش", upToPct: "حتى {n}", cashBadge: "خصم حتى {n} للكاش",
+  moreUnits: "+ {n} {w} في قائمة الأسعار الكاملة", moreUnitsOne: "+ وحدة أخرى في قائمة الأسعار الكاملة",
+  sampleUnits: "نماذج من الوحدات المتاحة.",
+  getPriceList: "أرسلوا لي قائمة الأسعار الكاملة", priceListTitle: "احصل على قائمة الأسعار الكاملة",
+  priceListBody: "كل الوحدات بمساحاتها وأسعارها وأدوارها، وكل خطط السداد، وخصم الكاش بالضبط والمصاريف: يرسلها لك مستشار على واتساب مجاناً.",
+  priceListItems: "كل الوحدات المتاحة وأسعارها|كل خطط السداد والعروض|خصم الكاش بالضبط|مصاريف الصيانة والنادي والجراج|المساقط والبروشور",
+  priceListMsg: "من فضلكم أرسلوا لي قائمة الأسعار الكاملة.", waPriceList: "مرحباً، من فضلكم أرسلوا لي قائمة الأسعار الكاملة لمشروع {p}.",
+  autoAbout: "{p} مشروع {status} من {dev} في {place}.", autoPrice: " تبدأ أسعار الوحدات من {price}.",
+  autoPlan: " مقدم من {down} وتقسيط حتى {years}.", autoAsk: " اطلب منا قائمة الأسعار الكاملة وأحدث العروض.",
+  statusWord_ready: "جاهز للسكن", statusWord_under_construction: "تحت الإنشاء", statusWord_new_launch: "جديد",
 };
 
 export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

@@ -173,6 +173,10 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
   - *Done:* MapLibre replaces Leaflet on the public Projects map and the partner map. Satellite photos (free Esri imagery; Mapbox satellite when a `MAPBOX_TOKEN` starting with `pk.` is set in Cloudflare), a street-map switch, name labels, a "Projects on the map" list, a count, and **Draw an area** to keep only the projects inside it. Arabic is right-to-left with Arabic digits.
   - *Done:* Admin → **Map master plans**: upload a plan image (shrunk in the browser to at most 4096 px), link it to a website or market project, then line it up over the satellite photo (drag the centre to move, drag any gold corner to turn and resize, width/height boxes, nudge buttons, see-through slider, "hold to see under"). Plans stay hidden until **Show on the map** is ticked. Needs `supabase/12-master-plans.sql`.
   - Plans load only when the map is zoomed in near them, so the page stays light.
+- [x] **5.11 Market data on the website, for leads** (owner's request, 2026-12-16).
+  - *Done* (`supabase/13-market-to-website.sql`): every project in the Excel files has a public page (191 published). Visitors see a teaser: starting price, sizes from, unit types, down payment from, installments up to, delivery year, cash discount up to, and one or two sample units. Locked rows and **Send me the full price list** turn the rest into a lead (the request is saved in the lead's message). Price per m², every unit, all plans and fees stay partners-only.
+  - Each import updates the website too. **Per-area upload:** a file with only R7 and R8 updates only those areas (default); "replace the whole list" and "only add and update" are the other choices. Projects missing from the files are hidden, not deleted.
+  - Admin: Projects → **Update from the market Excel files** (on for these pages; untick to stop updates), District; Areas → **Names used in the Excel files** (e.g. October Gardens → 6th of October). New developers were created without logos (135); add logos and photos over time.
 
 ---
 

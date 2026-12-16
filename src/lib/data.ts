@@ -99,7 +99,7 @@ function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, 
   if (f.developer) r = r.eq("developer_id", ids.devId);
   if (f.q) {
     const term = f.q.replace(/[%,()]/g, " ").trim();
-    if (term) r = r.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
+    if (term) r = r.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%,district.ilike.%${term}%`);
   }
   if (f.budget) {
     const [min, max] = f.budget.split("-").map(Number);
