@@ -18,7 +18,8 @@ async function passedCheck(token: string, ip: string | null): Promise<boolean> {
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
     return Boolean(((await res.json()) as { success?: boolean }).success);
-  } catch {
+  } catch (e) {
+    console.error("[lead] Turnstile check failed:", (e as Error).message);
     return false;
   }
 }
@@ -43,7 +44,11 @@ export async function submitLead(prev: LeadState, form: FormData): Promise<LeadS
     source_page: s(form, "source_page", 300),
   };
   const { error } = await publicClient().from("leads").insert(lead);
-  if (error) return { ok: false, fail: true, n }; // includes the database limits (15-lead-limits.sql)
+  if (error) {
+    // includes the database limits (15-lead-limits.sql, code P0429)
+    console.error(error.code === "P0429" ? "[lead] limit reached:" : "[lead] could not be saved:", error.message);
+    return { ok: false, fail: true, n };
+  }
 
   // Email alert after the reply is sent, so the visitor never waits for it (and a failure can't block the lead).
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? ""}`;

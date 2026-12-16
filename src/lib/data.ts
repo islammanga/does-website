@@ -1,21 +1,26 @@
 import { publicClient } from "@/lib/supabase/public";
 import { isConfigured } from "@/lib/env";
-import { cached } from "@/lib/cache";
+import { cached, guard } from "@/lib/cache";
 import { parseCorners, type MapPlan } from "@/lib/geo/plan";
 
 export type Row = Record<string, any>;
 
-const empty = <T,>(v: T) => v;
+/** Supabase reports errors in the result instead of throwing. Throwing here keeps a failed read
+ *  out of the cache and gets it logged (see `cached` in lib/cache.ts). */
+function must<T extends { error: { message: string } | null }>(res: T): T {
+  if (res.error) throw new Error(res.error.message);
+  return res;
+}
 
 async function readSettings(): Promise<Row> {
   if (!isConfigured()) return {};
-  const { data } = await publicClient().from("site_settings").select("*").eq("id", 1).maybeSingle();
+  const { data } = must(await publicClient().from("site_settings").select("*").eq("id", 1).maybeSingle());
   return data ?? {};
 }
 
 async function readNews(): Promise<Row[]> {
   if (!isConfigured()) return [];
-  const { data } = await publicClient().from("news_items").select("*").eq("is_active", true).order("sort_order");
+  const { data } = must(await publicClient().from("news_items").select("*").eq("is_active", true).order("sort_order"));
   return data ?? [];
 }
 
@@ -23,7 +28,7 @@ async function readAreas(featuredOnly = false): Promise<Row[]> {
   if (!isConfigured()) return [];
   let q = publicClient().from("areas").select("*").eq("is_published", true).order("sort_order");
   if (featuredOnly) q = q.eq("is_featured", true);
-  const { data } = await q;
+  const { data } = must(await q);
   return data ?? [];
 }
 
@@ -35,7 +40,7 @@ async function readDevelopers(featuredOnly = false): Promise<Row[]> {
     .eq("is_published", true)
     .order("sort_order");
   if (featuredOnly) q = q.eq("is_featured", true);
-  const { data } = await q;
+  const { data } = must(await q);
   return (data ?? []).map((d: Row) => ({ ...d, project_count: d.projects?.[0]?.count ?? 0 }));
 }
 
@@ -52,7 +57,7 @@ async function readDevelopersPage(f: { q?: string; page?: number; perPage?: numb
     .order("name_en");
   const term = (f.q ?? "").replace(/[%,()]/g, " ").trim();
   if (term) q = q.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
-  const { data, count } = await q.range((page - 1) * perPage, page * perPage - 1);
+  const { data, count } = must(await q.range((page - 1) * perPage, page * perPage - 1));
   return {
     rows: (data ?? []).map((d: Row) => ({ ...d, project_count: d.projects?.[0]?.count ?? 0 })),
     total: count ?? 0,
@@ -61,13 +66,13 @@ async function readDevelopersPage(f: { q?: string; page?: number; perPage?: numb
 
 async function readDeveloper(slug: string): Promise<Row | null> {
   if (!isConfigured()) return null;
-  const { data } = await publicClient().from("developers").select("*").eq("slug", slug).eq("is_published", true).maybeSingle();
+  const { data } = must(await publicClient().from("developers").select("*").eq("slug", slug).eq("is_published", true).maybeSingle());
   return data ?? null;
 }
 
 async function readTeam(): Promise<Row[]> {
   if (!isConfigured()) return [];
-  const { data } = await publicClient().from("team_members").select("*").eq("is_published", true).order("sort_order");
+  const { data } = must(await publicClient().from("team_members").select("*").eq("is_published", true).order("sort_order"));
   return data ?? [];
 }
 
@@ -86,6 +91,8 @@ async function filterIds(f: ProjectFilters) {
     f.area ? publicClient().from("areas").select("id").eq("slug", f.area).maybeSingle() : null,
     f.developer ? publicClient().from("developers").select("id").eq("slug", f.developer).maybeSingle() : null,
   ]);
+  if (a) must(a);
+  if (d) must(d);
   return { areaId: a?.data?.id ?? NONE, devId: d?.data?.id ?? NONE };
 }
 
@@ -111,7 +118,7 @@ function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, 
 }
 
 async function readProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]; total: number }> {
-  if (!isConfigured()) return empty({ rows: [], total: 0 });
+  if (!isConfigured()) return { rows: [], total: 0 };
   const perPage = f.perPage ?? 9;
   const page = Math.max(1, f.page ?? 1);
   let q = filterProjects(publicClient().from("projects").select(PROJECT_LIST, { count: "exact" }).eq("is_published", true), f, await filterIds(f));
@@ -119,7 +126,7 @@ async function readProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]; tota
   else if (f.sort === "price_desc") q = q.order("price_from", { ascending: false, nullsFirst: false });
   else q = q.order("sort_order").order("created_at", { ascending: false });
 
-  const { data, count } = await q.range((page - 1) * perPage, page * perPage - 1);
+  const { data, count } = must(await q.range((page - 1) * perPage, page * perPage - 1));
   return { rows: data ?? [], total: count ?? 0 };
 }
 
@@ -128,7 +135,7 @@ async function readProjectPins(f: ProjectFilters = {}): Promise<{ pins: Row[]; t
   if (!isConfigured()) return { pins: [], total: 0 };
   const cols = "id,slug,name_en,name_ar,status,price_from,latitude,longitude,cover_image_url,area:areas(name_en,name_ar)";
   const q = filterProjects(publicClient().from("projects").select(cols, { count: "exact" }).eq("is_published", true), f, await filterIds(f));
-  const { data, count } = await q.order("sort_order").limit(500);
+  const { data, count } = must(await q.order("sort_order").limit(500));
   const pins = (data ?? []).filter((r: Row) => r.latitude != null && r.longitude != null);
   return { pins, total: count ?? 0 };
 }
@@ -139,7 +146,7 @@ async function readMasterPlans(projectIds?: string[]): Promise<MapPlan[]> {
   if (!isConfigured()) return [];
   let q = publicClient().from("master_plans").select("id,name,image_path,corners,opacity,project_id").eq("is_published", true);
   if (projectIds) { if (!projectIds.length) return []; q = q.in("project_id", projectIds); }
-  const { data } = await q.order("sort_order").limit(500);
+  const { data } = must(await q.order("sort_order").limit(500));
   return (data ?? []).flatMap((r: Row) => {
     const c = parseCorners(r.corners);
     return c ? [{ id: r.id, name: r.name, url: mediaUrl(r.image_path)!, corners: c, opacity: Number(r.opacity), pinId: r.project_id }] : [];
@@ -170,7 +177,7 @@ export async function getProject(slug: string, opts: { preview?: boolean } = {})
 }
 
 const getPublishedProject = cached("project", async (slug: string): Promise<Row | null> => {
-  const { data } = await publicClient().from("projects").select(PROJECT_FULL).eq("slug", slug).eq("is_published", true).maybeSingle();
+  const { data } = must(await publicClient().from("projects").select(PROJECT_FULL).eq("slug", slug).eq("is_published", true).maybeSingle());
   return data ?? null;
 });
 
@@ -178,19 +185,23 @@ const getPublishedProject = cached("project", async (slug: string): Promise<Row 
  *  limited), and they are rare. Everything else is (see lib/cache.ts). */
 const hasSearch = (f: { q?: string }) => Boolean(f.q?.trim());
 
-export const getSettings = cached("settings", readSettings);
-export const getNews = cached("news", readNews);
-export const getAreas = cached("areas", readAreas);
-export const getDevelopers = cached("developers", readDevelopers);
-export const getDeveloper = cached("developer", readDeveloper);
-export const getTeam = cached("team", readTeam);
-export const getMasterPlans = cached("master-plans", readMasterPlans);
-const cDevelopersPage = cached("developers-page", readDevelopersPage);
-const cProjects = cached("projects", readProjects);
-const cProjectPins = cached("project-pins", readProjectPins);
-export const getDevelopersPage = (f: Parameters<typeof readDevelopersPage>[0] = {}) => (hasSearch(f) ? readDevelopersPage(f) : cDevelopersPage(f));
-export const getProjects = (f: ProjectFilters = {}) => (hasSearch(f) ? readProjects(f) : cProjects(f));
-export const getProjectPins = (f: ProjectFilters = {}) => (hasSearch(f) ? readProjectPins(f) : cProjectPins(f));
+const NO_ROWS = { rows: [] as Row[], total: 0 };
+export const getSettings = cached("settings", readSettings, {} as Row);
+export const getNews = cached("news", readNews, [] as Row[]);
+export const getAreas = cached("areas", readAreas, [] as Row[]);
+export const getDevelopers = cached("developers", readDevelopers, [] as Row[]);
+export const getDeveloper = cached("developer", readDeveloper); // no fallback: an error page, not "not found"
+export const getTeam = cached("team", readTeam, [] as Row[]);
+export const getMasterPlans = cached("master-plans", readMasterPlans, [] as MapPlan[]);
+const cDevelopersPage = cached("developers-page", readDevelopersPage, NO_ROWS);
+const cProjects = cached("projects", readProjects, NO_ROWS);
+const cProjectPins = cached("project-pins", readProjectPins, { pins: [] as Row[], total: 0 });
+const sDevelopersPage = guard("developers-search", readDevelopersPage, NO_ROWS);
+const sProjects = guard("projects-search", readProjects, NO_ROWS);
+const sProjectPins = guard("project-pins-search", readProjectPins, { pins: [] as Row[], total: 0 });
+export const getDevelopersPage = (f: Parameters<typeof readDevelopersPage>[0] = {}) => (hasSearch(f) ? sDevelopersPage(f) : cDevelopersPage(f));
+export const getProjects = (f: ProjectFilters = {}) => (hasSearch(f) ? sProjects(f) : cProjects(f));
+export const getProjectPins = (f: ProjectFilters = {}) => (hasSearch(f) ? sProjectPins(f) : cProjectPins(f));
 
 export function mediaUrl(path: string | null | undefined) {
   if (!path) return "";
