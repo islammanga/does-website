@@ -3,6 +3,7 @@
 // market_import function (each part is one transaction). The body (about
 // 300 KB of JSON) is forwarded as text, without parsing, to stay within the Worker's CPU limit; the
 // database checks it, and checks again that the caller is an admin.
+import { refreshSite } from "@/lib/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/env";
@@ -47,5 +48,6 @@ export async function POST(req: Request) {
     try { const j = JSON.parse(text); if (j?.message) message = `The import failed, nothing was changed: ${j.message}`; } catch {}
     return fail(400, message);
   }
+  refreshSite(); // the import publishes to the website: show it straight away
   return new Response(text, { headers: { "content-type": "application/json" } });
 }

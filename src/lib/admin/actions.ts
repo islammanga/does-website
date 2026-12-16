@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { refreshSite } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
@@ -100,7 +100,7 @@ export async function saveRecord(resourceKey: string, id: string | null, returnT
     const msg = error.code === "23505" ? "That web address (slug) is already used. Choose another." : error.message;
     redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`);
   }
-  revalidatePath("/", "layout");
+  refreshSite();
   const target = !id && newId && !r.idField ? `/admin/${r.key}/${newId}` : returnTo;
   redirect(`${target}${target.includes("?") ? "&" : "?"}saved=1`);
 }
@@ -113,7 +113,7 @@ export async function deleteRecord(resourceKey: string, id: string, form: FormDa
   const supa = await serverClient();
   const { error } = await supa.from(r.table).delete().eq("id", id);
   if (error) redirect(`/admin/${r.key}/${id}?error=${encodeURIComponent(error.message)}`);
-  revalidatePath("/", "layout");
+  refreshSite();
   redirect(`/admin/${r.key}?deleted=1`);
 }
 
@@ -154,7 +154,7 @@ export async function saveChildRows(table: keyof typeof CHILD, projectId: string
       : await supa.from(table).insert(row);
     if (error) fail(error.message);
   }
-  revalidatePath("/", "layout");
+  refreshSite();
   redirect(`${back}?saved=1#${spec.anchor}`);
 }
 
@@ -172,7 +172,7 @@ export async function reorderRecords(resourceKey: string, ids: string[]): Promis
     const { error: e } = await supa.from(r.table).update({ sort_order: n }).eq("id", id);
     if (e) return { ok: false, error: e.message };
   }
-  revalidatePath("/", "layout");
+  refreshSite();
   return { ok: true };
 }
 

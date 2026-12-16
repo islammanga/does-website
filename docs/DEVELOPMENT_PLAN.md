@@ -184,11 +184,12 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 
 ## Phase 6: Speed, limits and security (about 2–3 days)
 
-- [ ] **6.1 Cache public pages.** Every public page currently queries Supabase on each request, which risks the 10 ms CPU limit (Error 1102).
-  - Turn on OpenNext caching with Workers KV (free) for the incremental cache, and give public pages `revalidate = 300`.
-  - In `saveRecord`, call `revalidatePath` for the affected pages so admin edits show up immediately.
-  - Remove `force-dynamic` from the `(site)` layout only after caching works. The `(app)` area stays dynamic.
-  - **Done when:** a repeat visit to a public page does no Supabase request (check Worker logs), and an admin edit appears on the live page within a few seconds.
+- [x] **6.1 Cache public pages.** Every public page used to query Supabase on each request.
+  - Done as a **data cache** rather than whole-page caching: every public read in `src/lib/data.ts` goes through `cached()` (`src/lib/cache.ts`, `unstable_cache` with the tag `site`). Pages stay dynamic, because the projects and developers lists, search and admin preview depend on the address, but they no longer wait for Supabase.
+  - Storage: Workers KV `NEXT_INC_CACHE_KV` for the cached data and D1 `does-website-tag-cache` (`NEXT_TAG_CACHE_D1`) for when it was cleared. Both are free and set in `wrangler.jsonc` and `open-next.config.ts`; `opennextjs-cloudflare deploy` creates the D1 table.
+  - Every admin save or delete, master-plan change, market import and "Find map locations" calls `refreshSite()`, so edits show up immediately. Otherwise data is kept for 24 hours (changes made straight in Supabase show up within a day, or after the next deploy, which starts a fresh cache).
+  - Free-text searches are not cached, to stay inside KV's 1,000 free writes a day.
+  - Tested locally with `opennextjs-cloudflare preview`: repeat visits went from about 2 s to about 30 ms with no Supabase call; a database change stayed hidden until the cache was cleared, then appeared.
 - [ ] **6.2 Spam protection:** add Cloudflare Turnstile (free) to the enquiry and contact forms, verified in `submitLead`, keeping the existing hidden honeypot field. Add a simple per-phone rate limit, such as at most 3 leads per phone per hour, checked in the database.
 - [ ] **6.3 Security headers** in `next.config.ts`: Content-Security-Policy (allow Google Fonts, Supabase, OSM/CARTO tiles, Turnstile), Referrer-Policy, X-Frame-Options, Permissions-Policy.
   - **Done when:** securityheaders.com scores an A, and no page breaks.

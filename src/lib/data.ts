@@ -1,24 +1,25 @@
 import { publicClient } from "@/lib/supabase/public";
 import { isConfigured } from "@/lib/env";
+import { cached } from "@/lib/cache";
 import { parseCorners, type MapPlan } from "@/lib/geo/plan";
 
 export type Row = Record<string, any>;
 
 const empty = <T,>(v: T) => v;
 
-export async function getSettings(): Promise<Row> {
+async function readSettings(): Promise<Row> {
   if (!isConfigured()) return {};
   const { data } = await publicClient().from("site_settings").select("*").eq("id", 1).maybeSingle();
   return data ?? {};
 }
 
-export async function getNews(): Promise<Row[]> {
+async function readNews(): Promise<Row[]> {
   if (!isConfigured()) return [];
   const { data } = await publicClient().from("news_items").select("*").eq("is_active", true).order("sort_order");
   return data ?? [];
 }
 
-export async function getAreas(featuredOnly = false): Promise<Row[]> {
+async function readAreas(featuredOnly = false): Promise<Row[]> {
   if (!isConfigured()) return [];
   let q = publicClient().from("areas").select("*").eq("is_published", true).order("sort_order");
   if (featuredOnly) q = q.eq("is_featured", true);
@@ -26,7 +27,7 @@ export async function getAreas(featuredOnly = false): Promise<Row[]> {
   return data ?? [];
 }
 
-export async function getDevelopers(featuredOnly = false): Promise<Row[]> {
+async function readDevelopers(featuredOnly = false): Promise<Row[]> {
   if (!isConfigured()) return [];
   let q = publicClient()
     .from("developers")
@@ -39,7 +40,7 @@ export async function getDevelopers(featuredOnly = false): Promise<Row[]> {
 }
 
 /** Developers list page: search by name (either language) and paginate. */
-export async function getDevelopersPage(f: { q?: string; page?: number; perPage?: number } = {}): Promise<{ rows: Row[]; total: number }> {
+async function readDevelopersPage(f: { q?: string; page?: number; perPage?: number } = {}): Promise<{ rows: Row[]; total: number }> {
   if (!isConfigured()) return { rows: [], total: 0 };
   const perPage = f.perPage ?? 12;
   const page = Math.max(1, f.page ?? 1);
@@ -58,13 +59,13 @@ export async function getDevelopersPage(f: { q?: string; page?: number; perPage?
   };
 }
 
-export async function getDeveloper(slug: string): Promise<Row | null> {
+async function readDeveloper(slug: string): Promise<Row | null> {
   if (!isConfigured()) return null;
   const { data } = await publicClient().from("developers").select("*").eq("slug", slug).eq("is_published", true).maybeSingle();
   return data ?? null;
 }
 
-export async function getTeam(): Promise<Row[]> {
+async function readTeam(): Promise<Row[]> {
   if (!isConfigured()) return [];
   const { data } = await publicClient().from("team_members").select("*").eq("is_published", true).order("sort_order");
   return data ?? [];
@@ -109,7 +110,7 @@ function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, 
   return r;
 }
 
-export async function getProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]; total: number }> {
+async function readProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]; total: number }> {
   if (!isConfigured()) return empty({ rows: [], total: 0 });
   const perPage = f.perPage ?? 9;
   const page = Math.max(1, f.page ?? 1);
@@ -123,7 +124,7 @@ export async function getProjects(f: ProjectFilters = {}): Promise<{ rows: Row[]
 }
 
 /** Map view: every matching project that has a location (small columns only). */
-export async function getProjectPins(f: ProjectFilters = {}): Promise<{ pins: Row[]; total: number }> {
+async function readProjectPins(f: ProjectFilters = {}): Promise<{ pins: Row[]; total: number }> {
   if (!isConfigured()) return { pins: [], total: 0 };
   const cols = "id,slug,name_en,name_ar,status,price_from,latitude,longitude,cover_image_url,area:areas(name_en,name_ar)";
   const q = filterProjects(publicClient().from("projects").select(cols, { count: "exact" }).eq("is_published", true), f, await filterIds(f));
@@ -134,7 +135,7 @@ export async function getProjectPins(f: ProjectFilters = {}): Promise<{ pins: Ro
 
 /** Published master plans the visitor may see (the database decides: published plans of
  *  published projects). Only the few columns the map needs. */
-export async function getMasterPlans(projectIds?: string[]): Promise<MapPlan[]> {
+async function readMasterPlans(projectIds?: string[]): Promise<MapPlan[]> {
   if (!isConfigured()) return [];
   let q = publicClient().from("master_plans").select("id,name,image_path,corners,opacity,project_id").eq("is_published", true);
   if (projectIds) { if (!projectIds.length) return []; q = q.in("project_id", projectIds); }
@@ -160,14 +161,36 @@ export async function getProject(slug: string, opts: { preview?: boolean } = {})
       ({ data } = await (await serverClient()).from("projects").select(PROJECT_FULL).eq("slug", slug).maybeSingle());
     }
   }
-  if (!data) {
-    ({ data } = await publicClient().from("projects").select(PROJECT_FULL).eq("slug", slug).eq("is_published", true).maybeSingle());
-  }
+  if (!data) data = await getPublishedProject(slug);
   if (!data) return null;
-  data.units = (data.units ?? []).sort((a: Row, b: Row) => a.sort_order - b.sort_order);
-  data.plans = (data.plans ?? []).sort((a: Row, b: Row) => a.sort_order - b.sort_order);
+  data = { ...data };
+  data.units = [...(data.units ?? [])].sort((a: Row, b: Row) => a.sort_order - b.sort_order);
+  data.plans = [...(data.plans ?? [])].sort((a: Row, b: Row) => a.sort_order - b.sort_order);
   return data;
 }
+
+const getPublishedProject = cached("project", async (slug: string): Promise<Row | null> => {
+  const { data } = await publicClient().from("projects").select(PROJECT_FULL).eq("slug", slug).eq("is_published", true).maybeSingle();
+  return data ?? null;
+});
+
+/** Free-text searches are not cached: each one would be a new cache entry (KV writes are
+ *  limited), and they are rare. Everything else is (see lib/cache.ts). */
+const hasSearch = (f: { q?: string }) => Boolean(f.q?.trim());
+
+export const getSettings = cached("settings", readSettings);
+export const getNews = cached("news", readNews);
+export const getAreas = cached("areas", readAreas);
+export const getDevelopers = cached("developers", readDevelopers);
+export const getDeveloper = cached("developer", readDeveloper);
+export const getTeam = cached("team", readTeam);
+export const getMasterPlans = cached("master-plans", readMasterPlans);
+const cDevelopersPage = cached("developers-page", readDevelopersPage);
+const cProjects = cached("projects", readProjects);
+const cProjectPins = cached("project-pins", readProjectPins);
+export const getDevelopersPage = (f: Parameters<typeof readDevelopersPage>[0] = {}) => (hasSearch(f) ? readDevelopersPage(f) : cDevelopersPage(f));
+export const getProjects = (f: ProjectFilters = {}) => (hasSearch(f) ? readProjects(f) : cProjects(f));
+export const getProjectPins = (f: ProjectFilters = {}) => (hasSearch(f) ? readProjectPins(f) : cProjectPins(f));
 
 export function mediaUrl(path: string | null | undefined) {
   if (!path) return "";

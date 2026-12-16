@@ -9,6 +9,12 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Cache for public pages (Phase 6.1, see src/lib/cache.ts): cached database reads live in
+  // KV; D1 records when an admin edit cleared them. These ids are not secrets.
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "8d1d2bcbc3f54bc1b7c60a009a2b21df" }],
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "does-website-tag-cache", "database_id": "dc3364c5-6263-490d-b73c-b0454f55f6c2" }
+  ],
   // Keep the variables set in the Cloudflare dashboard (SUPABASE_URL, SUPABASE_ANON_KEY)
   // on every deploy. Without this, each push to main deletes dashboard "Text" variables
   // and the site loses its database connection. Never put the keys themselves here.

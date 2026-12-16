@@ -3,6 +3,7 @@
 // they lead, and saves them. The page calls this repeatedly until none are left.
 // Small batches keep each request well inside Cloudflare's limit of 50
 // outgoing requests per visit.
+import { refreshSite } from "@/lib/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { resolveMapLink } from "@/lib/market/geo";
@@ -36,6 +37,8 @@ export async function POST(req: Request) {
       .update(ll ? { latitude: ll[0], longitude: ll[1], geo_checked_at: now } : { geo_checked_at: now })
       .eq("id", p.id);
   }));
+
+  if (found) refreshSite(); // new locations reach the website map through a database trigger
 
   const { count: remaining } = await supa.from("market_projects").select("id", { count: "exact", head: true })
     .is("latitude", null).is("geo_checked_at", null).like("map_url", "https://%");

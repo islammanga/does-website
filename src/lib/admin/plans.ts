@@ -1,7 +1,7 @@
 "use server";
 // Admin → Map master plans: add a master plan image, save where it sits on the
 // satellite map, delete it. Admins only (and the database checks again).
-import { revalidatePath } from "next/cache";
+import { refreshSite } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { getCurrentProfile, requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
@@ -80,7 +80,7 @@ export async function savePlacement(id: string, v: PlacementInput): Promise<{ ok
     corners: corners(p), opacity: r(opacity, 2), name: String(v.name ?? "").trim().slice(0, 120), is_published: !!v.published,
   }).eq("id", id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath("/", "layout");
+  refreshSite();
   return { ok: true };
 }
 
@@ -93,6 +93,6 @@ export async function deletePlan(id: string, form: FormData) {
   const { error } = await supa.from("master_plans").delete().eq("id", id);
   if (error) redirect(`/admin/master-plans/${id}?error=${encodeURIComponent(error.message)}`);
   if (data?.image_path) await supa.storage.from("media").remove([data.image_path]);
-  revalidatePath("/", "layout");
+  refreshSite();
   redirect("/admin/master-plans?deleted=1");
 }
