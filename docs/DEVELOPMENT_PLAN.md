@@ -42,7 +42,7 @@
 
 ## How designs reach the developer
 
-Designs are made on a Claude design canvas, which only the owner can open. For each page, the owner exports the artboard (**Share → Export → HTML or PNG**) and adds it to the repo under `design/<page-name>/`. Claude Code then converts it using the existing tokens and classes in `site.css`.
+The brief for the full redesign is [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md). Designs are made on a Claude design canvas, which only the owner can open. For each page, the owner exports the artboard (**Share → Export → HTML or PNG**) and adds it to the repo under `design/<page-name>/`. Claude Code then converts it using the existing tokens and classes in `site.css`.
 
 **Rule:** if a design is missing, build the page with the existing visual language and mark it `// AWAITING DESIGN` at the top of the file. Don't invent a new style.
 
