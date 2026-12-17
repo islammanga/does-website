@@ -2,6 +2,16 @@ import Link from "next/link";
 import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
 import { getAreas, getDevelopers, getProjects, getSettings, mediaUrl } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
+import type { Metadata } from "next";
+import { JsonLd, origin, pageMeta } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = dict(locale);
+  const s = await getSettings();
+  return pageMeta({ locale, path: "", title: t.metaHomeTitle, absolute: true,
+    description: L(s, "hero_subtitle", locale) || t.metaHomeDesc, image: mediaUrl(s.hero_image_url) || undefined });
+}
 
 export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -12,10 +22,22 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   ]);
   const heroImg = mediaUrl(s.hero_image_url);
   const aboutImg = mediaUrl(s.about_image_url);
+  const base = await origin();
+  // Who we are, for search engines (name, contact details, social pages).
+  const org = {
+    "@context": "https://schema.org", "@type": "RealEstateAgent", name: "Dose Investment",
+    url: `${base}/${locale}`, ...(heroImg ? { image: heroImg.startsWith("/") ? base + heroImg : heroImg } : {}),
+    ...(s.phone_number ? { telephone: s.phone_number } : {}), ...(s.email ? { email: s.email } : {}),
+    ...(L(s, "address", locale) ? { address: L(s, "address", locale) } : {}),
+    ...(s.office_lat && s.office_lng ? { geo: { "@type": "GeoCoordinates", latitude: s.office_lat, longitude: s.office_lng } } : {}),
+    areaServed: "EG",
+    sameAs: [s.facebook_url, s.instagram_url, s.linkedin_url, s.youtube_url].filter(Boolean),
+  };
   const stats = [1, 2, 3].map((i) => ({ v: s[`stat${i}_value`], l: L(s, `stat${i}_label`, locale) })).filter((x) => x.v);
 
   return (
     <>
+      <JsonLd data={org} />
       <section className="hero">
         <div className="hero-bg photo">{heroImg && <img src={heroImg} alt="" />}</div>
         <div className="hero-in wrap">

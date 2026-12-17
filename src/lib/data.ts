@@ -185,6 +185,17 @@ const getPublishedProject = cached("project", async (slug: string): Promise<Row 
  *  limited), and they are rare. Everything else is (see lib/cache.ts). */
 const hasSearch = (f: { q?: string }) => Boolean(f.q?.trim());
 
+/** Every published project and developer, for the sitemap. */
+async function readSitemap(): Promise<{ projects: Row[]; developers: Row[] }> {
+  if (!isConfigured()) return { projects: [], developers: [] };
+  const [pr, dv] = await Promise.all([
+    publicClient().from("projects").select("slug,updated_at").eq("is_published", true).order("slug").limit(5000),
+    publicClient().from("developers").select("slug,updated_at").eq("is_published", true).order("slug").limit(2000),
+  ]);
+  return { projects: must(pr).data ?? [], developers: must(dv).data ?? [] };
+}
+export const getSitemap = cached("sitemap", readSitemap, { projects: [] as Row[], developers: [] as Row[] });
+
 const NO_ROWS = { rows: [] as Row[], total: 0 };
 export const getSettings = cached("settings", readSettings, {} as Row);
 export const getNews = cached("news", readNews, [] as Row[]);

@@ -1,4 +1,5 @@
 // AWAITING DESIGN — built with the existing visual language (Projects page pattern).
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
@@ -9,7 +10,7 @@ const PER_PAGE = 12;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const t = dict((await params).locale);
-  return { title: t.developers, description: t.devsBody };
+  return pageMeta({ locale: (await params).locale, path: "/developers", title: t.developers, description: t.devsBody });
 }
 
 export default async function DevelopersPage({ params, searchParams }: {

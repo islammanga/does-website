@@ -195,6 +195,9 @@ When you buy a domain such as `doseinvestment.com`:
 1. In Cloudflare, open **Domains**, then **Add a domain**, and follow the steps. You'll change two "nameserver" values at the shop where you bought the domain.
 2. Open the Worker, then **Settings**, then **Domains & Routes**, then **+ Add**, then **Custom domain**. Enter `doseinvestment.com`.
 3. In Supabase, open **Authentication**, then **URL Configuration**. Set **Site URL** to `https://doseinvestment.com` and add `https://doseinvestment.com/auth/confirm` to **Redirect URLs** (see step 7c).
+4. Let Google list the site: in the Worker, open **Settings**, then **Variables and secrets**, then **+ Add**. Name it `SITE_URL`, type **Text**, value `https://doseinvestment.com` (no slash at the end). Until this is set, every page tells search engines not to list it, so the temporary workers.dev address never competes with the real one.
+5. Let the enquiry forms' bot check work on the new address: in Cloudflare, open **Turnstile**, then the widget **Dose Investment enquiry forms**, then **Settings**, and add `doseinvestment.com` to its hostnames.
+6. Check `https://doseinvestment.com/robots.txt` (it should say `Allow: /` and give the sitemap address), then add the site in **Google Search Console** and submit `https://doseinvestment.com/sitemap.xml`.
 
 ---
 

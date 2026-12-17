@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { dict, fmtNum, L, type Locale } from "@/lib/i18n";
+import { dict, fill, fmtNum, L, type Locale } from "@/lib/i18n";
+import { crumbs, JsonLd, origin, pageMeta } from "@/lib/seo";
 import { getDeveloper, getProjects, mediaUrl, type Row } from "@/lib/data";
 import { ProjectCard } from "@/components/site/ProjectCard";
 
@@ -13,14 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await getDeveloper(slug);
   if (!d) return {};
   const name = L(d, "name", locale);
-  const description = L(d, "description", locale).slice(0, 160) || `${name} — ${dict(locale).developers}`;
-  const logo = mediaUrl(d.logo_url);
-  return {
-    title: name,
-    description,
-    alternates: { languages: { en: `/en/developers/${slug}`, ar: `/ar/developers/${slug}` } },
-    openGraph: { title: name, description, ...(logo ? { images: [logo] } : {}) },
-  };
+  const description = L(d, "description", locale) || fill(dict(locale).metaDev, { name });
+  return pageMeta({ locale, path: `/developers/${slug}`, title: name, description, image: mediaUrl(d.logo_url) || undefined });
 }
 
 export default async function DeveloperPage({ params }: Props) {
@@ -34,9 +29,17 @@ export default async function DeveloperPage({ params }: Props) {
   const areas = new Set(rows.map((r: Row) => r.area?.slug).filter(Boolean));
   const ready = rows.filter((r: Row) => r.status === "ready").length;
   const description = L(dev, "description", locale);
+  const base = await origin();
+  const abs = (u: string) => (u.startsWith("/") ? base + u : u);
+  const ld = [
+    { "@context": "https://schema.org", "@type": "Organization", name: L(dev, "name", locale),
+      url: `${base}${p}/developers/${slug}`, ...(logo ? { logo: abs(logo) } : {}), ...(description ? { description } : {}) },
+    crumbs(base, [[t.home, p], [t.developers, `${p}/developers`], [L(dev, "name", locale), `${p}/developers/${slug}`]]),
+  ];
 
   return (
     <>
+      <JsonLd data={ld} />
       <section className="wrap" style={{ paddingBlock: "40px 0" }}>
         <div className="crumbs">
           <Link href={p}>{t.home}</Link><span>/</span><Link href={`${p}/developers`}>{t.developers}</Link><span>/</span><b>{L(dev, "name", locale)}</b>

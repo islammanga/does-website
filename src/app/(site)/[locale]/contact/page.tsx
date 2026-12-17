@@ -1,5 +1,6 @@
 // AWAITING DESIGN — built with the existing visual language (project page form + location box).
 // Editable in Admin → Site settings: Contact details, Contact page (intro, hours, map pin).
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { turnstile } from "@/lib/env";
 import type { Metadata } from "next";
@@ -10,7 +11,7 @@ import { PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const t = dict((await params).locale);
-  return { title: t.contact, description: t.contactBody };
+  return pageMeta({ locale: (await params).locale, path: "/contact", title: t.contact, description: t.contactBody });
 }
 
 /** OpenStreetMap embed around a point (same embed as the project page). */

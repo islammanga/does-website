@@ -8,8 +8,13 @@ import { Pager } from "@/components/site/Pager";
 import { AutoSubmit } from "@/components/site/AutoSubmit";
 import { MapView } from "@/components/site/MapView";
 import { GridIcon } from "@/components/site/Icons";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Projects" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = dict(locale);
+  return pageMeta({ locale, path: "/projects", title: t.projects, description: t.projectsIntro });
+}
 const PER_PAGE = 9;
 const STATUSES = ["all", "new_launch", "under_construction", "ready"] as const;
 const BUDGETS = [

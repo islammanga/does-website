@@ -10,6 +10,8 @@ import { Gallery } from "@/components/site/Gallery";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { DownloadIcon, GridIcon, LockIcon, PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { getSettings } from "@/lib/data";
+import { projectSummary } from "@/lib/project-summary";
+import { crumbs, JsonLd, origin, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: Promise<{ preview?: string }> };
 
@@ -18,10 +20,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const preview = (await searchParams).preview === "1";
   const pr = await getProject(slug, { preview });
   if (!pr) return {};
+  const { place, about } = projectSummary(pr, locale);
+  const name = L(pr, "name", locale);
+  const cover = mediaUrl(pr.cover_image_url) || mediaUrl(((pr.gallery as string[]) ?? [])[0]);
   return {
-    title: L(pr, "name", locale),
-    description: L(pr, "description", locale).slice(0, 160),
-    ...(pr.is_published ? {} : { robots: { index: false, follow: false } }),
+    ...(await pageMeta({ locale, path: `/projects/${slug}`, title: place ? `${name} – ${place}` : name, description: about, image: cover || undefined })),
+    ...(pr.is_published && !preview ? {} : { robots: { index: false, follow: false } }),
   };
 }
 
@@ -48,23 +52,23 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const waText = encodeURIComponent(teaser
     ? fill(t.waPriceList, { p: L(pr, "name", locale) })
     : `${L(s, "whatsapp_message", locale)} — ${L(pr, "name", locale)}`);
-  const place = [pr.district, L(pr.area, "name", locale)].filter(Boolean).join(locale === "ar" ? "، " : ", ");
-  const dev = pr.developer as Row | null;
-  const minDown = plans.filter((x) => x.down_payment_pct != null && x.down_payment_pct < 100).map((x) => x.down_payment_pct);
-  const maxYears = plans.map((x) => x.years ?? 0);
-  const down = minDown.length ? Math.min(...minDown) : pr.down_payment_pct;
-  const yrs = maxYears.length ? Math.max(...maxYears) : pr.installment_years;
+  const { place, dev, down, yrs, about } = projectSummary(pr, locale);
   const yearsText = (n: number) => `${fmtNum(n, locale)} ${locale === "ar" ? yearsWord(n, locale) : "years"}`;
-  // No description written yet (pages made from the Excel files): a short one from the numbers.
-  const about = L(pr, "description", locale) || [
-    fill(t.autoAbout, {
-      p: L(pr, "name", locale), status: t[`statusWord_${pr.status}` as keyof typeof t] ?? "",
-      dev: L(dev, "name", locale) || "—", place: place || "Egypt",
-    }),
-    pr.price_from ? fill(t.autoPrice, { price: formatPrice(pr.price_from, locale) }) : "",
-    down != null && yrs ? fill(t.autoPlan, { down: fmtPct(down, locale), years: yearsText(yrs) }) : "",
-    t.autoAsk,
-  ].join("");
+  const base = await origin();
+  const abs = (u: string) => (u.startsWith("/") ? base + u : u);
+  // For search engines: the listing (price, place, photos) and where the page sits in the site.
+  const ld = [
+    { "@context": "https://schema.org", "@type": "RealEstateListing", name: L(pr, "name", locale), description: about,
+      url: `${base}${p}/projects/${pr.slug}`, inLanguage: locale,
+      ...(gallery.length ? { image: gallery.slice(0, 6).map(abs) } : {}),
+      ...(pr.price_from ? { offers: { "@type": "Offer", price: Number(pr.price_from), priceCurrency: "EGP", availability: "https://schema.org/InStock" } } : {}),
+      about: { "@type": "Residence", name: L(pr, "name", locale),
+        address: { "@type": "PostalAddress", ...(place ? { addressLocality: place } : {}), addressCountry: "EG" },
+        ...(pr.latitude && pr.longitude ? { geo: { "@type": "GeoCoordinates", latitude: Number(pr.latitude), longitude: Number(pr.longitude) } } : {}) },
+      ...(dev ? { provider: { "@type": "Organization", name: L(dev, "name", locale), url: `${base}${p}/developers/${dev.slug}` } } : {}),
+    },
+    crumbs(base, [[t.home, p], [t.projects, `${p}/projects`], [L(pr, "name", locale), `${p}/projects/${pr.slug}`]]),
+  ];
   const moreText = hidden === 1 ? t.moreUnitsOne
     : fill(t.moreUnits, { n: fmtNum(hidden, locale), w: hidden >= 3 && hidden <= 10 ? "وحدات أخرى" : "وحدة أخرى" });
   const sections = [
@@ -74,6 +78,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
 
   return (
     <>
+      {pr.is_published && <JsonLd data={ld} />}
       {!pr.is_published && (
         <div className="preview-bar" role="status">
           <b>{locale === "ar" ? "معاينة" : "Preview"}</b>

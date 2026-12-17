@@ -1,5 +1,6 @@
 // AWAITING DESIGN — built with the existing visual language (Home page sections).
 // Every content word is editable: Admin → Site settings (About page) and Admin → Team members.
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { dict, L, type Locale } from "@/lib/i18n";
@@ -8,7 +9,8 @@ import { getSettings, getTeam, mediaUrl } from "@/lib/data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
   const s = await getSettings();
-  return { title: dict(locale).about, description: L(s, "about_intro", locale).slice(0, 160) || undefined };
+  return pageMeta({ locale, path: "/about", title: dict(locale).about, description: L(s, "about_intro", locale) || L(s, "about_body", locale) || undefined,
+    image: mediaUrl(s.about_image_url) || undefined });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {

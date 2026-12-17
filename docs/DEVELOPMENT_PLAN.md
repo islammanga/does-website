@@ -215,12 +215,13 @@ Designs are made on a Claude design canvas, which only the owner can open. For e
 ## Phase 7: Launch (about 1–2 days)
 
 - [ ] **7.1 Domain:** add the domain to Cloudflare and attach it to the Worker as a Custom Domain. Set Supabase **Site URL** and **Redirect URLs**, and redirect `www` to the main domain.
-- [ ] **7.2 SEO:**
-  - `app/sitemap.ts` listing all published pages in both languages, and `app/robots.ts`, which blocks `/admin`, `/dashboard` and `/login`.
-  - `hreflang` links between `/en` and `/ar`, and OpenGraph images (use a project's cover photo for its page).
-  - JSON-LD `RealEstateListing` data on project pages.
+- [x] **7.2 SEO (technical), built early on 2026-12-17; switches on with `SITE_URL`.**
+  - `src/lib/seo.tsx`: `pageMeta()` gives every public page its canonical address, `hreflang` links (en, ar, x-default), link preview (OpenGraph/Twitter; project cover, developer logo, else the home hero photo) and a description (projects without one get the automatic summary from `lib/project-summary.ts`).
+  - JSON-LD: `RealEstateAgent` on the home page, `RealEstateListing` + `BreadcrumbList` on project pages, `Organization` + `BreadcrumbList` on developer pages.
+  - `src/app/robots.ts` and `src/app/sitemap.ts` (every published project and developer, both languages, ~600 addresses).
+  - **Search engines may list the site only when the request's host matches `SITE_URL`.** Until then, and on workers.dev, pages say `noindex` and robots.txt says `Disallow: /`. Setting `SITE_URL` is part of SETUP.md step 8.
 - [ ] **7.3 Analytics:** turn on Cloudflare Web Analytics (free, no cookie banner needed) and submit the sitemap to Google Search Console.
-- [ ] **7.4 Default language:** confirm with the owner whether the site opens in Arabic. If so, set `DEFAULT_LOCALE = "ar"` in `src/lib/i18n.ts`.
+- [x] **7.4 Default language:** the owner chose English (2026-12-16), which is already the default.
 - [ ] **7.5 Content cut-over:** delete every `[Sample]` row (projects, developers, news), check the settings (WhatsApp number, phone, social links), and add real photos.
 - [ ] **7.6 Final checks:**
   - Lighthouse scores of 90+ for performance, accessibility and SEO on Home and a project page, on mobile.

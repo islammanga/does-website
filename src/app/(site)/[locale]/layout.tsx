@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dict, dirOf, isLocale, type Locale } from "@/lib/i18n";
-import { getNews, getSettings } from "@/lib/data";
+import { getNews, getSettings, mediaUrl } from "@/lib/data";
+import { indexable, origin } from "@/lib/seo";
 import { isConfigured } from "@/lib/env";
 import { Ticker } from "@/components/site/Ticker";
 import { Header, Footer, FloatingContact } from "@/components/site/Chrome";
@@ -9,10 +10,20 @@ import "../../site.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { default: "Dose Investment", template: "%s · Dose Investment" },
-  description: "Real estate investment advisory.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const t = dict(isLocale(raw) ? raw : "en");
+  const [base, index, s] = await Promise.all([origin(), indexable(), getSettings()]);
+  const image = mediaUrl(s.hero_image_url);
+  return {
+    metadataBase: new URL(base),
+    title: { default: "Dose Investment", template: "%s · Dose Investment" },
+    description: t.metaHomeDesc,
+    // Listed by search engines only on the real domain (see lib/seo.tsx).
+    robots: index ? { index: true, follow: true } : { index: false, follow: false },
+    openGraph: { siteName: "Dose Investment", ...(image ? { images: [image] } : {}) },
+  };
+}
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Josefin+Sans:wght@300;400&family=Manrope:wght@400;500;600&display=swap";

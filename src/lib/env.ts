@@ -29,3 +29,7 @@ export const turnstile = () => {
   const secret = process.env.TURNSTILE_SECRET ?? "";
   return siteKey && secret ? { siteKey, secret } : null;
 };
+
+// The site's real address, e.g. https://doseinvestment.com (no trailing slash). Set it in
+// Cloudflare when the domain is connected: only then may search engines list the site.
+export const siteUrl = () => (process.env.SITE_URL ?? "").replace(/\/+$/, "");
