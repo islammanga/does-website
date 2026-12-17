@@ -433,3 +433,13 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid v
 .preview-bar b { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
 .preview-bar a { color: var(--black); text-decoration: underline; font-weight: 600; }
 .form .turnstile { min-height: 65px; }
+
+/* Loading bar across the top while the next page loads (components/NavProgress.tsx) */
+.nav-progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 10000; pointer-events: none; }
+.nav-progress i { display: block; height: 100%; width: 0; background: #d4af5f; box-shadow: 0 0 8px #d4af5f; }
+.nav-progress[data-phase="loading"] i { width: 88%; transition: width 8s cubic-bezier(.08, .8, .2, 1); }
+.nav-progress[data-phase="done"] i { width: 100%; opacity: 0; transition: width .2s ease-out, opacity .3s ease .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress i, .nav-progress[data-phase] i { transition: none; }
+  .nav-progress[data-phase="loading"] i { width: 100%; opacity: .85; }
+}

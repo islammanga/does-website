@@ -5,6 +5,7 @@ import { getNews, getSettings, mediaUrl } from "@/lib/data";
 import { indexable, origin } from "@/lib/seo";
 import { isConfigured } from "@/lib/env";
 import { Ticker } from "@/components/site/Ticker";
+import { NavProgress } from "@/components/NavProgress";
 import { Header, Footer, FloatingContact } from "@/components/site/Chrome";
 import "../../site.css";
 
@@ -43,6 +44,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <link rel="stylesheet" href={FONTS} />
       </head>
       <body>
+        <NavProgress />
         {!isConfigured() && (
           <div style={{ background: "#b4553d", color: "#fff", padding: "10px 20px", fontSize: 14 }}>
             The database is not connected yet. Add the Supabase keys (SETUP.md, step 4).

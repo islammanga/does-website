@@ -359,3 +359,13 @@ td.mm-tools { display: table-cell; }
 .pe-pin { pointer-events: none; z-index: 0; width: 12px; height: 12px; border-radius: 50%; background: #e0523a; border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
 .linkish { background: none; border: 0; padding: 0; color: #7a5d1d; text-decoration: underline; font: inherit; cursor: pointer; }
 @media (max-width: 1000px) { .pe { grid-template-columns: 1fr; } .pe-side { position: static; } }
+
+/* Loading bar across the top while the next page loads (components/NavProgress.tsx) */
+.nav-progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 10000; pointer-events: none; }
+.nav-progress i { display: block; height: 100%; width: 0; background: #b8913a; box-shadow: 0 0 8px #b8913a; }
+.nav-progress[data-phase="loading"] i { width: 88%; transition: width 8s cubic-bezier(.08, .8, .2, 1); }
+.nav-progress[data-phase="done"] i { width: 100%; opacity: 0; transition: width .2s ease-out, opacity .3s ease .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress i, .nav-progress[data-phase] i { transition: none; }
+  .nav-progress[data-phase="loading"] i { width: 100%; opacity: .85; }
+}
