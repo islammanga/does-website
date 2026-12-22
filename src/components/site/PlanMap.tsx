@@ -4,8 +4,9 @@
 // zoom in, a list of the projects in view, and "draw an area" to search.
 // Loaded only in the browser (see MapView), so it costs the Worker nothing.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import maplibregl, { type Map as MLMap, type Marker, type Popup } from "maplibre-gl";
+import maplibregl, { type Map as MLMap, type Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import "./plan-map.css";
 import { mapStyle, type Basemap } from "@/lib/geo/basemap";
 import { bbox, inside, type LngLat, type MapPlan } from "@/lib/geo/plan";
 
@@ -18,6 +19,8 @@ export type MapText = {
   satellite: string; streets: string;
   draw: string; finish: string; clear: string; drawHelp: string;
   none: string;        // "No projects in this part of the map."
+  onMap: string;       // "On the map" (the chosen project's bar)
+  zoomIn: string; zoomOut: string; close: string;
 };
 
 const arDigits = (s: string) => s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -31,33 +34,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   return e;
 }
 
-function card(p: Pin, dir: string, cta: string) {
-  const a = el("a", "pin-card");
-  a.href = p.href;
-  a.dir = dir;
-  if (p.img) {
-    const img = el("img", "");
-    img.src = p.img; img.alt = ""; img.loading = "lazy";
-    a.append(img);
-  }
-  const body = el("div", "pin-card-body");
-  if (p.status) body.append(el("span", "pin-card-status", p.status));
-  body.append(el("b", "pin-card-title", p.name));
-  if (p.meta) body.append(el("span", "pin-card-meta", p.meta));
-  const foot = el("span", "pin-card-foot");
-  foot.append(el("span", "num", p.price), el("span", "", cta));
-  body.append(foot);
-  a.append(body);
-  return a;
-}
-
-export default function PlanMap({ pins, plans, dir, cta, label, text, token, variant = "site" }: {
+export default function PlanMap({ pins, plans, dir, cta, label, text, token, variant = "site", side = false }: {
   pins: Pin[]; plans: MapPlan[]; dir: "ltr" | "rtl"; cta: string; label: string; text: MapText; token?: string; variant?: "site" | "portal";
+  side?: boolean; // beside a list (partner Find): no list of its own
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
-  const popup = useRef<Popup | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
   const added = useRef(new Set<string>());
   const ready = useRef(false); // the style is loaded (MapLibre's isStyleLoaded also waits for every tile)
   const [base, setBase] = useState<Basemap>("satellite");
@@ -123,13 +107,15 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
     m.addLayer({ id: "area-dots", type: "circle", source: "area", filter: ["==", "$type", "Point"], paint: { "circle-radius": 5, "circle-color": "#fff", "circle-stroke-color": "#d4af5f", "circle-stroke-width": 2 } });
   }, []);
 
-  const openPin = useCallback((p: Pin) => {
-    const m = map.current;
-    if (!m) return;
-    popup.current?.remove();
-    popup.current = new maplibregl.Popup({ offset: 22, maxWidth: "260px", className: "pmap-popup", focusAfterOpen: true })
-      .setLngLat([p.lng, p.lat]).setDOMContent(card(p, dir, cta)).addTo(m);
-  }, [dir, cta]);
+  // The chosen project: its label turns copper and the bar at the bottom shows it.
+  const openPin = useCallback((p: Pin) => setSel(p.id), []);
+  useEffect(() => {
+    markers.current.forEach((mk, id) => {
+      const e = mk.getElement();
+      e.classList.toggle("on", id === sel);
+      e.setAttribute("aria-pressed", id === sel ? "true" : "false");
+    });
+  }, [sel]);
 
   // Create the map once per set of pins.
   useEffect(() => {
@@ -143,7 +129,6 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
       dragRotate: false, pitchWithRotate: false, touchPitch: false,
     });
     m.touchZoomRotate.disableRotation();
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     map.current = m;
     added.current = new Set();
 
@@ -151,7 +136,8 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
       const pill = el("button", "pmap-pill");
       pill.append(el("span", "", p.name));
       pill.type = "button";
-      pill.setAttribute("aria-label", p.name);
+      pill.setAttribute("aria-label", p.name); // set before MapLibre adds it, or it says "Map marker"
+      pill.setAttribute("aria-pressed", "false");
       pill.addEventListener("click", (e) => { e.stopPropagation(); if (!areaRef.current.drawing) openPin(p); });
       markers.current.set(p.id, new maplibregl.Marker({ element: pill, anchor: "bottom" }).setLngLat([p.lng, p.lat]).addTo(m));
     }
@@ -183,58 +169,94 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
   useEffect(() => { drawArea(); refresh(); }, [area, closed, drawArea, refresh]);
   useEffect(() => { box.current?.classList.toggle("is-drawing", drawing); map.current?.getCanvas().style.setProperty("cursor", drawing ? "crosshair" : ""); }, [drawing]);
 
-  const switchBase = () => {
-    const next = base === "satellite" ? "streets" : "satellite";
+  const switchBase = (next: Basemap) => {
+    if (next === base) return;
     setBase(next);
     ready.current = false;
     map.current?.setStyle(mapStyle(next, token));
   };
-  const startDraw = () => { popup.current?.remove(); setArea([]); setClosed(false); setDrawing(true); };
+  const startDraw = () => { setSel(null); setArea([]); setClosed(false); setDrawing(true); };
   const finishDraw = () => { if (area.length > 2) { setClosed(true); setDrawing(false); } };
   const clearArea = () => { setArea([]); setClosed(false); setDrawing(false); };
 
   const list = inView.map((id) => byId.get(id)).filter(Boolean) as Pin[];
   const n = list.length;
+  const num = (x: number) => (dir === "rtl" ? arDigits(String(x)) : String(x));
+  const chosen = sel ? byId.get(sel) : undefined;
+  const zoom = (by: number) => map.current?.easeTo({ zoom: (map.current?.getZoom() ?? 9) + by, duration: 300 });
   return (
-    <div className={`pmap pmap-${variant}`} dir={dir} role="region" aria-label={label}>
+    <div className={`pmap pmap-${variant}${side ? " pmap-side" : ""}`} dir={dir} role="region" aria-label={label}>
       <div className="pmap-stage" ref={box} dir="ltr">
         <div className="pmap-canvas" />
-        <div className="pmap-badges" dir={dir}>
-          <span className="pmap-count" role="status">{(n === 1 ? text.countOne : text.count).replace("{n}", dir === "rtl" ? arDigits(String(n)) : String(n))}</span>
+        <div className="pmap-top" dir={dir}>
+          <div className="pmap-seg" role="group" aria-label={`${text.satellite} / ${text.streets}`}>
+            <button type="button" aria-pressed={base === "satellite"} onClick={() => switchBase("satellite")}>{text.satellite}</button>
+            <button type="button" aria-pressed={base === "streets"} onClick={() => switchBase("streets")}>{text.streets}</button>
+          </div>
+          <span className="pmap-count" role="status">{(n === 1 ? text.countOne : text.count).replace("{n}", num(n))}</span>
         </div>
         <div className="pmap-tools" dir={dir}>
-          <button type="button" className="pmap-tool" onClick={switchBase} aria-pressed={base === "streets"}>
-            {base === "satellite" ? text.streets : text.satellite}
+          <button type="button" className="pmap-ibtn" onClick={() => zoom(1)} aria-label={text.zoomIn} title={text.zoomIn}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
           </button>
-          {!drawing && !closed && <button type="button" className="pmap-tool" onClick={startDraw}>{text.draw}</button>}
-          {drawing && <button type="button" className="pmap-tool on" onClick={finishDraw} disabled={area.length < 3}>{text.finish}</button>}
-          {(drawing || closed) && <button type="button" className="pmap-tool" onClick={clearArea}>{text.clear}</button>}
+          <button type="button" className="pmap-ibtn" onClick={() => zoom(-1)} aria-label={text.zoomOut} title={text.zoomOut}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M5 12h14" /></svg>
+          </button>
+          <button type="button" className="pmap-ibtn" onClick={drawing || closed ? clearArea : startDraw} aria-pressed={drawing || closed}
+            aria-label={drawing || closed ? text.clear : text.draw} title={drawing || closed ? text.clear : text.draw}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10z" /><path d="M13.5 7l3.5 3.5" /></svg>
+          </button>
         </div>
-        {drawing && <p className="pmap-help" dir={dir} role="status">{text.drawHelp}</p>}
+        {drawing || closed ? (
+          <div className="pmap-bar" dir={dir} role="status">
+            <span className="pmap-bar-t">{drawing ? text.drawHelp : <>{text.inView}: {num(n)}</>}</span>
+            <span className="pmap-bar-b">
+              {drawing && <button type="button" className="pmap-go" onClick={finishDraw} disabled={area.length < 3}>{text.finish}</button>}
+              <button type="button" className="pmap-ghost" onClick={clearArea}>{text.clear}</button>
+            </span>
+          </div>
+        ) : chosen ? (
+          <div className="pmap-bar pmap-chosen" dir={dir} aria-live="polite">
+            {chosen.img && <img src={chosen.img} alt="" />}
+            <span className="pmap-bar-t">
+              <small>{text.onMap}</small>
+              <b>{chosen.name}</b>
+              <span>{[chosen.meta, chosen.price].filter(Boolean).join(" · ")}</span>
+            </span>
+            <span className="pmap-bar-b">
+              <a className="pmap-go" href={chosen.href}>{cta}</a>
+              <button type="button" className="pmap-x" onClick={() => setSel(null)} aria-label={text.close}>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </span>
+          </div>
+        ) : null}
       </div>
-      <aside className="pmap-list" aria-label={text.inView}>
-        <h2 className="pmap-list-title">{text.inView} <span>({dir === "rtl" ? arDigits(String(n)) : n})</span></h2>
-        {n ? (
-          <ul>
-            {list.map((p) => (
-              <li key={p.id}>
-                <button type="button" onClick={() => {
-                  const m = map.current; if (!m) return;
-                  m.flyTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 15), duration: 900 });
-                  m.once("moveend", () => openPin(p));
-                }}>
-                  {p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="pmap-thumb" aria-hidden="true" />}
-                  <span className="pmap-item">
-                    <b>{p.name}</b>
-                    {p.price && <span className="num">{p.price}</span>}
-                    {p.meta && <small>{p.meta}</small>}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="pmap-none">{text.none}</p>}
-      </aside>
+      {!side && (
+        <aside className="pmap-list" aria-label={text.inView}>
+          <h2 className="pmap-list-title">{text.inView} <span>({num(n)})</span></h2>
+          {n ? (
+            <ul>
+              {list.map((p) => (
+                <li key={p.id}>
+                  <button type="button" aria-pressed={p.id === sel} onClick={() => {
+                    const m = map.current; if (!m) return;
+                    setSel(p.id);
+                    m.flyTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 15), duration: 900 });
+                  }}>
+                    {p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="pmap-thumb" aria-hidden="true" />}
+                    <span className="pmap-item">
+                      <b>{p.name}</b>
+                      {p.price && <span className="num">{p.price}</span>}
+                      {p.meta && <small>{p.meta}</small>}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="pmap-none">{text.none}</p>}
+        </aside>
+      )}
     </div>
   );
 }

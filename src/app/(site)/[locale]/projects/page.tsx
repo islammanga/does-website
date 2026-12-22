@@ -167,7 +167,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
           <section className="wrap pl-map" aria-label={t.mapView}>
             <MapView
               pins={pins} plans={plans} dir={locale === "ar" ? "rtl" : "ltr"} cta={t.viewProject} label={t.mapView} token={mapboxToken()}
-              text={{ inView: t.mapInView, count: t.mapCount, countOne: t.mapCountOne, satellite: t.mapSatellite, streets: t.mapStreets, draw: t.mapDraw, finish: t.mapFinish, clear: t.mapClear, drawHelp: t.mapDrawHelp, none: t.mapNone }}
+              text={{ inView: t.mapInView, count: t.mapCount, countOne: t.mapCountOne, satellite: t.mapSatellite, streets: t.mapStreets, draw: t.mapDraw, finish: t.mapFinish, clear: t.mapClear, drawHelp: t.mapDrawHelp, none: t.mapNone, onMap: t.mapOnMap, zoomIn: t.mapZoomIn, zoomOut: t.mapZoomOut, close: t.mapClose }}
             />
             {!pins.length && <p className="pl-empty">{(map?.total ?? 0) ? t.noPins : t.noProjects}</p>}
           </section>

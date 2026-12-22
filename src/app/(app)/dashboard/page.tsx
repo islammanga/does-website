@@ -30,6 +30,12 @@ function greeting() {
 
 // Find a project (design: PortalFind). Every project and unit price from the imported
 // Excel lists (Admin → Price import). Members only (see layout).
+const MAP_TEXT = {
+  inView: "Projects on the map", count: "{n} projects", countOne: "1 project", satellite: "Satellite", streets: "Street", draw: "Draw an area", finish: "Done", clear: "Clear area",
+  drawHelp: "Click on the map to mark the corners of the area. Click the first point again, or Done, to finish.", none: "No projects in this part of the map. Zoom out or move the map.",
+  onMap: "On the map", zoomIn: "Zoom in", zoomOut: "Zoom out", close: "Close",
+};
+
 export default async function Dashboard({ searchParams }: { searchParams: Promise<MarketFilters & { saved?: string; error?: string }> }) {
   const sp = await searchParams;
   const me = await requireMember();
@@ -86,17 +92,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const anyChip = (label: string, keys: string[], on: boolean) =>
     <Link key={label} className="chip" href={`/dashboard${filterQuery(sp, { ...Object.fromEntries(keys.map((k) => [k, undefined])), page: undefined, view: keepView })}`} aria-current={on ? "true" : undefined} scroll={false}>{label}</Link>;
 
-  const pins: Pin[] = view === "map"
-    ? list.filter((r) => r.latitude != null).map((r) => ({
+  // Map pins: every match on the Map view; the projects on this page for the side map beside the list.
+  const pins: Pin[] = list.filter((r) => r.latitude != null).map((r) => ({
       id: r.id, lat: Number(r.latitude), lng: Number(r.longitude), name: r.name,
-      href: `/dashboard/market/${r.id}${filterQuery(sp, { view: "map" })}`,
+      href: `/dashboard/market/${r.id}${filterQuery(sp, view === "map" ? { view: "map" } : { page: page > 1 ? String(page) : undefined })}`,
       meta: [r.developer, r.destination || r.region].filter(Boolean).join(" · "),
       price: r.price_min ? `from EGP ${range(r.price_min, null)}` : "Price on request", img: "", status: r.status === "ready" ? "Ready to move" : "Off-plan",
-    }))
-    : [];
+    }));
 
   let plans: MapPlan[] = [];
-  if (view === "map" && pins.length) {
+  if (pins.length) {
     const { data: mp } = await supa.from("master_plans").select("id,name,image_path,corners,opacity,project_id,market_project_id").eq("is_published", true).limit(1000);
     const shown = new Set(pins.map((p) => p.id));
     const bySite = new Map(list.filter((r) => r.project_id).map((r) => [r.project_id as string, r.id as string]));
@@ -219,12 +224,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {view === "map" ? (
-        <MapView
-          pins={pins} plans={plans} dir="ltr" cta="Open →" label="Map of matching projects" token={mapboxToken()} variant="portal"
-          text={{ inView: "Projects on the map", count: "{n} projects", countOne: "1 project", satellite: "Satellite", streets: "Street map", draw: "Draw an area", finish: "Done", clear: "Clear area",
-            drawHelp: "Click on the map to mark the corners of the area. Click the first point again, or Done, to finish.", none: "No projects in this part of the map. Zoom out or move the map." }}
-        />
+        <MapView pins={pins} plans={plans} dir="ltr" cta="Open →" label="Map of matching projects" token={mapboxToken()} variant="portal" text={MAP_TEXT} />
       ) : (
+        <div className={`fd-res${pins.length ? " has-map" : ""}`}>
         <ul className="fc-list">
           {list.map((r) => {
             const plan = mainOption(parsePlan(r.payment_plan));
@@ -265,6 +267,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </li>
           )}
         </ul>
+        {pins.length > 0 && (
+          <div className="fd-side">
+            <MapView pins={pins} plans={plans} dir="ltr" cta="Open →" label="Map of the projects on this page" token={mapboxToken()} variant="portal" side minWidth={1200} text={MAP_TEXT} />
+          </div>
+        )}
+        </div>
       )}
 
       {view === "list" && pages > 1 && (

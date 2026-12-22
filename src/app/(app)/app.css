@@ -358,13 +358,6 @@ td.mm-tools { display: table-cell; }
 .pmap-stage { position: relative; height: min(680px, 74vh); min-height: 420px; background: #dcd6c8; }
 .pmap-canvas { position: absolute !important; inset: 0; } /* MapLibre's own CSS would make it 0 px tall */
 .pmap-loading { height: min(680px, 74vh); min-height: 420px; border: 1px solid var(--line); background: #eee; border-radius: 4px; }
-.pmap-badges { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; z-index: 2; pointer-events: none; }
-.pmap-count { display: inline-block; padding: 7px 12px; background: #fff; color: var(--ink); border-radius: 99px; font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-.pmap-tools { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; z-index: 2; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-.pmap-tool { min-height: 38px; padding: 0 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-.pmap-tool:hover, .pmap-tool.on { background: var(--ink); color: #fff; }
-.pmap-tool:disabled { opacity: .55; cursor: not-allowed; }
-.pmap-help { position: absolute; inset-inline: 12px; inset-block-end: 12px; z-index: 2; margin: 0; max-width: 440px; padding: 10px 14px; background: #fff; border-radius: 4px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 .pmap-pill { position: relative; max-width: 200px; padding: 4px 11px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.3; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); margin-bottom: 7px; }
 .pmap-pill span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pmap-pill::after { content: ""; position: absolute; inset-inline-start: calc(50% - 6px); bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
@@ -386,8 +379,6 @@ td.mm-tools { display: table-cell; }
 .pmap-item .num { color: #7a5d1d; font-weight: 600; }
 .pmap-item small { color: var(--muted); }
 .pmap-none { padding: 16px; color: var(--muted); font-size: 14px; }
-.pmap-popup .maplibregl-popup-content { padding: 0; border-radius: 4px; width: 240px; overflow: hidden; }
-.pmap-popup .maplibregl-popup-close-button { width: 30px; height: 30px; font-size: 18px; }
 @media (max-width: 900px) {
   .pmap { grid-template-columns: 1fr; }
   .pmap-stage, .pmap-loading { height: 62vh; min-height: 360px; }
@@ -1358,3 +1349,12 @@ form.fields.card { padding: 28px; }
 .mi-undo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .mi-undone { margin: 0; max-width: 340px; font-size: 13.5px; line-height: 1.5; color: var(--success); }
 .mi-undo-ask .mi-err { margin: 0; color: var(--danger); font-size: 13.5px; }
+
+/* Find: list with the map beside it on wide screens (design: PortalFind) */
+.fd-res { display: block; }
+@media (min-width: 1200px) {
+  .fd-res.has-map { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; align-items: start; }
+  .fd-side { position: sticky; top: 24px; }
+}
+@media (max-width: 1199px) { .fd-side { display: none; } }
+.pmap-list li button[aria-pressed="true"] { border-color: var(--gold); background: #fcfbf8; }
