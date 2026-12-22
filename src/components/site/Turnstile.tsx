@@ -26,17 +26,27 @@ function load(): Promise<void> {
   return loading;
 }
 
-/** `resetKey` changes after each failed send, because a pass works only once. */
-export function Turnstile({ siteKey, lang, resetKey }: { siteKey: string; lang: string; resetKey: number }) {
+/** `resetKey` changes after each failed send, because a pass works only once.
+ *  `onChange(true)` when the visitor has passed (the form's button then stops waiting). If the
+ *  check can't load or errors, it also reports true, so the button never stays stuck: the
+ *  server then refuses the send and the form says so. */
+export function Turnstile({ siteKey, lang, resetKey, onChange }: { siteKey: string; lang: string; resetKey: number; onChange?: (ready: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const id = useRef<string | null>(null);
+  const report = useRef(onChange);
+  report.current = onChange;
 
   useEffect(() => {
     let gone = false;
     load().then(() => {
       if (gone || !box.current || !window.turnstile) return;
-      id.current = window.turnstile.render(box.current, { sitekey: siteKey, theme: "dark", language: lang, size: "flexible" });
-    }).catch(() => {});
+      id.current = window.turnstile.render(box.current, {
+        sitekey: siteKey, theme: "dark", language: lang, size: "flexible",
+        callback: () => report.current?.(true),
+        "expired-callback": () => report.current?.(false),
+        "error-callback": () => { report.current?.(true); },
+      });
+    }).catch(() => report.current?.(true));
     return () => {
       gone = true;
       if (id.current && window.turnstile) window.turnstile.remove(id.current);
@@ -45,7 +55,7 @@ export function Turnstile({ siteKey, lang, resetKey }: { siteKey: string; lang: 
   }, [siteKey, lang]);
 
   useEffect(() => {
-    if (resetKey && id.current && window.turnstile) window.turnstile.reset(id.current);
+    if (resetKey && id.current && window.turnstile) { report.current?.(false); window.turnstile.reset(id.current); }
   }, [resetKey]);
 
   return <div ref={box} className="turnstile" />;

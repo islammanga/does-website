@@ -20,3 +20,12 @@ export const DownloadIcon = () => (
 export const GridIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" {...base} aria-hidden="true"><path d="M3 3h18v18H3zM3 12h18M12 3v18" /></svg>
 );
+export const MenuIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M7 16h13" /></svg>
+);
+export const CloseIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+);
+export const CheckCircleIcon = () => (
+  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20" /><path d="M14 22.5l5.5 5.5L30 17" /></svg>
+);

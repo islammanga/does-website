@@ -116,6 +116,16 @@ const en = {
   autoAbout: "{p} is {status} project by {dev} in {place}.", autoPrice: " Units start from {price}.",
   autoPlan: " Down payment from {down} with installments up to {years}.", autoAsk: " Ask us for the full price list and the latest offers.",
   statusWord_ready: "a ready-to-move", statusWord_under_construction: "an under-construction", statusWord_new_launch: "a newly launched",
+  // Redesign, step 1: header, phone menu, footer, contact buttons, form states
+  bookCallFree: "Book a call · free", tagline: "Real estate investment advisory in Egypt.",
+  openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu", mainNav: "Main", homeLink: "Dose Investment, home",
+  whatsappUs: "WhatsApp us", callNow: "Call now", privacy: "Privacy",
+  countryCode: "Country code", mobileWa: "Mobile (WhatsApp)", yourName: "Your name",
+  errName: "Please write your name.", errPhone: "Please enter a mobile number we can WhatsApp.",
+  waitingCheck: "Waiting for the security check", sending: "Sending…",
+  sendFailed: "We couldn't send that. Your details are still here: try again, or reach us directly.",
+  checkFailed: "The security check didn't finish. Please wait a moment for it under the form, then press the button again.",
+  neverShare: "We never share your number.", thanksTitle: "Thank you", thanksBody: "An advisor will contact you shortly, usually within the hour on WhatsApp during working hours.",
 };
 export type Dict = typeof en;
 
@@ -183,6 +193,15 @@ const ar: Dict = {
   autoAbout: "{p} مشروع {status} من {dev} في {place}.", autoPrice: " تبدأ أسعار الوحدات من {price}.",
   autoPlan: " مقدم من {down} وتقسيط حتى {years}.", autoAsk: " اطلب منا قائمة الأسعار الكاملة وأحدث العروض.",
   statusWord_ready: "جاهز للسكن", statusWord_under_construction: "تحت الإنشاء", statusWord_new_launch: "جديد",
+  bookCallFree: "احجز مكالمة · مجانًا", tagline: "استشارات الاستثمار العقاري في مصر.",
+  openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة", menu: "القائمة", mainNav: "القائمة الرئيسية", homeLink: "الصفحة الرئيسية لدوز للاستثمار",
+  whatsappUs: "راسلنا واتساب", callNow: "اتصل الآن", privacy: "الخصوصية",
+  countryCode: "كود الدولة", mobileWa: "الموبايل (واتساب)", yourName: "اسمك",
+  errName: "من فضلك اكتب اسمك.", errPhone: "من فضلك اكتب رقم موبايل نستطيع مراسلته على واتساب.",
+  waitingCheck: "في انتظار التحقق الأمني", sending: "جارٍ الإرسال…",
+  sendFailed: "لم نتمكن من الإرسال. بياناتك ما زالت هنا: حاول مرة أخرى، أو تواصل معنا مباشرة.",
+  checkFailed: "لم يكتمل التحقق الأمني. انتظر لحظة حتى يظهر أسفل النموذج، ثم اضغط الزر مرة أخرى.",
+  neverShare: "لا نشارك رقمك مع أي جهة.", thanksTitle: "شكرًا لك", thanksBody: "سيتواصل معك مستشار قريبًا، غالبًا خلال ساعة على واتساب في مواعيد العمل.",
 };
 
 export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

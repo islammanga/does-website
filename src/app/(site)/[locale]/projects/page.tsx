@@ -58,7 +58,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
     <>
       <section className="wrap" style={{ paddingBlock: "56px 40px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 24, flexWrap: "wrap" }}>
         <div>
-          <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><b style={{ color: "var(--text)", fontWeight: 400 }}>{t.projects}</b></div>
+          <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><b style={{ color: "var(--on-dark)", fontWeight: 400 }}>{t.projects}</b></div>
           <h1 style={{ fontSize: "clamp(44px, 5vw, 72px)" }}>{t.projects}</h1>
         </div>
         <p className="muted" style={{ margin: 0, maxWidth: 420 }}>{t.projectsIntro}</p>
@@ -99,7 +99,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
           ))}
         </div>
         <div className="toolbar-end">
-          <span style={{ fontSize: 14, color: "var(--text-faint)" }}>
+          <span style={{ fontSize: 14, color: "var(--on-dark-faint)" }}>
             {view === "map"
               ? <>{fmtNum(pins.length, locale)} {t.of} {fmtNum(map?.total ?? 0, locale)} {t.onMap}</>
               : <>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</>}

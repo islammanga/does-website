@@ -86,7 +86,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </section>
       )}
 
-      <section style={{ borderBlock: "1px solid var(--line)" }}>
+      <section style={{ borderBlock: "1px solid var(--line-dark)" }}>
         <div className="wrap cta-row">
           <h2>{t.ctaTitle} <span style={{ color: "var(--gold)" }}>{t.ctaAsk}</span></h2>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>

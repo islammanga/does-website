@@ -42,7 +42,9 @@
 
 ## How designs reach the developer
 
-The brief for the full redesign is [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md). Designs are made on a Claude design canvas, which only the owner can open. For each page, the owner exports the artboard (**Share → Export → HTML or PNG**) and adds it to the repo under `design/<page-name>/`. Claude Code then converts it using the existing tokens and classes in `site.css`.
+The brief for the full redesign was [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md). The approved designs (December 2026) are in [`design/`](../design/): start with [`design/HANDOFF.md`](../design/HANDOFF.md) (what changes, what stays, the screen-to-route map and the data changes), then `design-tokens.css`, the pictures in `screens/` and the exact markup in `source/*.dc.html`. The design's fonts (Cormorant Garamond + Outfit; Amiri + IBM Plex Sans Arabic) replace option A.
+
+Redesign order: **1** colours, fonts and shared parts (header, phone menu, footer, contact buttons, form states) ✅ · **2** public pages one by one from Home, then the Book-a-call pop-up and the Privacy page · **3** partner portal, then Send to client and Offers sent with `supabase/16-redesign.sql` (the handoff calls it 03, but run files are never edited) · **4** admin screens.
 
 **Rule:** if a design is missing, build the page with the existing visual language and mark it `// AWAITING DESIGN` at the top of the file. Don't invent a new style.
 

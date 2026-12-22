@@ -112,7 +112,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         </div>
       </section>
 
-      <section style={{ borderBlock: "1px solid var(--line)" }}>
+      <section style={{ borderBlock: "1px solid var(--line-dark)" }}>
         <div className="wrap" style={{ paddingBlock: 88, display: "flex", flexWrap: "wrap", gap: 32, justifyContent: "space-between", alignItems: "center" }}>
           <h2 style={{ fontSize: 56, maxWidth: 680 }}>{t.ctaTitle} <span style={{ color: "var(--gold)" }}>{t.ctaAsk}</span></h2>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>

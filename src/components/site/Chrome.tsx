@@ -2,37 +2,44 @@ import Link from "next/link";
 import { L, type Dict, type Locale } from "@/lib/i18n";
 import type { Row } from "@/lib/data";
 import { Nav, LangSwitch } from "./Nav";
-import { WhatsAppIcon, PhoneIcon } from "./Icons";
+import { PhoneMenu } from "./PhoneMenu";
+import { ContactButtons } from "./ContactButtons";
 
-export function Logo({ href }: { href: string }) {
+/** The gold Dose Investment logo (public/brand/dose-logo-gold.svg, 364 × 142). */
+export function Logo({ href, label, height = 40 }: { href: string; label: string; height?: number }) {
   return (
-    <Link href={href} className="logo" aria-label="Dose Investment — home">
-      <b>DOSE</b>
-      <small>INVESTMENT</small>
+    <Link href={href} className="logo" aria-label={label}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/dose-logo-gold.svg" alt="" width={Math.round((height * 364) / 142)} height={height} />
     </Link>
   );
 }
 
+/** Where "Book a call" goes until the booking pop-up is built (redesign step 2). */
+const bookHref = (locale: Locale) => `/${locale}/contact`;
+
 export function Header({ locale, t }: { locale: Locale; t: Dict }) {
   const p = `/${locale}`;
+  const items = [
+    { href: `${p}/projects`, label: t.projects },
+    { href: `${p}/developers`, label: t.developers },
+    { href: `${p}/about`, label: t.about },
+    { href: `${p}/contact`, label: t.contact },
+  ];
   return (
     <header className="header">
       <div className="wrap header-in">
-        <Logo href={p} />
-        <Nav
-          items={[
-            { href: p, label: t.home },
-            { href: `${p}/projects`, label: t.projects },
-            { href: `${p}/developers`, label: t.developers },
-            { href: `${p}/about`, label: t.about },
-            { href: `${p}/contact`, label: t.contact },
-          ]}
-        />
+        <Logo href={p} label={t.homeLink} />
+        <Nav items={items} label={t.mainNav} />
         <div className="header-actions">
           <LangSwitch locale={locale} label={t.switchLang} />
-          <Link href={`${p}/contact`} className="btn btn-outline" style={{ minHeight: 44, padding: "0 22px" }}>
-            {t.talkToAdvisor}
-          </Link>
+          <Link href={bookHref(locale)} className="btn btn--header">{t.bookCall}</Link>
+          <PhoneMenu
+            locale={locale}
+            items={[{ href: p, label: t.home }, ...items]}
+            t={{ openMenu: t.openMenu, closeMenu: t.closeMenu, menu: t.menu, mainNav: t.mainNav, homeLink: t.homeLink, switchLang: t.switchLang, talkToAdvisor: t.talkToAdvisor }}
+            bookHref={bookHref(locale)}
+          />
         </div>
       </div>
     </header>
@@ -41,33 +48,45 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
 
 export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
   const p = `/${locale}`;
+  const wa = (s.whatsapp_number ?? "").replace(/[^\d]/g, "");
+  const address = L(s, "address", locale);
   const socials = [
-    ["Instagram", s.instagram_url], ["Facebook", s.facebook_url], ["LinkedIn", s.linkedin_url], ["YouTube", s.youtube_url],
-  ].filter(([, u]) => u);
+    ["Instagram", "إنستجرام", s.instagram_url], ["Facebook", "فيسبوك", s.facebook_url],
+    ["LinkedIn", "لينكدإن", s.linkedin_url], ["YouTube", "يوتيوب", s.youtube_url],
+  ].filter(([, , u]) => u);
   return (
-    <footer className="wrap">
-      <div className="footer">
-        <div><Logo href={p} /></div>
+    <footer className="site-footer">
+      <div className="wrap footer">
         <div>
-          <h4>{t.explore}</h4>
+          <Logo href={p} label={t.homeLink} height={44} />
+          <p>{t.tagline}</p>
+        </div>
+        <div>
+          <h2>{t.explore}</h2>
           <Link href={`${p}/projects`}>{t.projects}</Link>
           <Link href={`${p}/developers`}>{t.developers}</Link>
           <Link href={`${p}/about`}>{t.about}</Link>
-          <Link href="/login">{t.partnerSignIn}</Link>
+          <Link href={`${p}/contact`}>{t.contact}</Link>
         </div>
-        <div>
-          <h4>{t.contact}</h4>
-          {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
-          {s.phone_number && <a href={`tel:${s.phone_number}`} dir="ltr">{s.phone_number}</a>}
-          {L(s, "address", locale) && <span>{L(s, "address", locale)}</span>}
-        </div>
-        {socials.length > 0 && (
+        {(s.phone_number || wa || s.email || address) && (
           <div>
-            <h4>{t.follow}</h4>
-            {socials.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer">{n}</a>)}
+            <h2>{t.contact}</h2>
+            {s.phone_number && <a href={`tel:${s.phone_number}`} dir="ltr">{s.phone_number}</a>}
+            {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">{t.whatsapp}</a>}
+            {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
+            {address && <address>{address}</address>}
           </div>
         )}
-        <div className="legal">© {new Date().getFullYear()} Dose Investment. {t.rights}</div>
+        {socials.length > 0 && (
+          <div>
+            <h2>{t.follow}</h2>
+            {socials.map(([en, ar, u]) => <a key={en} href={u} target="_blank" rel="noopener noreferrer">{locale === "ar" ? ar : en}</a>)}
+          </div>
+        )}
+      </div>
+      <div className="wrap legal">
+        <span>© {new Date().getFullYear()} {locale === "ar" ? "دوز للاستثمار" : "Dose Investment"}. {t.rights}</span>
+        <Link href="/login">{t.partnerSignIn}</Link>
       </div>
     </footer>
   );
@@ -76,21 +95,12 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
 export function FloatingContact({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
   const wa = (s.whatsapp_number ?? "").replace(/[^\d]/g, "");
   const msg = L(s, "whatsapp_message", locale);
-  const showWa = s.show_whatsapp !== false && wa;
-  const showTel = s.show_call !== false && s.phone_number;
-  if (!showWa && !showTel) return null;
   return (
-    <div className="fab">
-      {showWa && (
-        <a className="wa" href={`https://wa.me/${wa}${msg ? `?text=${encodeURIComponent(msg)}` : ""}`} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>
-          <WhatsAppIcon />
-        </a>
-      )}
-      {showTel && (
-        <a className="tel" href={`tel:${s.phone_number}`} aria-label={t.call}>
-          <PhoneIcon />
-        </a>
-      )}
-    </div>
+    <ContactButtons
+      wa={s.show_whatsapp !== false && wa ? `https://wa.me/${wa}${msg ? `?text=${encodeURIComponent(msg)}` : ""}` : ""}
+      tel={s.show_call !== false && s.phone_number ? `tel:${s.phone_number}` : ""}
+      bookHref={bookHref(locale)}
+      t={{ whatsapp: t.whatsapp, call: t.call, whatsappUs: t.whatsappUs, callNow: t.callNow, bookCallFree: t.bookCallFree }}
+    />
   );
 }

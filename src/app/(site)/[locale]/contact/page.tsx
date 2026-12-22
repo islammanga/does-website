@@ -65,7 +65,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <aside className="detail-side" aria-labelledby="contact-form-title">
           <h2 id="contact-form-title" style={{ fontSize: 32, marginBottom: 8 }}>{t.sendMessage}</h2>
           <p className="muted" style={{ margin: "0 0 24px", fontSize: 15 }}>{t.contactBody}</p>
-          <LeadForm t={t} source={`${p}/contact`} withMessage turnstileKey={turnstile()?.siteKey} />
+          <LeadForm t={t} source={`${p}/contact`} withMessage turnstileKey={turnstile()?.siteKey} reach={{ wa, tel: s.phone_number ?? "" }} />
         </aside>
       </section>
 

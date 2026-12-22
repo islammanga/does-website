@@ -87,7 +87,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
         </div>
       )}
       <section className="wrap" style={{ paddingBlock: "40px 32px" }}>
-        <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><Link href={`${p}/projects`}>{t.projects}</Link><span>/</span><b style={{ color: "var(--text)", fontWeight: 400 }}>{L(pr, "name", locale)}</b></div>
+        <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><Link href={`${p}/projects`}>{t.projects}</Link><span>/</span><b style={{ color: "var(--on-dark)", fontWeight: 400 }}>{L(pr, "name", locale)}</b></div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 32, flexWrap: "wrap" }}>
           <div>
             <span className="tag">{t[`status_${pr.status}` as keyof typeof t]}</span>
@@ -159,7 +159,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                 <tbody>
                   {units.map((u) => (
                     <tr key={u.id}>
-                      <th scope="row" style={{ color: "var(--text-strong)", fontWeight: 600 }}>{L(u, "type", locale)}</th>
+                      <th scope="row" style={{ color: "var(--on-dark-strong)", fontWeight: 600 }}>{L(u, "type", locale)}</th>
                       <td className="muted">{digits(u.bedrooms, locale)}</td>
                       <td className="muted num">{u.size_from != null ? fmtNum(u.size_from, locale) : ""}{u.size_to ? ` – ${fmtNum(u.size_to, locale)}` : ""} {locale === "ar" ? "م²" : "m²"}</td>
                       <td className="end num" style={{ color: "var(--gold)", fontWeight: 600 }}>{formatPrice(u.price_from, locale)}</td>
@@ -178,7 +178,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                   <a href="#enquire" className="btn btn-gold">{t.getPriceList}</a>
                 </div>
               )}
-              <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--text-faint)" }}>{t.pricesNote}</p>
+              <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--on-dark-faint)" }}>{t.pricesNote}</p>
             </section>
           )}
 
@@ -239,7 +239,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                 <div className="logo-box">{dev.logo_url ? <img src={mediaUrl(dev.logo_url)} alt={L(dev, "name", locale)} /> : L(dev, "name", locale)}</div>
                 <div style={{ flex: "1 1 280px" }}>
                   <div className="label">{t.developer}</div>
-                  <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: "var(--text-strong)", lineHeight: 1.2 }}>{L(dev, "name", locale)}</div>
+                  <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: "var(--on-dark-strong)", lineHeight: 1.2 }}>{L(dev, "name", locale)}</div>
                   {L(dev, "description", locale) && <p className="muted" style={{ margin: "6px 0 0", fontSize: 15 }}>{L(dev, "description", locale)}</p>}
                 </div>
                 <Link href={`${p}/developers/${dev.slug}`} className="link-line">{t.allByDeveloper}</Link>

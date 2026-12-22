@@ -26,8 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Josefin+Sans:wght@300;400&family=Manrope:wght@400;500;600&display=swap";
+// The redesign's fonts (design/HANDOFF.md §3): Cormorant Garamond + Outfit; Arabic: Amiri + IBM Plex Sans Arabic.
+const FONTS_EN =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap";
+const FONTS_AR =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Outfit:wght@300;400;500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap";
 
 export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -41,7 +44,7 @@ export default async function SiteLayout({ children, params }: { children: React
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href={FONTS} />
+        <link rel="stylesheet" href={locale === "ar" ? FONTS_AR : FONTS_EN} />
       </head>
       <body>
         <NavProgress />

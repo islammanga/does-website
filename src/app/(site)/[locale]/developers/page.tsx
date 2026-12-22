@@ -51,7 +51,7 @@ export default async function DevelopersPage({ params, searchParams }: {
 
       <section className="wrap toolbar">
         <span className="label">{t.devsKicker}</span>
-        <span style={{ fontSize: 14, color: "var(--text-faint)" }}>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</span>
+        <span style={{ fontSize: 14, color: "var(--on-dark-faint)" }}>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</span>
       </section>
 
       <section className="wrap" style={{ paddingTop: 32 }}>
