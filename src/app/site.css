@@ -1699,3 +1699,32 @@ html[dir="rtl"] .st-code { letter-spacing: 0; }
 .pv-co { margin: 36px 0 0; font-size: 14px; color: var(--text-muted); }
 .legal-links { display: inline-flex; gap: 24px; }
 @media (max-width: 760px) { .pv { padding-block: 56px 72px; } .pv-rows > div { grid-template-columns: 1fr; gap: 10px; padding-block: 28px; } .pv-rows dt { font-size: 25px; } }
+
+/* ============ LOADING (design/source/Loader.dc.html, Skeleton.dc.html) ============ */
+.ld { position: relative; min-height: 78vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(40% 45% at 50% 50%, #241c15, var(--ink) 70%); opacity: 0; animation: ldIn .5s ease .35s forwards; }
+@keyframes ldIn { to { opacity: 1; } }
+.ld-ring { position: absolute; width: 440px; height: 440px; max-width: 86vw; max-height: 86vw; border-radius: 50%; border: 1px dashed rgba(242, 209, 154, .12); }
+.ld-ring::after { content: ""; position: absolute; inset: 60px; border-radius: 50%; border: 1px solid transparent; border-top-color: rgba(210, 140, 89, .7); animation: ldSpin 2.4s linear infinite; }
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+.ld img { position: relative; height: 72px; width: auto; }
+.ld-bar { position: relative; width: 180px; height: 1px; background: var(--line-dark-2); overflow: hidden; }
+.ld-bar i { position: absolute; inset-block: 0; width: 50%; background: var(--champagne); animation: ldBar 1.6s var(--ease-in-out) infinite; }
+@keyframes ldBar { from { inset-inline-start: -50%; } to { inset-inline-start: 100%; } }
+.ld-txt { position: relative; font-family: var(--font-display); font-style: italic; font-size: 20px; color: var(--on-dark-muted); }
+html[dir="rtl"] .ld-txt { font-style: normal; }
+.sk-l, .sk-tabs i, .sk-card { background: linear-gradient(100deg, rgba(255, 255, 255, .03) 30%, rgba(242, 209, 154, .1) 50%, rgba(255, 255, 255, .03) 70%) var(--panel); background-size: 300% 100%; animation: skShine 1.8s ease-in-out infinite; }
+@keyframes skShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk-l { display: block; border-radius: 3px; }
+.sk-hero { background: var(--ink); padding-block: 72px 64px; }
+.sk-hero .s1 { width: 90px; height: 8px; }
+.sk-hero .s2 { width: min(480px, 80%); height: 46px; margin-top: 22px; }
+.sk-hero .s3 { width: min(320px, 60%); height: 46px; margin-top: 14px; }
+.sk-hero .s4 { width: min(390px, 70%); height: 10px; margin-top: 26px; }
+.sk-body { padding-block: 24px 104px; }
+.sk-tabs { display: flex; gap: 32px; padding-bottom: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--line-2); }
+.sk-tabs i { width: 64px; height: 10px; border-radius: 3px; background-color: var(--cream-2); background-image: none; }
+.sk-card { position: relative; border-radius: var(--r-md); }
+.sk-card > span { position: absolute; inset-inline: 20px; bottom: 22px; display: flex; flex-direction: column; gap: 10px; }
+.sk-card .sk-l { background: rgba(255, 255, 255, .07); animation: none; }
+.sk-card .x1 { width: 60px; height: 7px; } .sk-card .x2 { width: 55%; height: 20px; } .sk-card .x3 { width: 40%; height: 9px; }
+@media (prefers-reduced-motion: reduce) { .ld { animation: none; opacity: 1; } .ld-ring::after, .ld-bar i, .sk-l, .sk-card, .sk-tabs i { animation: none; } }
