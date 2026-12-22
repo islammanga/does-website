@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/developers", undefined, 0.7),
     ...entry("/about", undefined, 0.4),
     ...entry("/contact", undefined, 0.4),
+    ...entry("/privacy", undefined, 0.2),
     ...projects.flatMap((r) => entry(`/projects/${r.slug}`, r.updated_at, 0.8)),
     ...developers.flatMap((r) => entry(`/developers/${r.slug}`, r.updated_at, 0.6)),
   ];

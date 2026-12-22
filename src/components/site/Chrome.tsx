@@ -86,7 +86,7 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
       </div>
       <div className="wrap legal">
         <span>© {digits(String(new Date().getFullYear()), locale)} {locale === "ar" ? "دوز للاستثمار" : "Dose Investment"}. {t.rights}</span>
-        <Link href="/login">{t.partnerSignIn}</Link>
+        <span className="legal-links"><Link href={`/${locale}/privacy`}>{t.privacy}</Link><Link href="/login">{t.partnerSignIn}</Link></span>
       </div>
     </footer>
   );

@@ -214,6 +214,21 @@ const en = {
   faq2Q: "How quickly will an advisor reply?", faq2A: "During opening hours, usually within the hour on WhatsApp. Outside them, first thing the next morning.",
   faq3Q: "Can you help if I live outside Egypt?", faq3A: "Yes. We do video calls and site visits by video, send every document by email, and walk you through signing from abroad.",
   faq4Q: "Do you handle commercial, office and medical units?", faq4A: "Yes. Alongside homes, we compare commercial, administrative and medical units in the same areas.",
+  // 404 and error pages
+  e404K: "Error 404 · Page not found", e404T1: "This plot hasn’t been", e404T2: "built yet.",
+  e404B: "The page you’re after has moved, or never broke ground. Let’s take you somewhere worth seeing.",
+  e404Search: "Search a project, developer or area", e404Dest: "Or start with a destination",
+  e500K: "Error 500 · Something went wrong", e500T1: "Something went", e500T2: "wrong on our side.",
+  e500B: "It isn’t you. This page hit a problem while loading. Try again in a moment, or message us and an advisor will answer right away.",
+  e500Dest: "Or go straight to a destination", contactUs: "Contact us",
+  // Privacy page (default wording until Site settings has the owner's own)
+  pvKicker: "Privacy policy", pvT1: "Your details stay", pvT2: "between us.",
+  pvSub: "In plain words: what we collect when you contact Dose Investment, why, and what you can ask us to do with it.",
+  pv1T: "What we collect", pv1D: "When you book a call, ask for a price list or send a form, we keep your name, mobile number and the answers you chose (area, budget, timing, how you would pay).",
+  pv2T: "Why we use it", pv2D: "Only to answer you: to call or message you on WhatsApp, send the prices you asked for, and suggest projects that fit. We don’t sell your details, and we don’t add you to marketing lists without asking.",
+  pv3T: "Who sees it", pv3D: "Our own advisors only. When you ask about a specific project, we may share your name and number with that developer to book your visit or hold a unit, and only after telling you.",
+  pv4T: "Your choices", pv4D: "Ask us what we hold about you, correct it, or have it deleted: message us on WhatsApp or email {e}.",
+  pv5T: "Cookies", pv5D: "We don’t use advertising or tracking cookies. Our forms use Cloudflare’s security check to stop spam, and partners who sign in get a sign-in cookie.",
   // Project page
   factPrice: "Starting price", factPlan: "Payment plan", readyNow: "Ready now", allPhotos: "All photos",
   unitsT1: "Units &", unitsT2: "prices", pricesChange: "Prices change often. We send you today’s list.",
@@ -387,6 +402,21 @@ const ar: Dict = {
   faq2Q: "متى يرد المستشار؟", faq2A: "خلال مواعيد العمل، غالبًا خلال ساعة على واتساب. وخارجها، أول شيء صباح اليوم التالي.",
   faq3Q: "هل يمكنكم مساعدتي لو كنت خارج مصر؟", faq3A: "نعم. نجري مكالمات وزيارات للمواقع بالفيديو، ونرسل كل المستندات بالبريد الإلكتروني، ونرشدك في التوقيع من الخارج.",
   faq4Q: "هل تتعاملون مع الوحدات التجارية والإدارية والطبية؟", faq4A: "نعم. إلى جانب الوحدات السكنية، نقارن الوحدات التجارية والإدارية والطبية في المناطق نفسها.",
+  // صفحتا ٤٠٤ والخطأ
+  e404K: "خطأ ٤٠٤ · الصفحة غير موجودة", e404T1: "هذه القطعة", e404T2: "لم تُبنَ بعد.",
+  e404B: "الصفحة التي تبحث عنها انتقلت، أو لم يبدأ بناؤها أصلًا. دعنا نأخذك إلى مكان يستحق المشاهدة.",
+  e404Search: "ابحث عن مشروع أو مطوّر أو منطقة", e404Dest: "أو ابدأ بوجهة",
+  e500K: "خطأ ٥٠٠ · حدث خطأ ما", e500T1: "حدث خطأ", e500T2: "من جهتنا.",
+  e500B: "المشكلة ليست منك. تعطّلت هذه الصفحة أثناء التحميل. حاول مرة أخرى بعد لحظة، أو راسلنا وسيرد عليك مستشار فورًا.",
+  e500Dest: "أو انتقل مباشرة إلى وجهة", contactUs: "تواصل معنا",
+  // صفحة الخصوصية (النص الافتراضي حتى يُكتب نص المالك في إعدادات الموقع)
+  pvKicker: "سياسة الخصوصية", pvT1: "بياناتك تبقى", pvT2: "بيننا.",
+  pvSub: "بكلمات بسيطة: ما نجمعه عندما تتواصل مع دوز للاستثمار، ولماذا، وما يمكنك أن تطلبه منا بشأنه.",
+  pv1T: "ما نجمعه", pv1D: "عندما تحجز مكالمة أو تطلب قائمة أسعار أو ترسل نموذجًا، نحتفظ باسمك ورقم موبايلك والإجابات التي اخترتها (المنطقة والميزانية والتوقيت وطريقة الدفع).",
+  pv2T: "لماذا نستخدمه", pv2D: "فقط لنرد عليك: لنتصل بك أو نراسلك على واتساب، ونرسل الأسعار التي طلبتها، ونقترح مشروعات تناسبك. لا نبيع بياناتك، ولا نضيفك إلى قوائم تسويقية دون أن نسألك.",
+  pv3T: "من يراه", pv3D: "مستشارونا فقط. عندما تسأل عن مشروع بعينه، قد نشارك اسمك ورقمك مع مطوّره لحجز زيارتك أو حجز وحدة، وبعد إخبارك فقط.",
+  pv4T: "اختياراتك", pv4D: "اسألنا عمّا نحتفظ به عنك، أو صحّحه، أو اطلب حذفه: راسلنا على واتساب أو على البريد {e}.",
+  pv5T: "ملفات تعريف الارتباط", pv5D: "لا نستخدم ملفات تعريف ارتباط إعلانية أو للتتبّع. تستخدم نماذجنا فحص الأمان من Cloudflare لمنع الرسائل المزعجة، ويحصل الشركاء عند تسجيل الدخول على ملف تعريف ارتباط للدخول.",
   // صفحة المشروع
   factPrice: "السعر يبدأ من", factPlan: "خطة السداد", readyNow: "جاهز الآن", allPhotos: "كل الصور",
   unitsT1: "الوحدات و", unitsT2: "الأسعار", pricesChange: "الأسعار تتغير باستمرار. نرسل لك قائمة اليوم.",
