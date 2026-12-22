@@ -74,6 +74,17 @@ async function readDevDirectory(): Promise<Row[]> {
   });
 }
 
+/** About page map: name, slug and area of every published project (featured first). */
+async function readProjectIndex(): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  const { data } = must(await publicClient()
+    .from("projects")
+    .select("slug,name_en,name_ar,is_featured,sort_order,area:areas(slug)")
+    .eq("is_published", true)
+    .order("is_featured", { ascending: false }).order("sort_order").limit(5000));
+  return data ?? [];
+}
+
 /** Published projects per area slug (the counts on the Projects page tabs). */
 async function readAreaCounts(): Promise<Record<string, number>> {
   if (!isConfigured()) return {};
@@ -271,6 +282,7 @@ export const getTeam = cached("team", readTeam, [] as Row[]);
 export const getSpotlight = cached("spotlight", readSpotlight, [] as Row[]);
 export const getCounts = cached("counts", readCounts, { projects: 0, developers: 0 });
 export const getDevDirectory = cached("dev-directory", readDevDirectory, [] as Row[]);
+export const getProjectIndex = cached("project-index", readProjectIndex, [] as Row[]);
 export const getAreaCounts = cached("area-counts", readAreaCounts, {} as Record<string, number>);
 export const getMasterPlans = cached("master-plans", readMasterPlans, [] as MapPlan[]);
 const cDevelopersPage = cached("developers-page", readDevelopersPage, NO_ROWS);
