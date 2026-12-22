@@ -1,14 +1,12 @@
+// Projects (grid and map): design/source/Projects.dc.html and ProjectsAr.dc.html.
 import Link from "next/link";
-import { BUDGETS } from "@/lib/search-options";
 import type { Metadata } from "next";
-import { dict, fmtNum, formatPrice, L, type Locale } from "@/lib/i18n";
-import { getAreas, getDevelopers, getMasterPlans, getProjectPins, getProjects, mediaUrl } from "@/lib/data";
+import { digits, dict, fill, fmtNum, fmtPct, formatPrice, L, type Dict, type Locale, yearsWord } from "@/lib/i18n";
+import { getAreaCounts, getAreas, getCounts, getDevelopers, getMasterPlans, getProjectPins, getProjects, mediaUrl, type Row } from "@/lib/data";
+import { BUDGETS, DESTINATIONS, LIST_TYPES, STATUS_CHIPS, destinationParam } from "@/lib/search-options";
 import { mapboxToken } from "@/lib/env";
-import { ProjectCard } from "@/components/site/ProjectCard";
-import { Pager } from "@/components/site/Pager";
 import { AutoSubmit } from "@/components/site/AutoSubmit";
 import { MapView } from "@/components/site/MapView";
-import { GridIcon } from "@/components/site/Icons";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -16,23 +14,68 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const t = dict(locale);
   return pageMeta({ locale, path: "/projects", title: t.projects, description: t.projectsIntro });
 }
-const PER_PAGE = 9;
-const STATUSES = ["all", "new_launch", "under_construction", "ready"] as const;
+
+const STEP = 12; // cards per "Load more"
+/** Card sizes in the grid: [columns, rows, name size]. Repeats every 12 cards, as in the design. */
+const PATTERN: [number, number, string][] = [[2, 2, "66px"], [1, 2, "48px"], [1, 1, "34px"], [1, 1, "34px"], [2, 1, "46px"], [1, 1, "34px"], [1, 2, "48px"], [2, 2, "66px"], [1, 1, "34px"], [1, 1, "34px"], [2, 1, "46px"], [2, 1, "46px"]];
+/** Background tones for cards without a photo (warm, and blue-green by the sea). */
+const TONES = ["#2E2820", "#29241D", "#33291F", "#25211B", "#2B2620", "#1F2A2B", "#24282A", "#2C2721"];
 
 type SP = Record<string, string | undefined>;
+
+function CollectionCard({ p, i, n, locale, t }: { p: Row; i: number; n: number; locale: Locale; t: Dict }) {
+  const [cs, rs, fs] = PATTERN[i % PATTERN.length];
+  const img = mediaUrl(p.cover_image_url);
+  const where = [p.district, L(p.area, "name", locale)].filter(Boolean).join(" · ");
+  const dev = L(p.developer, "name", locale);
+  const plan = p.down_payment_pct != null
+    ? `${fmtPct(p.down_payment_pct, locale)}${p.installment_years != null ? ` · ${fmtNum(p.installment_years, locale)} ${yearsWord(p.installment_years, locale)}` : ""}` : "";
+  const size = p.size_from ? (locale === "ar" ? `من ${fmtNum(p.size_from, locale)} م²` : `from ${fmtNum(p.size_from, locale)} m²`) : "";
+  const has = p.price_from != null;
+  return (
+    <Link href={`/${locale}/projects/${p.slug}`} className={`cell pc${rs > 1 ? " big" : ""}`}
+      style={{ gridColumn: `span ${cs}`, gridRow: `span ${rs}`, ["--i" as string]: i } as React.CSSProperties}>
+      <div className="pc-ph" aria-hidden="true" style={{ background: TONES[i % TONES.length] }}>{img && <img src={img} alt="" loading={i < 4 ? "eager" : "lazy"} />}</div>
+      <div className="pc-shade" aria-hidden="true" />
+      <div className="pc-fr" aria-hidden="true"><i className="t" /><i className="r" /><i className="b" /><i className="l" /></div>
+      <div className="pc-top">
+        <span className="pc-num" aria-hidden="true">{digits(`${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`, locale)}</span>
+        <span className="pc-tags">
+          {p.is_featured && <span className="pc-tag pick">{t.dosePick}</span>}
+          <span className="pc-tag">{t[`status_${p.status}` as keyof Dict]}</span>
+        </span>
+      </div>
+      <div className="pc-body">
+        {where && <span className="pc-where">{where}</span>}
+        <span className="pc-name" style={{ fontSize: fs }}>{L(p, "name", locale)}</span>
+        {dev && <span className="pc-dev">{fill(t.byDev, { d: dev })}</span>}
+        {(size || plan) && (
+          <div className="pc-more"><div>
+            {size && <span><span>{t.sizesLabel} </span>{size}</span>}
+            {plan && <span><span>{t.planLabel} </span>{plan}</span>}
+          </div></div>
+        )}
+        <div className="pc-foot">
+          <span><span className="pc-from">{has ? t.fromLabel : t.priceLabel}</span><span className="pc-price">{has ? formatPrice(p.price_from, locale) : t.onRequest}</span></span>
+          <span className="pc-go" aria-hidden="true">→</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
 
 export default async function ProjectsPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<SP> }) {
   const { locale } = await params;
   const sp = await searchParams;
   const t = dict(locale);
   const p = `/${locale}`;
-  const page = Math.max(1, Number(sp.page) || 1);
-  const status = STATUSES.includes(sp.status as any) ? sp.status! : "all";
+  const more = Math.min(20, Math.max(1, Number(sp.more) || 1));
+  const status = STATUS_CHIPS.some((s) => s.v === sp.status) || ["new_launch", "under_construction"].includes(sp.status ?? "") ? sp.status! : "all";
   const view = sp.view === "map" ? "map" : "grid";
   const filters = { q: sp.q, area: sp.area, developer: sp.developer, status, budget: sp.budget, type: sp.type };
-  const [areas, devs, { rows, total }, map] = await Promise.all([
-    getAreas(), getDevelopers(),
-    view === "grid" ? getProjects({ ...filters, sort: sp.sort, page, perPage: PER_PAGE }) : { rows: [], total: 0 },
+  const [areas, devs, counts, areaCounts, { rows, total }, map] = await Promise.all([
+    getAreas(), sp.developer ? getDevelopers() : Promise.resolve([] as Row[]), getCounts(), getAreaCounts(),
+    view === "grid" ? getProjects({ ...filters, sort: sp.sort, page: 1, perPage: STEP * more }) : { rows: [], total: 0 },
     view === "map" ? getProjectPins(filters) : null,
   ]);
   const plans = map ? await getMasterPlans(map.pins.map((r) => r.id as string)) : [];
@@ -41,96 +84,121 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
     meta: L(r.area, "name", locale), price: formatPrice(r.price_from, locale), img: mediaUrl(r.cover_image_url),
     status: t[`status_${r.status}` as keyof typeof t] as string,
   }));
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (patch: SP) => {
     const u = new URLSearchParams();
-    Object.entries({ ...sp, ...patch }).forEach(([k, v]) => { if (v && !(k === "page" && v === "1")) u.set(k, v); });
+    Object.entries({ ...sp, ...patch }).forEach(([k, v]) => { if (v && !(k === "more" && v === "1") && !(k === "status" && v === "all")) u.set(k, v); });
     const s = u.toString();
     return `${p}/projects${s ? `?${s}` : ""}`;
   };
+  const n = (x: number) => fmtNum(x, locale);
+
+  // Destination tabs with how many projects each has.
+  const tabs = [
+    { key: "all", label: t.all, area: undefined as string | undefined, count: counts.projects },
+    ...DESTINATIONS.map((d) => ({ key: d.key, label: d[locale], area: destinationParam(d), count: d.areas.reduce((s, a) => s + (areaCounts[a] ?? 0), 0) })),
+  ];
+  const tabOn = tabs.find((x) => x.area === sp.area)?.key ?? (sp.area ? "" : "all");
+  // Filters that came from elsewhere (a developer's page, a search, one area): shown so they can be removed.
+  const extra = [
+    sp.developer && { k: "developer", label: L(devs.find((d) => d.slug === sp.developer), "name", locale) || sp.developer },
+    sp.q && { k: "q", label: fill(t.searchFor, { q: sp.q }) },
+    sp.area && !tabOn && { k: "area", label: sp.area.split(",").map((s) => L(areas.find((a) => a.slug === s), "name", locale) || s).join(" · ") },
+  ].filter(Boolean) as { k: string; label: string }[];
+  const shown = view === "map" ? pins.length : total;
 
   return (
     <>
-      <section className="wrap" style={{ paddingBlock: "56px 40px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 24, flexWrap: "wrap" }}>
-        <div>
-          <div className="crumbs"><Link href={p}>{t.home}</Link><span>/</span><b style={{ color: "var(--on-dark)", fontWeight: 400 }}>{t.projects}</b></div>
-          <h1 style={{ fontSize: "clamp(44px, 5vw, 72px)" }}>{t.projects}</h1>
+      <section className="pl-hero">
+        <div className="wrap">
+          <div className="pl-hero-text">
+            <p className="kicker">{t.collKicker}</p>
+            <h1>{t.collTitle} <em>{t.collAccent}</em></h1>
+            <p>{t.collSub}</p>
+          </div>
+          <div className="pl-stats">
+            <div><span>{n(counts.projects)}</span><span>{t.statProjects}</span></div>
+            <div><span>{n(counts.developers)}</span><span>{t.statDevelopers}</span></div>
+            <div><span>{n(DESTINATIONS.length)}</span><span>{t.statDestinations}</span></div>
+          </div>
         </div>
-        <p className="muted" style={{ margin: 0, maxWidth: 420 }}>{t.projectsIntro}</p>
+        <div className="pl-line" aria-hidden="true" />
       </section>
 
-      <section className="filters">
-        <form key={JSON.stringify(sp)} className="wrap" action={`${p}/projects`}>
-          <input type="hidden" name="status" value={status} />
-          {view === "map" && <input type="hidden" name="view" value="map" />}
-          <AutoSubmit />
-          <label><span className="label">{t.search}</span><input type="search" name="q" defaultValue={sp.q} placeholder={t.searchPlaceholder} /></label>
-          <label><span className="label">{t.area}</span>
-            <select name="area" defaultValue={sp.area ?? ""}><option value="">{t.anyArea}</option>{areas.map((a) => <option key={a.id} value={a.slug}>{L(a, "name", locale)}</option>)}</select>
-          </label>
-          <label><span className="label">{t.developer}</span>
-            <select name="developer" defaultValue={sp.developer ?? ""}><option value="">{t.anyDeveloper}</option>{devs.map((d) => <option key={d.id} value={d.slug}>{L(d, "name", locale)}</option>)}</select>
-          </label>
-          <label><span className="label">{locale === "ar" ? "الميزانية" : "Budget"}</span>
-            <select name="budget" defaultValue={sp.budget ?? ""}>{BUDGETS.map((b) => <option key={b.v} value={b.v}>{b[locale]}</option>)}</select>
-          </label>
-          <label><span className="label">{locale === "ar" ? "الترتيب" : "Sort"}</span>
-            <select name="sort" defaultValue={sp.sort ?? ""}>
-              <option value="">{locale === "ar" ? "الأحدث" : "Newest"}</option>
-              <option value="price_asc">{locale === "ar" ? "السعر: من الأقل" : "Price: low to high"}</option>
-              <option value="price_desc">{locale === "ar" ? "السعر: من الأعلى" : "Price: high to low"}</option>
-            </select>
-          </label>
-          <button type="submit" className="btn btn-gold">{t.apply}</button>
-        </form>
-      </section>
-
-      <section className="wrap toolbar">
-        <div className="pills">
-          {STATUSES.map((s) => (
-            <Link key={s} href={qs({ status: s, page: "1" })} className="pill" aria-current={s === status ? "true" : undefined}>
-              {s === "all" ? t.all : t[`status_${s}` as const]}
-            </Link>
-          ))}
-        </div>
-        <div className="toolbar-end">
-          <span style={{ fontSize: 14, color: "var(--on-dark-faint)" }}>
-            {view === "map"
-              ? <>{fmtNum(pins.length, locale)} {t.of} {fmtNum(map?.total ?? 0, locale)} {t.onMap}</>
-              : <>{t.showing} {fmtNum(rows.length, locale)} {t.of} {fmtNum(total, locale)}</>}
-          </span>
-          <div className="view-toggle" role="group" aria-label={t.viewMode}>
-            <Link href={qs({ view: undefined, page: "1" })} aria-current={view === "grid" ? "true" : undefined}><GridIcon />{t.gridView}</Link>
-            <Link href={qs({ view: "map", page: "1" })} aria-current={view === "map" ? "true" : undefined}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-              {t.mapView}
-            </Link>
+      <section className="on-light pl-filters" aria-label={t.filterProjects}>
+        <div className="wrap">
+          <nav className="pl-tabs" aria-label={t.destTabs}>
+            {tabs.map((x) => (
+              <Link key={x.key} href={qs({ area: x.area, more: undefined })} className={`pl-tab${tabOn === x.key ? " on" : ""}`} aria-current={tabOn === x.key ? "true" : undefined} scroll={false}>
+                {x.label}<span>{n(x.count)}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="pl-tools">
+            <form key={JSON.stringify(sp)} className="pl-chips" action={`${p}/projects`}>
+              <AutoSubmit />
+              {Object.entries({ ...sp, status: status === "all" ? undefined : status }).filter(([k, v]) => v && ["area", "developer", "q", "view", "sort", "status"].includes(k)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+              {STATUS_CHIPS.map((c) => (
+                <Link key={c.v} href={qs({ status: c.v, more: undefined })} className="chip" aria-current={status === c.v ? "true" : undefined} scroll={false}>{c[locale]}</Link>
+              ))}
+              <label className="pl-select"><span className="sr-only">{t.budgetLabel}</span>
+                <select name="budget" defaultValue={sp.budget ?? ""}>{BUDGETS.map((b) => <option key={b.v} value={b.v}>{b[locale]}</option>)}</select>
+              </label>
+              <label className="pl-select"><span className="sr-only">{t.propertyType}</span>
+                <select name="type" defaultValue={sp.type ?? ""}>{LIST_TYPES.map((b) => <option key={b.v} value={b.v}>{b[locale]}</option>)}</select>
+              </label>
+              <noscript><button type="submit" className="chip">{t.apply}</button></noscript>
+              {extra.map((x) => (
+                <Link key={x.k} href={qs({ [x.k]: undefined, more: undefined })} className="chip chip--on" aria-label={`${t.removeFilter}: ${x.label}`}>{x.label} <span aria-hidden="true">×</span></Link>
+              ))}
+            </form>
+            <div className="pl-view">
+              <span className="pl-count"><b>{n(shown)}</b> {fill(t.nProjects, { n: "" }).trim()}</span>
+              <div className="seg" role="group" aria-label={t.viewMode}>
+                <Link href={qs({ view: undefined, more: undefined })} aria-current={view === "grid" ? "true" : undefined} scroll={false}>{t.gridView}</Link>
+                <Link href={qs({ view: "map", more: undefined })} aria-current={view === "map" ? "true" : undefined} scroll={false}>{t.mapView}</Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingTop: 32 }}>
+      <div className="on-light pl-body">
         {view === "map" ? (
-          <>
+          <section className="wrap pl-map" aria-label={t.mapView}>
             <MapView
               pins={pins} plans={plans} dir={locale === "ar" ? "rtl" : "ltr"} cta={t.viewProject} label={t.mapView} token={mapboxToken()}
               text={{ inView: t.mapInView, count: t.mapCount, countOne: t.mapCountOne, satellite: t.mapSatellite, streets: t.mapStreets, draw: t.mapDraw, finish: t.mapFinish, clear: t.mapClear, drawHelp: t.mapDrawHelp, none: t.mapNone }}
             />
-            {!pins.length && <p className="empty">{(map?.total ?? 0) ? t.noPins : t.noProjects}</p>}
-          </>
-        ) : rows.length ? (
-          <div className="cards">{rows.map((pr) => <ProjectCard key={pr.id} p={pr} locale={locale} t={t} />)}</div>
-        ) : <p className="empty">{t.noProjects}</p>}
-      </section>
-
-      {view === "grid" && <Pager page={page} pages={pages} href={(n) => qs({ page: String(n) })} t={t} />}
-
-      <section className="wrap" style={{ marginTop: 96 }}>
-        <div className="locked" style={{ display: "flex", flexWrap: "wrap", gap: 24, justifyContent: "space-between", alignItems: "center" }}>
-          <div><h2 style={{ fontSize: 40, marginBottom: 8 }}>{t.cantFind}</h2><p className="muted" style={{ margin: 0 }}>{t.cantFindBody}</p></div>
-          <Link href={`${p}/contact`} className="btn btn-gold">{t.talkToAdvisor}</Link>
-        </div>
-      </section>
+            {!pins.length && <p className="pl-empty">{(map?.total ?? 0) ? t.noPins : t.noProjects}</p>}
+          </section>
+        ) : (
+          <section className="wrap pl-grid-wrap" aria-label={t.projects}>
+            {rows.length ? (
+              <div className="coll">
+                {rows.flatMap((pr, i) => {
+                  const card = <CollectionCard key={pr.id} p={pr} i={i} n={total} locale={locale} t={t} />;
+                  const adv = (
+                    <div key="adv" className="cell adv">
+                      <span className="adv-ring" aria-hidden="true" /><span className="adv-ring small" aria-hidden="true" />
+                      <span className="kicker">{t.advKicker}</span>
+                      <span className="adv-title">{t.advTitle} <em>{t.advAccent}</em> {t.advEnd}</span>
+                      <Link href={`${p}/contact`} className="btn btn--primary">{t.bookCallFree}</Link>
+                    </div>
+                  );
+                  return i === 4 || (i === rows.length - 1 && rows.length <= 4) ? [card, adv] : [card];
+                })}
+              </div>
+            ) : <p className="pl-empty">{t.noProjects}</p>}
+            {rows.length > 0 && (
+              <div className="pl-more">
+                <span>{fill(t.showingOf, { a: n(rows.length), b: n(total) })}</span>
+                <span className="pl-progress" aria-hidden="true"><i style={{ width: `${Math.round((rows.length / Math.max(1, total)) * 100)}%` }} /></span>
+                {rows.length < total && <Link href={qs({ more: String(more + 1) })} className="btn btn--outline btn--lg" scroll={false}>{t.loadMore}</Link>}
+              </div>
+            )}
+          </section>
+        )}
+      </div>
     </>
   );
 }

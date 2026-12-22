@@ -59,6 +59,15 @@ async function readSpotlight(): Promise<Row[]> {
   }));
 }
 
+/** Published projects per area slug (the counts on the Projects page tabs). */
+async function readAreaCounts(): Promise<Record<string, number>> {
+  if (!isConfigured()) return {};
+  const { data } = must(await publicClient().from("projects").select("area:areas(slug)").eq("is_published", true).limit(5000));
+  const out: Record<string, number> = {};
+  for (const r of (data ?? []) as Row[]) { const s = r.area?.slug; if (s) out[s] = (out[s] ?? 0) + 1; }
+  return out;
+}
+
 /** How many published projects and developers there are (the numbers on the Home page). */
 async function readCounts(): Promise<{ projects: number; developers: number }> {
   if (!isConfigured()) return { projects: 0, developers: 0 };
@@ -126,6 +135,9 @@ async function filterIds(f: ProjectFilters) {
 
 /** Words in a project's unit types that mean each kind of property (English and Arabic). */
 const TYPE_WORDS: Record<string, string[]> = {
+  apartments: ["apartment", "duplex", "penthouse", "studio", "شقق", "شقة", "دوبلكس", "بنتهاوس"],
+  villas: ["villa", "townhouse", "town house", "twin", "فيلا", "فيلات", "تاون", "توين"],
+  chalets: ["chalet", "شاليه", "شاليهات"],
   commercial: ["commercial", "retail", "shop", "تجاري", "محل"],
   administrative: ["administrative", "office", "إداري", "مكتب", "مكاتب"],
   medical: ["medical", "clinic", "طبي", "عياد"],
@@ -136,7 +148,8 @@ const TYPE_WORDS: Record<string, string[]> = {
 function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, ids: { areaIds: string[]; devId: string }): Q {
   let r: any = q;
   if (f.featured) r = r.eq("is_featured", true);
-  if (f.status && f.status !== "all") r = r.eq("status", f.status);
+  if (f.status === "offplan") r = r.neq("status", "ready"); // new launch + under construction
+  else if (f.status && f.status !== "all") r = r.eq("status", f.status);
   if (f.excludeId) r = r.neq("id", f.excludeId);
   if (f.area) r = r.in("area_id", ids.areaIds);
   const words = f.type ? TYPE_WORDS[f.type] : undefined;
@@ -242,6 +255,7 @@ export const getDeveloper = cached("developer", readDeveloper); // no fallback: 
 export const getTeam = cached("team", readTeam, [] as Row[]);
 export const getSpotlight = cached("spotlight", readSpotlight, [] as Row[]);
 export const getCounts = cached("counts", readCounts, { projects: 0, developers: 0 });
+export const getAreaCounts = cached("area-counts", readAreaCounts, {} as Record<string, number>);
 export const getMasterPlans = cached("master-plans", readMasterPlans, [] as MapPlan[]);
 const cDevelopersPage = cached("developers-page", readDevelopersPage, NO_ROWS);
 const cProjects = cached("projects", readProjects, NO_ROWS);

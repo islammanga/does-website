@@ -150,6 +150,14 @@ const en = {
   pProjects: "Projects compared", pDestinations: "Destinations covered", pPartner: "Partner {n}", pOnDose: "On Dose", pViewProjects: "View their projects", pAllN: "All {n} developers",
   ctaPriceTitle: "Get the full price list", ctaPriceAccent: "for any project.",
   ctaPriceBody: "Every available unit, every payment plan, the exact cash discount and the fees nobody mentions. Sent to your WhatsApp.",
+  // Redesign, step 2: Projects page
+  collKicker: "The collection", collTitle: "Every project we’d", collAccent: "put our name to.",
+  collSub: "From EGP 3 million to 124 million. Filter by area and budget, or let an advisor shortlist three for you.",
+  statProjects: "Projects", statDevelopers: "Developers", statDestinations: "Destinations",
+  destTabs: "Destination", filterProjects: "Filter projects", nProjects: "{n} projects", dosePick: "Dose pick", byDev: "by {d}",
+  fromLabel: "From", priceLabel: "Price", onRequest: "On request", sizesLabel: "Sizes", planLabel: "Plan",
+  advKicker: "Not sure yet?", advTitle: "Tell us your budget. We shortlist", advAccent: "three", advEnd: "for you.",
+  showingOf: "Showing {a} of {b}", loadMore: "Load more projects", removeFilter: "Remove filter", searchFor: "Search: {q}",
 };
 export type Dict = typeof en;
 
@@ -248,6 +256,13 @@ const ar: Dict = {
   pProjects: "مشروعًا نقارنها", pDestinations: "وجهات نغطيها", pPartner: "شريك {n}", pOnDose: "على دوز", pViewProjects: "شاهد مشروعاتهم", pAllN: "كل المطوّرين الـ{n}",
   ctaPriceTitle: "احصل على قائمة الأسعار الكاملة", ctaPriceAccent: "لأي مشروع.",
   ctaPriceBody: "كل وحدة متاحة، وكل خطة سداد، وخصم الكاش الدقيق، والرسوم التي لا يذكرها أحد. تصلك على واتساب.",
+  collKicker: "المجموعة", collTitle: "كل مشروع", collAccent: "نضع عليه اسمنا.",
+  collSub: "من ٣ ملايين إلى ١٢٤ مليون جنيه. صفِّ حسب المنطقة والميزانية، أو دع مستشارًا يرشّح لك ثلاثة.",
+  statProjects: "مشروعًا", statDevelopers: "مطوّرًا", statDestinations: "وجهات",
+  destTabs: "الوجهات", filterProjects: "تصفية المشروعات", nProjects: "{n} مشروعًا", dosePick: "اختيار دوز", byDev: "{d}",
+  fromLabel: "يبدأ من", priceLabel: "السعر", onRequest: "عند الطلب", sizesLabel: "المساحات", planLabel: "الخطة",
+  advKicker: "لم تقرر بعد؟", advTitle: "أخبرنا بميزانيتك، ونرشّح لك", advAccent: "ثلاثة", advEnd: "مشروعات.",
+  showingOf: "عرض {a} من {b}", loadMore: "عرض المزيد من المشروعات", removeFilter: "إزالة التصفية", searchFor: "بحث: {q}",
 };
 
 export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

@@ -34,3 +34,21 @@ export const TYPES = [
   { v: "administrative", en: "Administrative", ar: "إداري" },
   { v: "medical", en: "Medical", ar: "طبي" },
 ] as const;
+
+/** Property types on the Projects page. */
+export const LIST_TYPES = [
+  { v: "", en: "All types", ar: "كل الأنواع" },
+  { v: "apartments", en: "Apartments", ar: "شقق" },
+  { v: "villas", en: "Villas & townhouses", ar: "فيلات وتاون هاوس" },
+  { v: "chalets", en: "Chalets", ar: "شاليهات" },
+  { v: "commercial", en: "Commercial", ar: "تجاري" },
+  { v: "administrative", en: "Administrative", ar: "إداري" },
+  { v: "medical", en: "Medical", ar: "طبي" },
+] as const;
+
+/** Status chips on the Projects page. Off-plan = new launch + under construction. */
+export const STATUS_CHIPS = [
+  { v: "all", en: "All", ar: "الكل" },
+  { v: "ready", en: "Ready to move", ar: "استلام فوري" },
+  { v: "offplan", en: "Off-plan", ar: "تحت الإنشاء" },
+] as const;
