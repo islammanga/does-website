@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Admin: projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+body{margin:0;font-family:Outfit,sans-serif;color:#1A1714;background:#F6F1E8;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:inherit}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* radius scale: xs 2px tags · sm 4px buttons, fields · md 8px cards, panels · lg 12px dialogs */
+.card{background:#FFFFFF;border:1px solid #E2D9C9;border-radius:8px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E}
+.serif{font-family:'Cormorant Garamond',serif}
+.btnP{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#D28C59;color:#0E0D0B;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnP:hover{background:#E2A06C}
+.btnD{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#1A1714;color:#F2D19A;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnD:hover{background:#2B261F}
+.btnO{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;background:transparent;color:#1A1714;border:1px solid #CDBFA9;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.btnO:hover{border-color:#8E5328;background:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #D9C9B0;border-radius:999px;background:#FFFFFF;color:#1A1714;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:#8E5328}
+.chip[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.fld{width:100%;min-height:48px;padding:0 14px;border:1px solid #D9C9B0;border-radius:4px;background:#FFFFFF;font-size:15px;color:#1A1714;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:#8E5328;box-shadow:0 0 0 3px rgba(210,140,89,.18)}
+:focus-visible{outline:2px solid #D28C59;outline-offset:2px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #D9C9B0;background:#FFFFFF;color:#1A1714;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ibtn:hover{border-color:#8E5328;color:#8E5328}
+.ibtn[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.ibtn[aria-pressed="true"] svg{fill:#F2D19A}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;border:1.5px solid #BFAF97;background:#FFFFFF;color:transparent;flex:none;cursor:pointer;transition:background .2s,border-color .2s}
+.tick[aria-checked="true"]{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:#F6F1E8}
+.side{position:sticky;top:0;height:100vh;background:#0E0D0B;color:#CFC6B7;display:flex;flex-direction:column;padding:28px 18px 22px;border-right:1px solid #1F1B16}
+.nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border-radius:4px;color:#CFC6B7;text-decoration:none;font-size:14px;letter-spacing:.02em;position:relative;transition:background .2s,color .2s}
+.nav a:hover{background:#1A1714;color:#F3EBDD}
+.nav a[aria-current="page"]{background:#1A1714;color:#F2D19A}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#D28C59;border-radius:2px}
+.nav .cnt{margin-left:auto;font-size:11px;color:#0E0D0B;background:#D28C59;border-radius:999px;padding:2px 8px;font-weight:600}
+.navH{font-size:10px;font-weight:600;letter-spacing:.22em;color:#6E675E;padding:22px 14px 8px;text-transform:uppercase}
+.main{min-width:0;padding:34px 40px 60px}
+.mtop{display:none}
+.tabbar{display:none}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}*{transition:none !important}}
+@media (max-width: 760px){
+[style*="font-size: 10px"],[style*="font-size: 11px"],.lbl,.tag{font-size:12px !important}
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:18px 20px 120px}
+.mtop{display:flex;align-items:center;justify-content:space-between;background:#0E0D0B;padding:14px 20px;position:sticky;top:0;z-index:20;margin:-18px -20px 22px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,11,.96);backdrop-filter:blur(12px);border-top:1px solid #2B261F;padding:8px 8px 14px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;color:#A9A196;text-decoration:none;font-size:11px;letter-spacing:.06em}
+.tabbar a[aria-current="page"]{color:#F2D19A}
+.dk{display:none !important}
+}
+@media (min-width: 761px){.ph{display:none !important}}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px}
+.kv{font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:300}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6E675E;text-align:left;padding:12px 16px;background:#FBF8F2;border-bottom:1px solid #E2D9C9;white-space:nowrap}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EFE8DC;vertical-align:middle}
+.tbl tr:hover td{background:#FBF8F2}
+.sw{position:relative;display:inline-flex;width:40px;height:24px;border-radius:999px;background:#D9CFBF;border:0;cursor:pointer;transition:background .25s;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.sw[aria-checked="true"]{background:#D28C59}
+.sw[aria-checked="true"]::after{transform:translateX(16px)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:6px 0 26px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.act{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #EFE8DC;font-size:14px;line-height:1.5}
+.act:last-child{border-bottom:0}
+.qa{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #E2D9C9;border-radius:8px;background:#FFFFFF;text-decoration:none;color:#1A1714;transition:border-color .25s,transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.qa:hover{border-color:#CDBFA9;transform:translateY(-2px);box-shadow:0 16px 34px -26px rgba(26,23,20,.5)}
+.qi{width:42px;height:42px;border-radius:50%;background:#FBF1E6;color:#8E5328;display:flex;align-items:center;justify-content:center;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #E2D9C9;overflow-x:auto;scrollbar-width:none}
+.tabs button{min-height:48px;padding:0 18px;border:0;background:transparent;font-size:14px;color:#6E675E;cursor:pointer;position:relative;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:#1A1714;font-weight:500}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:#D28C59}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fl{display:flex;flex-direction:column;gap:8px}
+.help{font-size:12px;color:#6E675E;line-height:1.5}
+.ar{direction:rtl;font-family:'IBM Plex Sans Arabic',Outfit,sans-serif}
+.edGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.sticky{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
+.sec{padding:26px;display:flex;flex-direction:column;gap:18px}
+.saveBar{position:fixed;left:248px;right:0;bottom:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 40px;background:#0E0D0B;color:#F3EBDD;animation:barIn .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes barIn{from{transform:translateY(100%)}}
+
+</style>
+</helmet>
+<div class="shell"><aside class="side" aria-label="Portal">
+<a href="#" aria-label="Dose Investment partner portal" style="display: block; line-height: 0; padding: 0 14px"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 38px; width: auto"></a>
+<span style="padding: 12px 14px 0; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: #8F8576">PARTNER PORTAL</span>
+<nav class="nav" aria-label="Partner" style="margin-top: 30px; display: flex; flex-direction: column; gap: 2px"><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a project</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.8 6.9 19.4l1-5.6-4.1-4 5.7-.8z"/></svg><span>Saved</span><span class="cnt">{{savedN}}</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L3.5 10.6l6.8 2.6 2.6 6.8z"/><path d="M10.3 13.2l4.5-4.5"/></svg><span>Offers sent</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>My account</span></a></nav>
+<div class="navH">Admin</div><nav class="nav" aria-label="Admin" style="display: flex; flex-direction: column; gap: 2px"><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-7M3 20.5h18"/></svg><span>Overview</span></a><a href="#" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5.5l7-2v17M12 8.5l7 2v10M3.5 20.5h17M8 8h1M8 11.5h1M8 15h1M15.5 13h1M15.5 16.5h1"/></svg><span>Projects</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4.5 15v4.5h15V15"/></svg><span>Price import</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><span>Developers</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></svg><span>Master plans</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v11H4z"/><path d="M4 7l8 6 8-6"/></svg><span>Leads</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>Team accounts</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Site settings</span></a></nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #A9A196; font-size: 13px; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>View the website</a>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-top: 1px solid #1F1B16">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #2B261F; color: #F2D19A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; letter-spacing: .06em; flex: none">IS</span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="color: #F3EBDD; font-size: 14px">Islam</span><span style="font-size: 12px; color: #8F8576">Admin</span></span>
+<a href="#" aria-label="Sign out" style="margin-left: auto; color: #8F8576; display: flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h4v15h-4M10 16.5L5.5 12 10 7.5M5.5 12h10"/></svg></a>
+</div></div>
+</aside><main class="main">
+<header class="hd rise"><div style="display: flex; flex-direction: column; gap: 10px"><span class="lbl" style="color: #8E5328">Admin</span><h1 class="serif" style="margin: 0; font-weight: 300; font-size: 52px; line-height: 1.02">Projects <span style="font-size: 28px; color: #6E675E">· 174</span></h1></div>
+<div style="display: flex; gap: 10px"><a href="#" class="btnO"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4.5 15v4.5h15V15"/></svg>Upload prices</a><a href="#" class="btnP"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add a project</a></div></header>
+<div class="rise" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; animation-delay: .06s">
+<label style="flex: 1; min-width: 280px; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; background: #FFFFFF; border: 1px solid #D9C9B0; border-radius: 4px"><span style="color: #8E5328; display: flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input type="search" value="{{q}}" onInput="{{onQ}}" placeholder="Search by project or developer" aria-label="Search projects" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 15px"></label>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{fl}}" as="c"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<section class="card rise" style="overflow: hidden; animation-delay: .12s">
+<table class="tbl"><thead><tr><th style="width: 28px"></th><th>Project</th><th>Area</th><th>Status</th><th>From</th><th>Units</th><th>Updated</th><th>Home page</th><th>Published</th><th></th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="p"><tr>
+<td style="color: #BFAF97; cursor: grab" aria-label="Drag to reorder"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></td>
+<td><span style="display: flex; align-items: center; gap: 12px"><span style="width: 46px; height: 46px; border-radius: 4px; background: linear-gradient(160deg, {{p.tone}}, #14120F); color: rgba(242,209,154,.6); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 22px; flex: none">{{p.ini}}</span><span style="display: flex; flex-direction: column; gap: 2px"><a href="#" class="serif" style="font-size: 21px; text-decoration: none; color: #1A1714">{{p.name}}</a><span style="font-size: 12px; color: #6E675E">{{p.dev}}</span></span><span class="tag" style="display: {{p.warnD}}; background: #FBEDE4; color: #9A3B22">{{p.warn}}</span></span></td>
+<td style="font-size: 13px">{{p.where}}</td>
+<td><span class="tag" style="background: {{p.tagBg}}; color: {{p.tagFg}}">{{p.status}}</span></td>
+<td style="white-space: nowrap">{{p.priceTxt}}</td><td>{{p.units}}</td><td style="font-size: 13px; color: #6E675E; white-space: nowrap">{{p.upd}}</td>
+<td><button type="button" class="sw" role="switch" aria-checked="{{p.featA}}" aria-label="Show {{p.name}} on the home page" onClick="{{p.feat}}"></button></td>
+<td><button type="button" class="sw" role="switch" aria-checked="{{p.pubA}}" aria-label="Publish {{p.name}}" onClick="{{p.pub}}"></button></td>
+<td style="text-align: right"><a href="#" class="ibtn" aria-label="Edit {{p.name}}" style="width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10z"/><path d="M13.5 7l3.5 3.5"/></svg></a></td>
+</tr></sc-for></tbody></table>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 13px; color: #6E675E"><span>Showing {{shown}} of 174 · drag rows to change the order on the website</span><span style="display: flex; gap: 6px"><button type="button" class="chip" aria-pressed="true" style="min-height: 34px">1</button><button type="button" class="chip" style="min-height: 34px">2</button><button type="button" class="chip" style="min-height: 34px">3</button><button type="button" class="chip" style="min-height: 34px">…</button><button type="button" class="chip" style="min-height: 34px">18</button></span></div>
+</section>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: fixed; right: 32px; bottom: 28px; z-index: 50; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #0E0D0B; color: #F3EBDD; border-radius: 8px; font-size: 14px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); animation: barIn .4s both"><span style="color: #D28C59; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>{{toastTxt}}</div></sc-if>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: '', f: 'all', feat: ['oro', 'ravie', 'bloom', 'sueno'], pub: ['oro', 'ravie', 'bloom', 'sueno', 'taj', 'sarai', 'dbay', 'monte'], toast: '' }; }
+  renderVals() {
+    const st = this.state; const set = (o) => this.setState(o);
+    const R = [
+      ['oro', 'Oro', 'Ava Mina Group', 'R7 · New Capital', 'Ready', 6672800, 14, 'Today', '#33291F', ''], ['ravie', 'Ravie', 'Captain', 'R8 · New Capital', 'Off-plan', 2795000, 31, 'Today', '#2A2520', ''],
+      ['bloom', 'Bloomfields', 'Tatweer Misr', 'Mostakbal City', 'Ready', 6598000, 22, 'Today', '#2E2A22', ''], ['sueno', 'Sueno', 'SAK', 'R7 · New Capital', 'Off-plan', 3120000, 9, 'Today', '#2C2721', ''],
+      ['taj', 'Taj City', 'Madinet Masr', 'New Cairo', 'Off-plan', 0, 46, 'Yesterday', '#2B2620', 'price'], ['sarai', 'Sarai', 'Madinet Masr', 'Mostakbal City', 'Off-plan', 0, 58, 'Yesterday', '#2C2721', 'price'],
+      ['dbay', 'D-Bay', 'Tatweer Misr', 'North Coast', 'Launch', 0, 40, '4 days ago', '#1F2A2B', 'photo'], ['monte', 'Il Monte Galala', 'Tatweer Misr', 'Galala · Ain Sokhna', 'Ready', 0, 18, '9 days ago', '#24282A', 'photo'],
+      ['kai', 'KAI Sokhna', 'Misr Italia', 'Ain Sokhna', 'Off-plan', 0, 0, 'Draft', '#222729', 'photo']
+    ];
+    const q = (st.q || '').toLowerCase();
+    const F = [['all', 'All'], ['pub', 'Published'], ['draft', 'Drafts'], ['fix', 'Needs attention']];
+    const list = R.filter((r) => (!q || (r[1] + ' ' + r[2]).toLowerCase().includes(q)) && (st.f === 'all' || (st.f === 'pub' ? st.pub.includes(r[0]) : st.f === 'draft' ? !st.pub.includes(r[0]) : !!r[9])));
+    const tg = (arr, id) => arr.includes(id) ? arr.filter((x) => x !== id) : arr.concat(id);
+    const TAG = { Ready: ['#1A1714', '#F2D19A'], 'Off-plan': ['#EFE8DC', '#5E574F'], Launch: ['#D28C59', '#0E0D0B'] };
+    return {
+      savedN: '2', q: st.q, onQ: (e) => set({ q: e && e.target ? e.target.value : '' }),
+      fl: F.map(([k, l]) => ({ label: l, on: st.f === k ? 'true' : 'false', pick: () => set({ f: k }) })),
+      shown: String(list.length), toast: !!st.toast, toastTxt: st.toast,
+      rows: list.map((r) => ({ name: r[1], dev: r[2], where: r[3], status: r[4], tagBg: TAG[r[4]][0], tagFg: TAG[r[4]][1], priceTxt: r[5] ? 'EGP ' + r[5].toLocaleString('en-US') : '—', units: String(r[6]), upd: r[7], tone: r[8], ini: r[1].charAt(0),
+        warn: r[9] === 'price' ? 'No price' : r[9] === 'photo' ? 'No photos' : '', warnD: r[9] ? 'inline-flex' : 'none',
+        featA: st.feat.includes(r[0]) ? 'true' : 'false', pubA: st.pub.includes(r[0]) ? 'true' : 'false',
+        feat: () => set({ feat: tg(st.feat, r[0]), toast: r[1] + (st.feat.includes(r[0]) ? ' removed from' : ' added to') + ' the home page' }),
+        pub: () => set({ pub: tg(st.pub, r[0]), toast: r[1] + (st.pub.includes(r[0]) ? ' hidden from' : ' is now live on') + ' the website' }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

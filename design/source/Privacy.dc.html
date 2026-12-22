@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Privacy policy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+/* radius scale: xs 2px tags · sm 4px buttons, fields, options · md 8px cards, tiles, panels · lg 12px pop-up */
+.pop{border-radius:12px}
+.asPanel,.plq,.pn,.gcell,.pc,.adv,.fq,.pq,.utable,.fc,.fcF,.fcB,.panel,.prc,.clk,.tile,.cfo,.floatH{border-radius:8px}
+.pn,.gcell,.pc,.utable,.fq,.pq,.tile,.clk,.prc{overflow:hidden}
+.card .phw{border-radius:8px;overflow:hidden}
+.opt,.fld,.plate{border-radius:4px}
+
+/* ---- shared: booking pop-up + base (from Project page) ---- */
+
+body{margin:0;font-variant-numeric:lining-nums}
+a{color:#8E5328}
+.lk{color:#1A1714;text-decoration:none;background-image:linear-gradient(#8E5328,#8E5328);background-repeat:no-repeat;background-position:right bottom;background-size:0% 1px;transition:color .3s ease,background-size .5s cubic-bezier(.65,0,.2,1)}
+.lk:hover{color:#8E5328;background-size:100% 1px;background-position:left bottom}
+.arr{display:inline-block;transition:transform .3s ease}.lk:hover .arr{transform:translateX(6px)}
+.navP a{color:#EDE5D7;text-decoration:none;transition:color .3s ease}.navP a:hover{color:#F2D19A}
+.sweep{background-image:linear-gradient(#D28C59,#D28C59);background-repeat:no-repeat;background-position:left center;background-size:0% 100%;transition:background-size .6s cubic-bezier(.65,0,.2,1),color .35s ease,border-color .35s ease}
+.sweep:hover{background-size:100% 100%;color:#0E0D0B !important;border-color:#D28C59 !important}
+.gph{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}.gcell:hover .gph{transform:scale(1.05)}
+.opt{transition:border-color .25s ease,background .25s ease,color .25s ease}.opt:hover{border-color:#D28C59 !important}
+.secnav a{color:#5E574F;text-decoration:none;transition:color .3s ease}.secnav a:hover{color:#8E5328}
+.card .ph{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.card:hover .ph{transform:scale(1.05)}
+.unlock{transition:background .3s ease,color .3s ease}.unlock:hover{background:#1A1714 !important;color:#F2D19A !important}
+.fabBtn .fabLbl{transition:max-width .55s cubic-bezier(.65,0,.2,1),padding .55s cubic-bezier(.65,0,.2,1)}
+.fabBtn:hover .fabLbl,.fabBtn:focus-visible .fabLbl{max-width:170px;padding-left:24px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #D28C59;outline-offset:3px}
+input::placeholder{color:#9A9286}
+.mbar{display:none}
+@keyframes riseP{from{opacity:0;transform:translateY(28px)}}
+@keyframes wipeP{from{clip-path:inset(0 0 100% 0)}}
+@keyframes stepIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.85);opacity:0}}
+@media (prefers-reduced-motion: no-preference){
+.riseP{animation:riseP 1s cubic-bezier(.2,.7,.2,1) both}
+.wipeP{animation:wipeP 1.3s cubic-bezier(.65,0,.2,1) both}
+.stepIn{animation:stepIn .55s cubic-bezier(.2,.7,.2,1) both}
+.ping{animation:ping 2.6s cubic-bezier(.2,.7,.2,1) infinite}
+}
+.aside{transform-origin:50% 30%}
+.aside::after{content:'';position:absolute;inset:0;border:1px solid #D28C59;pointer-events:none;opacity:0}
+.bookHead{position:relative;overflow:hidden}
+.bookHead::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:50%;background:linear-gradient(100deg,transparent,rgba(242,209,154,0.28),transparent);transform:skewX(-18deg);opacity:0}
+.barFill{display:block;height:100%;background:#F2D19A;transform-origin:left center;transition:transform .7s cubic-bezier(.65,0,.2,1)}
+.sheetClose,.bd{display:none}
+.ctaBtn{cursor:pointer;font-family:inherit}
+@keyframes liftA{0%{transform:none}28%{transform:translateY(-10px) scale(1.015);box-shadow:0 0 0 1px #D28C59,0 60px 110px -40px rgba(210,140,89,0.6)}100%{transform:none}}
+@keyframes liftB{0%{transform:none}28%{transform:translateY(-10px) scale(1.015);box-shadow:0 0 0 1px #D28C59,0 60px 110px -40px rgba(210,140,89,0.6)}100%{transform:none}}
+@keyframes ringOut{0%{opacity:1;inset:0}100%{opacity:0;inset:-22px}}
+@keyframes shimmer{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
+@keyframes optIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes popOn{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes drawChk{from{stroke-dashoffset:30}}
+@keyframes circIn{from{transform:scale(.4);opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes fadeBd{from{opacity:0}}
+@media (prefers-reduced-motion: no-preference){
+.aside.fA{animation:liftA 1.1s cubic-bezier(.2,.7,.2,1)}
+.aside.fB{animation:liftB 1.1s cubic-bezier(.2,.7,.2,1)}
+.aside.fA::after{animation:ringOut 1.1s cubic-bezier(.2,.7,.2,1) .1s}
+.aside.fB::after{animation:ringOut 1.1s cubic-bezier(.2,.7,.2,1) .1s}
+.fA .bookHead::after{animation:shimmer 1.2s cubic-bezier(.65,0,.2,1) .15s both}
+.fB .bookHead::after{animation:shimmer 1.2s cubic-bezier(.65,0,.2,1) .15s both}
+.optRow{animation:optIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+.optOn{animation:popOn .45s cubic-bezier(.2,.7,.2,1)}
+.chk path{stroke-dasharray:30;animation:drawChk .7s cubic-bezier(.65,0,.2,1) .35s both}
+.chkC{animation:circIn .6s cubic-bezier(.2,.8,.2,1.2) both}
+}
+@media (max-width: 1000px){
+.aside.open{position:fixed !important;left:0;right:0;bottom:0;top:auto !important;z-index:80;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;animation:sheetUp .65s cubic-bezier(.2,.8,.2,1) both !important}
+.aside.open .sheetClose{display:flex}
+.bd.on{display:block;position:fixed;inset:0;z-index:79;background:rgba(10,9,7,0.6);backdrop-filter:blur(4px);animation:fadeBd .4s ease both}
+}
+.ovBg{animation:fadeBd .45s ease both}
+@keyframes popIn{0%{opacity:0;transform:translateY(30px) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:translateY(20px) scale(.96)}}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+.pop::after{content:'';position:absolute;inset:0;border:1px solid #D28C59;pointer-events:none;opacity:0}
+.sweepD{background-image:linear-gradient(#F2D19A,#F2D19A);background-repeat:no-repeat;background-position:left center;background-size:0% 100%;transition:background-size .6s cubic-bezier(.65,0,.2,1)}
+.sweepD:hover{background-size:100% 100%}
+@media (prefers-reduced-motion: no-preference){
+.ov .pop{animation:popIn .75s cubic-bezier(.2,.8,.2,1) both}
+.ov .pop::after{animation:ringOut 1.1s cubic-bezier(.2,.7,.2,1) .35s}
+.ov .bookHead::after{animation:shimmer 1.2s cubic-bezier(.65,0,.2,1) .4s both}
+.ov.closing .pop{animation:popOut .32s ease both}
+.ov.closing .ovBg{animation:fadeBd .32s ease reverse both}
+}
+@media (max-width: 760px){
+.menuBtn{display:flex !important}
+header .ctaBtn{display:none !important}
+/* phone: 12px minimum for small labels */
+[style*="font-size: 9px"],[style*="font-size: 10px"],[style*="font-size: 11px"]{font-size:12px !important}[style*="font: 500 11px"]{font-size:12px !important}
+.ov:not(.cv){padding:0 !important;align-items:flex-end !important}
+.ov:not(.cv) .pop{max-width:none !important;border-radius:20px 20px 0 0;max-height:92vh !important}
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference){
+.ov:not(.cv) .pop{animation:sheetIn .6s cubic-bezier(.2,.8,.2,1) both}
+}
+@media (prefers-reduced-motion: reduce){.aside.open{animation:none !important}.gph,.opt,.card .ph,.unlock,.lk,.arr,.sweep,.fabBtn .fabLbl{transition:none}}
+@media (max-width: 1000px){
+.layout{grid-template-columns:minmax(0,1fr) !important}
+.aside{position:static !important}
+}
+@media (max-width: 760px){
+.dk{display:none !important}
+.wrap{padding-left:20px !important;padding-right:20px !important}
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:260px 130px !important}
+.gallery .gbig{grid-column:1 / -1 !important;grid-row:auto !important}
+.gallery .gsm3,.gallery .gsm4{display:none !important}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.utable .uhead{display:none !important}
+.utable .urow{grid-template-columns:repeat(2,minmax(0,1fr)) !important;row-gap:10px}
+.secnav{overflow-x:auto;scrollbar-width:none}
+.mbar{display:flex !important}
+.fab{display:none !important}
+.ttl{font-size:56px !important}
+}
+
+/* ---- this page ---- */
+body{margin:0;font-variant-numeric:lining-nums;background:#0B0A08}
+.stage{--mx:72%;--my:46%;--px:0;--py:0}
+.plan{transform:translate(calc(var(--px) * -14px),calc(var(--py) * -10px)) scale(1.03);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.spot{background:radial-gradient(520px circle at var(--mx) var(--my),rgba(242,209,154,0.085),transparent 62%)}
+.big{color:transparent;-webkit-text-stroke:1px rgba(226,180,126,0.75);background-image:linear-gradient(100deg,transparent 35%,rgba(242,209,154,0.95) 50%,transparent 65%);background-size:300% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text}
+.tgt .tping,.tgt .tglow{transform-box:fill-box;transform-origin:center}
+.chipD{transition:border-color .3s ease,color .3s ease,background .3s ease}.chipD:hover{border-color:#D28C59 !important;color:#F2D19A !important;background:rgba(210,140,89,0.08) !important}
+.lk2{color:#E2B47E;text-decoration:none;background-image:linear-gradient(#E2B47E,#E2B47E);background-repeat:no-repeat;background-position:right bottom;background-size:0% 1px;transition:background-size .5s cubic-bezier(.65,0,.2,1)}
+.lk2:hover{background-size:100% 1px;background-position:left bottom}
+.lk2 .arr{display:inline-block;transition:transform .35s ease}.lk2:hover .arr{transform:translateX(6px)}
+.srch4{transition:border-color .3s ease,background .3s ease}.srch4:focus-within{border-color:#D28C59 !important;background:rgba(242,209,154,0.05) !important}
+.navX a{color:#CFC6B7;text-decoration:none;transition:color .3s ease}.navX a:hover{color:#F2D19A}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #D28C59;outline-offset:3px}
+input::placeholder{color:#8F8576}
+.mbar{display:none}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fadeL{from{opacity:0}}
+@keyframes sweep{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+@keyframes ping4{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.2);opacity:0}}
+@keyframes glow4{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes riseP{from{opacity:0;transform:translateY(30px)}}
+@keyframes bigIn{from{opacity:0;letter-spacing:.2em;filter:blur(8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: no-preference){
+.pl,.rd,.ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s cubic-bezier(.65,0,.2,1) forwards;animation-delay:var(--d)}
+.rdl{animation:fadeL 1.6s ease both;animation-delay:var(--d)}
+.tgt{animation:fadeL 1s ease 1.6s both}
+.tglow{animation:glow4 3.2s ease-in-out 2s infinite}
+.tping{animation:ping4 2.8s cubic-bezier(.2,.7,.2,1) 2s infinite}
+.tping.t2{animation-delay:3.4s}
+.tline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s cubic-bezier(.65,0,.2,1) 2.3s forwards}
+.tlab{animation:fadeL .8s ease 3s both}.tlab.t2{animation-delay:3.25s}
+.big{animation:bigIn 1.6s cubic-bezier(.2,.7,.2,1) .2s both,sweep 6s cubic-bezier(.65,0,.2,1) 1.8s infinite}
+.riseP{animation:riseP 1.1s cubic-bezier(.2,.7,.2,1) both}
+.spin{animation:spin 60s linear infinite}
+.blink{animation:blink 2.4s ease-in-out infinite}
+}
+@media (max-width: 900px){
+.psec{grid-template-columns:minmax(0,1fr) !important;gap:12px !important;padding:26px 0 !important}
+
+.content{padding-top:40px !important;justify-content:flex-start !important}
+.vig{background:linear-gradient(180deg,rgba(11,10,8,0.2) 0%,rgba(11,10,8,0.75) 35%,rgba(11,10,8,0.96) 60%) !important}
+.big{font-size:150px !important}
+.h404{font-size:44px !important}
+.dk{display:none !important}
+.btns{flex-direction:column;align-items:stretch !important;width:100%}
+.wrap{padding-left:22px !important;padding-right:22px !important}
+.mbar{display:flex !important}
+.corner{display:none !important}
+}
+@keyframes menuIn{from{clip-path:inset(0 0 100% 0)}}
+@keyframes mRise{from{opacity:0;transform:translateY(30px)}}
+@media (prefers-reduced-motion: no-preference){.menuOv{animation:menuIn .6s cubic-bezier(.65,0,.2,1) both}.mItem{animation:mRise .7s cubic-bezier(.2,.7,.2,1) both}.mItem:nth-child(1){animation-delay:.25s}.mItem:nth-child(2){animation-delay:.32s}.mItem:nth-child(3){animation-delay:.39s}.mItem:nth-child(4){animation-delay:.46s}.mItem:nth-child(5){animation-delay:.53s}}
+</style>
+</helmet>
+<div class="stage" onMouseMove="{{onMove}}" style="position: relative; min-height: 100vh; background: #0B0A08; color: #F3EBDD; font-family: Outfit, sans-serif; overflow: hidden; display: flex; flex-direction: column">
+
+<!-- HEADER -->
+<header class="wrap" style="position: relative; z-index: 3; width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 40px; height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<a href="#" aria-label="Dose Investment home" style="display: block; line-height: 0"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 40px; width: auto"></a>
+<nav class="navX dk" aria-label="Main" style="display: flex; gap: 34px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase"><a href="#">Projects</a><a href="#">Developers</a><a href="#">About</a><a href="#">Contact</a></nav>
+<button type="button" onClick="{{openBook}}" class="sweep ctaBtn" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 1px solid rgba(242,209,154,0.6); border-radius: 999px; background-color: transparent; color: #F2D19A; font-size: 12px; font-weight: 500; letter-spacing: 0.12em">BOOK A CALL</button><button type="button" class="menuBtn" aria-label="Open menu" onClick="{{openMenu}}" style="display: none; width: 42px; height: 42px; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(242,209,154,0.45); border-radius: 50%; color: #F2D19A; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h16M7 16h13"/></svg></button>
+</header>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div class="menuOv" role="dialog" aria-modal="true" aria-label="Menu" style="position: fixed; z-index: 55; inset: 0; background: #0E0D0B; color: #F3EBDD; display: flex; flex-direction: column; box-sizing: border-box; padding: 20px 20px 32px; overflow: auto">
+<div style="display: flex; justify-content: space-between; align-items: center"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 40px; width: auto"><button type="button" aria-label="Close menu" onClick="{{closeMenu}}" style="width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(242,209,154,0.45); border-radius: 50%; color: #F2D19A; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav aria-label="Main" style="margin-top: 44px; display: flex; flex-direction: column; border-top: 1px solid #2B261F"><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">01</span>Home</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">02</span>Projects</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">03</span>Developers</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">04</span>About</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">05</span>Contact</a></nav>
+<div style="margin-top: auto; padding-top: 36px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 24px; align-items: center; font-size: 14px; letter-spacing: 0.08em"><a href="#" lang="ar" style="color: #EDE5D7; text-decoration: none; font-size: 16px">العربية</a><span aria-hidden="true" style="width: 1px; height: 16px; background: #3A332A"></span><span style="color: #A9A196">EGP · USD · SAR · AED</span></div>
+<button type="button" onClick="{{mBook}}" class="ctaBtn" style="display: flex; align-items: center; justify-content: center; min-height: 54px; background: #D28C59; color: #0E0D0B; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">TALK TO AN ADVISOR</button>
+</div>
+</div>
+</sc-if>
+
+<!-- CONTENT -->
+<main style="position: relative; z-index: 3; background: #F6F1E8; color: #1A1714">
+<div class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 80px 40px 100px">
+<div style="max-width: 760px; display: flex; flex-direction: column; gap: 16px; margin-bottom: 50px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.26em; color: #8E5328">PRIVACY POLICY</span><h1 class="h404" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 58px; line-height: 1.02">Your details stay <em style="color: #8E5328">between us.</em></h1><p style="margin: 0; font-size: 17px; line-height: 1.75; color: #5E574F">In plain words: what we collect when you contact Dose Investment, why, and what you can ask us to do with it. Last updated [date].</p></div>
+<section style="display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 32px; padding: 34px 0; border-top: 1px solid #E2D9C9" class="psec"><h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #1A1714">What we collect</h2><p style="margin: 0; font-size: 16px; line-height: 1.8; color: #3A342C; max-width: 680px">When you book a call, ask for a price list or send the contact form, we keep your name, mobile number and the answers you chose (area, budget, timing, how you would pay). We also keep basic, anonymous website statistics.</p></section><section style="display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 32px; padding: 34px 0; border-top: 1px solid #E2D9C9" class="psec"><h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #1A1714">Why we use it</h2><p style="margin: 0; font-size: 16px; line-height: 1.8; color: #3A342C; max-width: 680px">Only to answer you: to call or message you on WhatsApp, send the prices you asked for, and suggest projects that fit. We don’t sell your details, and we don’t add you to marketing lists without asking.</p></section><section style="display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 32px; padding: 34px 0; border-top: 1px solid #E2D9C9" class="psec"><h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #1A1714">Who sees it</h2><p style="margin: 0; font-size: 16px; line-height: 1.8; color: #3A342C; max-width: 680px">Our own advisors only. When you ask about a specific project, we may share your name and number with that developer to book your visit or hold a unit, and only after telling you.</p></section><section style="display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 32px; padding: 34px 0; border-top: 1px solid #E2D9C9" class="psec"><h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #1A1714">How long we keep it</h2><p style="margin: 0; font-size: 16px; line-height: 1.8; color: #3A342C; max-width: 680px">[For as long as you are a client, and up to [x] years after our last contact.] You can ask us to delete your details at any time.</p></section><section style="display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 32px; padding: 34px 0; border-top: 1px solid #E2D9C9" class="psec"><h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #1A1714">Your choices</h2><p style="margin: 0; font-size: 16px; line-height: 1.8; color: #3A342C; max-width: 680px">Ask us what we hold about you, correct it, or have it deleted: message us on WhatsApp or email [email]. We answer within [x] working days.</p></section><section style="display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 32px; padding: 34px 0; border-top: 1px solid #E2D9C9" class="psec"><h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #1A1714">Cookies</h2><p style="margin: 0; font-size: 16px; line-height: 1.8; color: #3A342C; max-width: 680px">[Describe the cookies and analytics the site uses, if any.]</p></section>
+<div style="border-top: 1px solid #E2D9C9; padding-top: 30px; font-size: 14px; color: #6E675E; line-height: 1.7">Dose Investment · [commercial registration no.] · [office address]</div>
+</div></main>
+<footer style="position: relative; z-index: 3; background: #0B0A08; color: #A9A196"><div class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 40px 40px 110px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 13px"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 36px; width: auto"><span>© 2026 Dose Investment · Real estate investment advisory in Egypt</span></div></footer>
+
+<!-- BOOKING POP-UP -->
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+<div class="ov {{ovCls}}" role="dialog" aria-modal="true" aria-labelledby="bookH" style="position: fixed; inset: 0; z-index: 90; display: flex; justify-content: center; align-items: {{ovAlign}}; padding: 20px; box-sizing: border-box">
+<div class="ovBg" onClick="{{close}}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,9,7,0.62); backdrop-filter: blur(6px)"></div>
+<div class="pop" style="position: relative; width: 100%; max-width: 460px; margin-top: {{popMt}}; max-height: calc(100vh - 40px); overflow: auto; background: #FFFFFF; box-shadow: 0 60px 120px -40px rgba(0,0,0,0.7)">
+<div class="bookHead" style="background: #0E0D0B; color: #F3EBDD; padding: 28px 30px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{close}}" aria-label="Close" style="position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #3A332A; border-radius: 50%; color: #F2D19A; cursor: pointer; font-size: 20px; line-height: 1">×</button>
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #E2B47E">PRIVATE CONSULTATION</span>
+<h2 id="bookH" style="margin: 0; padding-right: 48px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 32px; line-height: 1.1; color: #F8F1E4">{{title}}</h2>
+<div style="display: flex; gap: 6px; margin-top: 10px" aria-label="{{stepLabel}}"><sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><span style="flex: 1; height: 2px; background: #3A332A; overflow: hidden"><span class="barFill" style="transform: scaleX({{b.x}})"></span></span></sc-for></div>
+</div>
+<div style="padding: 26px 30px 30px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{methods}}" as="m" hint-placeholder-count="5"><button type="button" class="opt optRow" onClick="{{m.pick}}" style="--i: {{m.i}}; min-height: 62px; padding: 10px 16px; display: flex; align-items: center; gap: 14px; text-align: left; background: {{m.bg}}; border: 1px solid {{m.bd}}; color: #1A1714; cursor: pointer; font: 400 15px Outfit, sans-serif"><span aria-hidden="true" style="width: 38px; height: 38px; flex: none; border-radius: 50%; background: #F6F1E8; display: flex; align-items: center; justify-content: center; color: #8E5328; font-size: 16px">{{m.icon}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{m.label}}</span><span style="font-size: 12px; color: #6E675E">{{m.sub}}</span></span><span aria-hidden="true" style="color: #8E5328">→</span></button></sc-for>
+</div></sc-if>
+
+<sc-if value="{{sQ}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">YOUR BUDGET (EGP)</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{budgets}}" as="o" hint-placeholder-count="5"><button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 40px; padding: 0 14px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 400 13px Outfit, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">WHEN DO YOU PLAN TO BUY?</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{timelines}}" as="o" hint-placeholder-count="3"><button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 40px; padding: 0 14px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 400 13px Outfit, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">HOW WOULD YOU PAY?</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pays}}" as="o" hint-placeholder-count="2"><button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 40px; padding: 0 14px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 400 13px Outfit, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><button type="button" onClick="{{back}}" style="min-height: 44px; background: none; border: 0; color: #6E675E; font: 400 13px Outfit, sans-serif; letter-spacing: 0.1em; cursor: pointer; padding: 0">← BACK</button><button type="button" onClick="{{next2}}" style="min-height: 48px; padding: 0 24px; background: {{nextBg}}; color: {{nextFg}}; border: 0; font: 600 12px Outfit, sans-serif; letter-spacing: 0.16em; cursor: pointer; border-radius: 4px">CONTINUE →</button></div>
+</div></sc-if>
+
+<sc-if value="{{sT}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{days}}" as="d" hint-placeholder-count="6"><button type="button" class="opt {{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: {{d.bg}}; border: 1px solid {{d.bd}}; color: {{d.fg}}; cursor: pointer; font: 400 12px Outfit, sans-serif"><span style="letter-spacing: 0.12em">{{d.dow}}</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 22px; line-height: 1">{{d.num}}</span></button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{times}}" as="t" hint-placeholder-count="6"><button type="button" class="opt {{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 42px; background: {{t.bg}}; border: 1px solid {{t.bd}}; color: {{t.fg}}; cursor: pointer; font: 400 13px Outfit, sans-serif">{{t.label}}</button></sc-for></div>
+<span style="font-size: 12px; color: #6E675E">Cairo time (GMT+2). Abroad? We call you at your local time.</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><button type="button" onClick="{{back}}" style="min-height: 44px; background: none; border: 0; color: #6E675E; font: 400 13px Outfit, sans-serif; letter-spacing: 0.1em; cursor: pointer; padding: 0">← BACK</button><button type="button" onClick="{{next3}}" style="min-height: 48px; padding: 0 24px; background: {{next3Bg}}; color: {{next3Fg}}; border: 0; font: 600 12px Outfit, sans-serif; letter-spacing: 0.16em; cursor: pointer; border-radius: 4px">CONTINUE →</button></div>
+</div></sc-if>
+
+<sc-if value="{{sC}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #F6F1E8"><span aria-hidden="true" style="width: 34px; height: 34px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #8E5328">{{chosenIcon}}</span><span style="flex: 1; font-size: 13px; line-height: 1.5"><strong style="font-weight: 500">{{chosenLabel}}</strong><br><span style="color: #6E675E">{{summary}}</span></span><button type="button" onClick="{{change}}" style="min-height: 40px; background: none; border: 0; color: #8E5328; font: 500 12px Outfit, sans-serif; letter-spacing: 0.12em; cursor: pointer">CHANGE</button></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">FULL NAME<input type="text" autocomplete="name" placeholder="Your name" style="min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 16px Outfit, sans-serif; color: #1A1714; letter-spacing: 0; border-radius: 4px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">MOBILE (WHATSAPP)<span style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px"><select aria-label="Country code" style="min-height: 52px; padding: 0 8px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 15px Outfit, sans-serif; color: #1A1714; border-radius: 4px"><option>+20</option><option>+966</option><option>+971</option><option>+965</option><option>+974</option><option>+44</option><option>+1</option></select><input type="tel" autocomplete="tel" placeholder="10 1234 5678" style="min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 16px Outfit, sans-serif; color: #1A1714; letter-spacing: 0; border-radius: 4px"></span></label>
+<button type="button" onClick="{{submit}}" class="ctaBtn" style="min-height: 56px; background: #D28C59; color: #0E0D0B; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">{{submitLabel}}</button>
+<span style="font-size: 12px; color: #8F8576; text-align: center">We never share your number.</span>
+</div></sc-if>
+
+<sc-if value="{{sD}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 10px 0">
+<span class="chkC" style="width: 64px; height: 64px; border-radius: 50%; border: 1px solid #D28C59; display: flex; align-items: center; justify-content: center; color: #8E5328"><svg class="chk" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6L9 17l-5-5"/></svg></span>
+<span style="font-size: 14px; line-height: 1.7; color: #4A443D; max-width: 320px">{{confirm}}</span>
+<button type="button" onClick="{{close}}" class="ctaBtn" style="min-height: 48px; padding: 0 28px; background: #1A1714; color: #F2D19A; border: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">BACK</button>
+</div></sc-if>
+
+</div>
+<div style="border-top: 1px solid #EFE8DC; padding: 14px 30px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><a href="#" class="lk" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px">WhatsApp now</a><a href="#" class="lk" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px">Call now</a></div>
+</div>
+</div>
+</sc-if>
+
+<!-- MOBILE ACTION BAR -->
+<div class="mbar" style="position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding: 12px 16px; gap: 10px; background: rgba(14,13,11,0.94); backdrop-filter: blur(12px); border-top: 1px solid #2B261F">
+<a href="#" aria-label="WhatsApp" style="flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(242,209,154,0.5); color: #F2D19A"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg></a>
+<a href="#" aria-label="Call" style="flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(242,209,154,0.5); color: #F2D19A"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+<button type="button" onClick="{{openBook}}" class="ctaBtn" style="flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; background: #D28C59; color: #0E0D0B; border: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">BOOK A CALL · FREE</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  bchips(list, key) {
+    return list.map((label) => {
+      const on = this.state[key] === label;
+      return { label, cls: on ? 'optOn' : '', on: on ? 'true' : 'false', bg: on ? '#1A1714' : '#FFFFFF', fg: on ? '#F2D19A' : '#1A1714', bd: on ? '#1A1714' : '#D9C9B0', pick: () => this.setState({ [key]: label }) };
+    });
+  }
+  bookVals() {
+    const st = this.state, s = st.step || 1;
+    const P = { visit: 'the project' };
+    const canvas = typeof window !== 'undefined' && window.innerHeight >= 1600;
+    const list = [
+      { id: 'call', icon: '☏', label: 'Phone call', sub: 'An advisor calls you at your time' },
+      { id: 'meet', icon: '◇', label: 'Meeting at our office', sub: 'Coffee and the full comparison' },
+      { id: 'video', icon: '▷', label: 'Video call', sub: 'Ideal if you live abroad' },
+      { id: 'site', icon: '⌂', label: 'Site visit', sub: 'We take you to ' + P.visit },
+      { id: 'wa', icon: '✆', label: 'Just send me the price list', sub: 'On WhatsApp, today' }
+    ];
+    const methods = list.map((m, i) => ({ ...m, i, bg: st.method === m.id ? '#F6F1E8' : '#FFFFFF', bd: st.method === m.id ? '#D28C59' : '#E2D9C9', pick: () => this.setState({ method: m.id, step: 2 }) }));
+    const m = list.find((x) => x.id === st.method);
+    const isWa = st.method === 'wa';
+    const now = new Date();
+    const dows = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = [];
+    for (let i = 1; days.length < 6; i++) {
+      const d = new Date(now.getTime() + i * 86400000);
+      if (d.getDay() === 5) continue;
+      const dowT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const key = dowT[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+      const on = st.day === key;
+      days.push({ dow: dows[d.getDay()], num: String(d.getDate()), cls: on ? 'optOn' : '', on: on ? 'true' : 'false', bg: on ? '#1A1714' : '#FFFFFF', fg: on ? '#F2D19A' : '#1A1714', bd: on ? '#1A1714' : '#D9C9B0', pick: () => this.setState({ day: key }) });
+    }
+    const ready2 = !!(st.budget && st.timeline);
+    const ready3 = !!(st.day && st.time);
+    const reset = { step: 1, method: null, budget: null, timeline: null, pay: null, day: null, time: null };
+    const opener = (e) => {
+      let y = 200;
+      try { if (e && e.currentTarget) y = e.currentTarget.getBoundingClientRect().top; } catch (err) {}
+      this.setState({ open: true, closing: false, y, ...reset });
+    };
+    const titles = { 1: 'How would you like to talk?', 2: 'So your advisor comes prepared', 3: 'Pick a time that suits you', 4: 'Where should we reach you?', 5: 'You’re booked' };
+    return {
+      open: !!st.open,
+      ovCls: (st.closing ? 'closing' : '') + (canvas ? ' cv' : ''),
+      ovAlign: canvas ? 'flex-start' : 'center',
+      popMt: canvas ? Math.max(20, (st.y || 200) - 320) + 'px' : '0px',
+      s1: s === 1, sQ: s === 2, sT: s === 3, sC: s === 4, sD: s === 5,
+      title: isWa && s === 5 ? 'On its way' : titles[s],
+      bars: [1, 2, 3, 4].map((i) => ({ x: i <= Math.min(s, 4) ? 1 : 0 })),
+      stepLabel: 'Step ' + Math.min(s, 4) + ' of 4',
+      methods,
+      budgets: this.bchips(['3M – 5M', '5M – 10M', '10M – 25M', '25M – 50M', '50M – 124M+'], 'budget'),
+      timelines: this.bchips(['Ready now', 'Within 3 months', 'Later this year'], 'timeline'),
+      pays: this.bchips(['Instalments', 'Cash'], 'pay'),
+      days,
+      times: this.bchips(['11:00', '13:00', '15:00', '17:00', '19:00', '21:00'], 'time'),
+      nextBg: ready2 ? '#D28C59' : '#EFE8DC', nextFg: ready2 ? '#0E0D0B' : '#8F8576',
+      next3Bg: ready3 ? '#D28C59' : '#EFE8DC', next3Fg: ready3 ? '#0E0D0B' : '#8F8576',
+      next2: () => { if (ready2) this.setState({ step: isWa ? 4 : 3 }); },
+      next3: () => { if (ready3) this.setState({ step: 4 }); },
+      back: () => this.setState({ step: s === 4 && isWa ? 2 : Math.max(1, s - 1) }),
+      change: () => this.setState({ step: 1 }),
+      chosenIcon: m ? m.icon : '', chosenLabel: m ? m.label : '',
+      summary: (isWa ? '' : (st.day || '') + ' · ' + (st.time || '') + ' · ') + 'Budget ' + (st.budget || '') + (st.pay ? ' · ' + st.pay : ''),
+      submitLabel: isWa ? 'SEND ME THE PRICE LIST' : 'CONFIRM MY BOOKING',
+      submit: () => this.setState({ step: 5 }),
+      confirm: isWa ? 'Your price list is on its way to your WhatsApp.' : (m ? m.label : '') + ' on ' + (st.day || '') + ' at ' + (st.time || '') + '. We’ll confirm on WhatsApp before we talk.',
+      openBook: opener, openList: opener,
+      close: () => { this.setState({ closing: true }); setTimeout(() => this.setState({ open: false, closing: false, step: 1 }), 320); }
+    };
+  }
+
+  constructor(props) { super(props); this.state = {}; }
+  menuVals() {
+    const close = () => this.setState({ menu: false });
+    const pre = this.props && (this.props.menuOpen === true || this.props.menuOpen === 'true');
+    return {
+      menuOpen: this.state.menu === undefined ? !!pre : !!this.state.menu,
+      openMenu: () => this.setState({ menu: true }),
+      closeMenu: close,
+      mGo: (e) => { if (e && e.preventDefault) e.preventDefault(); close(); },
+      mBook: (e) => { close(); const ob = this._rv1().openBook; if (ob) ob(e); }
+    };
+  }
+  renderVals() { return Object.assign({}, this._rv1(), this.menuVals()); }
+  _rv1() {
+    const __b = this.bookVals();
+    return { ...__b,
+      onMove: (e) => {
+        try {
+          const el = e.currentTarget, r = el.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          el.style.setProperty('--mx', x + 'px'); el.style.setProperty('--my', y + 'px');
+          el.style.setProperty('--px', ((x / r.width) - 0.5).toFixed(3)); el.style.setProperty('--py', ((y / r.height) - 0.5).toFixed(3));
+        } catch (err) {}
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Admin: master plan editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+body{margin:0;font-family:Outfit,sans-serif;color:#1A1714;background:#F6F1E8;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:inherit}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* radius scale: xs 2px tags · sm 4px buttons, fields · md 8px cards, panels · lg 12px dialogs */
+.card{background:#FFFFFF;border:1px solid #E2D9C9;border-radius:8px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E}
+.serif{font-family:'Cormorant Garamond',serif}
+.btnP{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#D28C59;color:#0E0D0B;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnP:hover{background:#E2A06C}
+.btnD{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#1A1714;color:#F2D19A;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnD:hover{background:#2B261F}
+.btnO{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;background:transparent;color:#1A1714;border:1px solid #CDBFA9;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.btnO:hover{border-color:#8E5328;background:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #D9C9B0;border-radius:999px;background:#FFFFFF;color:#1A1714;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:#8E5328}
+.chip[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.fld{width:100%;min-height:48px;padding:0 14px;border:1px solid #D9C9B0;border-radius:4px;background:#FFFFFF;font-size:15px;color:#1A1714;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:#8E5328;box-shadow:0 0 0 3px rgba(210,140,89,.18)}
+:focus-visible{outline:2px solid #D28C59;outline-offset:2px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #D9C9B0;background:#FFFFFF;color:#1A1714;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ibtn:hover{border-color:#8E5328;color:#8E5328}
+.ibtn[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.ibtn[aria-pressed="true"] svg{fill:#F2D19A}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;border:1.5px solid #BFAF97;background:#FFFFFF;color:transparent;flex:none;cursor:pointer;transition:background .2s,border-color .2s}
+.tick[aria-checked="true"]{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:#F6F1E8}
+.side{position:sticky;top:0;height:100vh;background:#0E0D0B;color:#CFC6B7;display:flex;flex-direction:column;padding:28px 18px 22px;border-right:1px solid #1F1B16}
+.nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border-radius:4px;color:#CFC6B7;text-decoration:none;font-size:14px;letter-spacing:.02em;position:relative;transition:background .2s,color .2s}
+.nav a:hover{background:#1A1714;color:#F3EBDD}
+.nav a[aria-current="page"]{background:#1A1714;color:#F2D19A}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#D28C59;border-radius:2px}
+.nav .cnt{margin-left:auto;font-size:11px;color:#0E0D0B;background:#D28C59;border-radius:999px;padding:2px 8px;font-weight:600}
+.navH{font-size:10px;font-weight:600;letter-spacing:.22em;color:#6E675E;padding:22px 14px 8px;text-transform:uppercase}
+.main{min-width:0;padding:34px 40px 60px}
+.mtop{display:none}
+.tabbar{display:none}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}*{transition:none !important}}
+@media (max-width: 760px){
+[style*="font-size: 10px"],[style*="font-size: 11px"],.lbl,.tag{font-size:12px !important}
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:18px 20px 120px}
+.mtop{display:flex;align-items:center;justify-content:space-between;background:#0E0D0B;padding:14px 20px;position:sticky;top:0;z-index:20;margin:-18px -20px 22px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,11,.96);backdrop-filter:blur(12px);border-top:1px solid #2B261F;padding:8px 8px 14px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;color:#A9A196;text-decoration:none;font-size:11px;letter-spacing:.06em}
+.tabbar a[aria-current="page"]{color:#F2D19A}
+.dk{display:none !important}
+}
+@media (min-width: 761px){.ph{display:none !important}}
+
+.ed{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:72px minmax(0,1fr);height:100vh;min-height:860px;background:#0E0D0B;color:#F3EBDD}
+.top{grid-column:1 / -1;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #1F1B16}
+.lp,.rp{padding:22px 18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.lp{border-right:1px solid #1F1B16}.rp{border-left:1px solid #1F1B16}
+.pl{display:flex;align-items:center;gap:12px;padding:12px;border-radius:4px;border:1px solid transparent;background:transparent;color:#F3EBDD;cursor:pointer;text-align:left;width:100%;transition:background .2s,border-color .2s}
+.pl:hover{background:#1A1714}
+.pl[aria-current="true"]{background:#1A1714;border-color:#3A332A}
+.stage{position:relative;overflow:hidden;background:#1B1D1A}
+.ctl{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #2B261F;border-radius:8px;background:#141210}
+.cl{font-size:10px;font-weight:600;letter-spacing:.2em;color:#A9A196;text-transform:uppercase}
+.rb{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:4px;border:1px solid #3A332A;background:#1A1714;color:#F2D19A;cursor:pointer;font-size:16px;transition:border-color .2s}
+.rb:hover{border-color:#D28C59}
+.sw2{position:relative;display:inline-flex;width:40px;height:24px;border-radius:999px;background:#3A332A;border:0;cursor:pointer;padding:0;transition:background .25s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#F3EBDD;transition:transform .25s}
+.sw2[aria-checked="true"]{background:#D28C59}.sw2[aria-checked="true"]::after{transform:translateX(16px)}
+.h{position:absolute;width:14px;height:14px;background:#F3EBDD;border:2px solid #D28C59;border-radius:2px;transform:translate(-50%,-50%);cursor:nwse-resize}
+input[type=range]{width:100%;accent-color:#D28C59}
+
+</style>
+</helmet>
+<div class="ed">
+<div class="top"><a href="#" style="display: inline-flex; align-items: center; gap: 8px; color: #A9A196; font-size: 13px; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Admin</a><span style="width: 1px; height: 28px; background: #2B261F"></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; letter-spacing: .24em; color: #D28C59">MASTER PLAN</span><span class="serif" style="font-size: 24px; line-height: 1">{{planName}}</span></span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; color: #A9A196">{{status}}</span><button type="button" class="btnO" onClick="{{reset}}" style="color: #F3EBDD; border-color: #3A332A; min-height: 42px">Reset</button><button type="button" class="btnP" onClick="{{save}}" style="min-height: 42px">{{saveLbl}}</button></span></div>
+<aside class="lp" aria-label="Master plans"><span class="cl">Master plans · 5</span><button type="button" class="pl" aria-current="{{cur_taj}}" onClick="{{pick_taj}}"><span style="width: 44px; height: 34px; border-radius: 3px; background: #E9E0CE; flex: none"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px">Taj City</span><span style="font-size: 12px; color: #A9A196">Placed · published</span></span></button><button type="button" class="pl" aria-current="{{cur_sarai}}" onClick="{{pick_sarai}}"><span style="width: 44px; height: 34px; border-radius: 3px; background: #E9E0CE; flex: none"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px">Sarai</span><span style="font-size: 12px; color: #A9A196">Placed · published</span></span></button><button type="button" class="pl" aria-current="{{cur_oro}}" onClick="{{pick_oro}}"><span style="width: 44px; height: 34px; border-radius: 3px; background: #2B261F; flex: none"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px">Oro</span><span style="font-size: 12px; color: #D28C59">Not placed yet</span></span></button><button type="button" class="pl" aria-current="{{cur_bloom}}" onClick="{{pick_bloom}}"><span style="width: 44px; height: 34px; border-radius: 3px; background: #2B261F; flex: none"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px">Bloomfields</span><span style="font-size: 12px; color: #D28C59">Not placed yet</span></span></button><button type="button" class="pl" aria-current="{{cur_monte}}" onClick="{{pick_monte}}"><span style="width: 44px; height: 34px; border-radius: 3px; background: #2B261F; flex: none"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px">Il Monte Galala</span><span style="font-size: 12px; color: #D28C59">Not placed yet</span></span></button><button type="button" style="margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 1.5px dashed #3A332A; border-radius: 4px; background: transparent; color: #D28C59; font-size: 13px; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4.5 15v4.5h15V15"/></svg>Upload a plan image</button></aside>
+<div class="stage" aria-label="Map with the master plan">
+<svg aria-hidden="true" viewBox="0 0 800 700" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs><pattern id="d2" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#34352E"/></pattern></defs>
+<rect width="800" height="700" fill="#23251F"/><rect width="800" height="700" fill="url(#d2)" opacity=".7"/>
+<g fill="#2C2E27"><rect x="60" y="80" width="150" height="110"/><rect x="560" y="70" width="170" height="130"/><rect x="80" y="470" width="190" height="140"/><rect x="560" y="480" width="160" height="120"/></g>
+<path d="M0 360C200 330 400 380 800 340" stroke="#4A483D" stroke-width="12" fill="none"/><path d="M420 0C400 200 440 500 410 700" stroke="#4A483D" stroke-width="9" fill="none"/>
+<path d="M0 120L800 210" stroke="#3B3A31" stroke-width="4"/><path d="M180 700L300 0" stroke="#3B3A31" stroke-width="3"/>
+<g font-family="Outfit, sans-serif" font-size="10" letter-spacing="2" fill="#8F8576" font-weight="600"><text x="24" y="352">RING ROAD</text><text x="440" y="40">90TH STREET</text></g></svg>
+<div style="position: absolute; left: 50%; top: 50%; width: 420px; height: 315px; transform: translate(calc(-50% + {{tx}}), calc(-50% + {{ty}})) rotate({{rot}}) scale({{scale}}); transition: transform .25s cubic-bezier(.2,.7,.2,1)">
+<div style="position: absolute; inset: 0; opacity: {{op}}; transition: opacity .2s"><svg viewBox="0 0 400 300" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+<rect width="400" height="300" fill="#E9E0CE"/>
+<path d="M0 150H400M200 0V300M60 0V300M340 0V300M0 60H400M0 240H400" stroke="#FFFFFF" stroke-width="10"/>
+<g fill="#C8B79A"><rect x="72" y="72" width="54" height="34"/><rect x="134" y="72" width="54" height="34"/><rect x="72" y="114" width="54" height="26"/><rect x="134" y="114" width="54" height="26"/><rect x="212" y="72" width="54" height="34"/><rect x="274" y="72" width="54" height="68"/><rect x="72" y="162" width="116" height="66"/><rect x="212" y="162" width="54" height="30"/><rect x="274" y="162" width="54" height="30"/><rect x="212" y="200" width="116" height="28"/></g>
+<g fill="#A8B48C"><rect x="10" y="10" width="40" height="40" rx="4"/><rect x="350" y="250" width="40" height="40" rx="4"/><circle cx="200" cy="150" r="22"/></g>
+<rect x="232" y="10" width="96" height="40" fill="#9DB5BC"/>
+<text x="200" y="154" text-anchor="middle" font-family="Outfit, sans-serif" font-size="9" fill="#4A4436">CLUB</text>
+</svg></div>
+<div style="position: absolute; inset: 0; border: 1.5px solid #D28C59; pointer-events: none"></div>
+<span class="h" style="left: 0; top: 0"></span><span class="h" style="left: 100%; top: 0; cursor: nesw-resize"></span><span class="h" style="left: 0; top: 100%; cursor: nesw-resize"></span><span class="h" style="left: 100%; top: 100%"></span>
+<span style="position: absolute; left: 50%; top: -38px; width: 1.5px; height: 30px; background: #D28C59; transform: translateX(-50%)"></span><span style="position: absolute; left: 50%; top: -46px; transform: translate(-50%,-50%); width: 22px; height: 22px; border-radius: 50%; background: #0E0D0B; border: 2px solid #D28C59; color: #F2D19A; display: flex; align-items: center; justify-content: center; cursor: grab"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg></span>
+</div>
+<div style="position: absolute; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(14,13,11,.88); border: 1px solid #2B261F; border-radius: 4px; font-size: 12px; color: #CFC6B7">Drag the plan to move it · drag a corner to resize · drag ◎ to rotate</div>
+<div style="position: absolute; right: 16px; top: 16px; display: flex; gap: 6px"><span class="tag" style="background: rgba(14,13,11,.85); color: #F2D19A">Satellite</span><span class="tag" style="background: rgba(255,255,255,.12); color: #CFC6B7">Street</span></div>
+</div>
+<aside class="rp" aria-label="Adjust">
+<div class="ctl"><span class="cl">See-through · {{opTxt}}</span><input type="range" min="20" max="100" value="{{opVal}}" onInput="{{onOp}}" aria-label="Plan opacity"><span style="font-size: 12px; color: #8F8576">Lower it to line roads up with the satellite photo.</span></div>
+<div class="ctl"><span class="cl">Rotate · {{rotTxt}}</span><div style="display: flex; gap: 8px"><button type="button" class="rb" onClick="{{rotL}}" aria-label="Rotate left">↺</button><button type="button" class="rb" onClick="{{rotR}}" aria-label="Rotate right">↻</button></div></div>
+<div class="ctl"><span class="cl">Size · {{sizeTxt}}</span><div style="display: flex; gap: 8px"><button type="button" class="rb" onClick="{{smaller}}" aria-label="Smaller">−</button><button type="button" class="rb" onClick="{{bigger}}" aria-label="Bigger">+</button></div></div>
+<div class="ctl"><span class="cl">Nudge</span><div style="display: grid; grid-template-columns: repeat(3, 40px); gap: 6px"><span></span><button type="button" class="rb" onClick="{{up}}" aria-label="Move up">↑</button><span></span><button type="button" class="rb" onClick="{{left}}" aria-label="Move left">←</button><button type="button" class="rb" onClick="{{center}}" aria-label="Centre">·</button><button type="button" class="rb" onClick="{{right}}" aria-label="Move right">→</button><span></span><button type="button" class="rb" onClick="{{down}}" aria-label="Move down">↓</button><span></span></div></div>
+<div class="ctl" style="flex-direction: row; justify-content: space-between; align-items: center"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">Show on the website map</span><span style="font-size: 12px; color: #8F8576">And in the partner portal</span></span><button type="button" class="sw2" role="switch" aria-checked="{{pubA}}" aria-label="Show on the website map" onClick="{{togPub}}"></button></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'oro', op: 70, rot: -8, scale: 1, x: 0, y: 0, pub: false, saving: false, saved: false }; }
+  renderVals() {
+    const st = this.state; const set = (o) => this.setState(Object.assign({ saved: false }, o));
+    const N = { taj: 'Taj City', sarai: 'Sarai', oro: 'Oro', bloom: 'Bloomfields', monte: 'Il Monte Galala' };
+    const v = { savedN: '2' };
+    Object.keys(N).forEach((k) => { v['cur_' + k] = st.sel === k ? 'true' : 'false'; v['pick_' + k] = () => set({ sel: k, op: 70, rot: k === 'oro' ? -8 : 0, scale: 1, x: 0, y: 0, pub: k === 'taj' || k === 'sarai' }); });
+    return Object.assign(v, {
+      planName: N[st.sel], status: st.pub ? 'Live on the map' : 'Not on the map yet',
+      tx: st.x + 'px', ty: st.y + 'px', rot: st.rot + 'deg', scale: String(st.scale), op: String(st.op / 100),
+      opVal: String(st.op), opTxt: st.op + '%', onOp: (e) => set({ op: Number(e && e.target ? e.target.value : 70) }),
+      rotTxt: st.rot + '°', rotL: () => set({ rot: st.rot - 1 }), rotR: () => set({ rot: st.rot + 1 }),
+      sizeTxt: Math.round(st.scale * 100) + '%', smaller: () => set({ scale: Math.max(0.4, +(st.scale - 0.05).toFixed(2)) }), bigger: () => set({ scale: Math.min(2, +(st.scale + 0.05).toFixed(2)) }),
+      up: () => set({ y: st.y - 6 }), down: () => set({ y: st.y + 6 }), left: () => set({ x: st.x - 6 }), right: () => set({ x: st.x + 6 }), center: () => set({ x: 0, y: 0 }),
+      pubA: st.pub ? 'true' : 'false', togPub: () => set({ pub: !st.pub }),
+      reset: () => set({ op: 70, rot: 0, scale: 1, x: 0, y: 0 }),
+      save: () => { this.setState({ saving: true }); setTimeout(() => this.setState({ saving: false, saved: true }), 800); },
+      saveLbl: st.saving ? 'Saving…' : (st.saved ? 'Saved ✓' : 'Save')
+    });
+  }
+}
+</script>
+</body>
+</html>

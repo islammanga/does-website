@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Contact</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+/* radius scale: xs 2px tags · sm 4px buttons, fields, options · md 8px cards, tiles, panels · lg 12px pop-up */
+.pop{border-radius:12px}
+.asPanel,.plq,.pn,.gcell,.pc,.adv,.fq,.pq,.utable,.fc,.fcF,.fcB,.panel,.prc,.clk,.tile,.cfo,.floatH{border-radius:8px}
+.pn,.gcell,.pc,.utable,.fq,.pq,.tile,.clk,.prc{overflow:hidden}
+.card .phw{border-radius:8px;overflow:hidden}
+.opt,.fld,.plate{border-radius:4px}
+
+/* ---- shared: booking pop-up + base (from Project page) ---- */
+
+body{margin:0;font-variant-numeric:lining-nums}
+a{color:#8E5328}
+.lk{color:#1A1714;text-decoration:none;background-image:linear-gradient(#8E5328,#8E5328);background-repeat:no-repeat;background-position:right bottom;background-size:0% 1px;transition:color .3s ease,background-size .5s cubic-bezier(.65,0,.2,1)}
+.lk:hover{color:#8E5328;background-size:100% 1px;background-position:left bottom}
+.arr{display:inline-block;transition:transform .3s ease}.lk:hover .arr{transform:translateX(6px)}
+.navP a{color:#EDE5D7;text-decoration:none;transition:color .3s ease}.navP a:hover{color:#F2D19A}
+.sweep{background-image:linear-gradient(#D28C59,#D28C59);background-repeat:no-repeat;background-position:left center;background-size:0% 100%;transition:background-size .6s cubic-bezier(.65,0,.2,1),color .35s ease,border-color .35s ease}
+.sweep:hover{background-size:100% 100%;color:#0E0D0B !important;border-color:#D28C59 !important}
+.gph{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}.gcell:hover .gph{transform:scale(1.05)}
+.opt{transition:border-color .25s ease,background .25s ease,color .25s ease}.opt:hover{border-color:#D28C59 !important}
+.secnav a{color:#5E574F;text-decoration:none;transition:color .3s ease}.secnav a:hover{color:#8E5328}
+.card .ph{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.card:hover .ph{transform:scale(1.05)}
+.unlock{transition:background .3s ease,color .3s ease}.unlock:hover{background:#1A1714 !important;color:#F2D19A !important}
+.fabBtn .fabLbl{transition:max-width .55s cubic-bezier(.65,0,.2,1),padding .55s cubic-bezier(.65,0,.2,1)}
+.fabBtn:hover .fabLbl,.fabBtn:focus-visible .fabLbl{max-width:170px;padding-left:24px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #D28C59;outline-offset:3px}
+input::placeholder{color:#9A9286}
+.mbar{display:none}
+@keyframes riseP{from{opacity:0;transform:translateY(28px)}}
+@keyframes wipeP{from{clip-path:inset(0 0 100% 0)}}
+@keyframes stepIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.85);opacity:0}}
+@media (prefers-reduced-motion: no-preference){
+.riseP{animation:riseP 1s cubic-bezier(.2,.7,.2,1) both}
+.wipeP{animation:wipeP 1.3s cubic-bezier(.65,0,.2,1) both}
+.stepIn{animation:stepIn .55s cubic-bezier(.2,.7,.2,1) both}
+.ping{animation:ping 2.6s cubic-bezier(.2,.7,.2,1) infinite}
+}
+.aside{transform-origin:50% 30%}
+.aside::after{content:'';position:absolute;inset:0;border:1px solid #D28C59;pointer-events:none;opacity:0}
+.bookHead{position:relative;overflow:hidden}
+.bookHead::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:50%;background:linear-gradient(100deg,transparent,rgba(242,209,154,0.28),transparent);transform:skewX(-18deg);opacity:0}
+.barFill{display:block;height:100%;background:#F2D19A;transform-origin:left center;transition:transform .7s cubic-bezier(.65,0,.2,1)}
+.sheetClose,.bd{display:none}
+.ctaBtn{cursor:pointer;font-family:inherit}
+@keyframes liftA{0%{transform:none}28%{transform:translateY(-10px) scale(1.015);box-shadow:0 0 0 1px #D28C59,0 60px 110px -40px rgba(210,140,89,0.6)}100%{transform:none}}
+@keyframes liftB{0%{transform:none}28%{transform:translateY(-10px) scale(1.015);box-shadow:0 0 0 1px #D28C59,0 60px 110px -40px rgba(210,140,89,0.6)}100%{transform:none}}
+@keyframes ringOut{0%{opacity:1;inset:0}100%{opacity:0;inset:-22px}}
+@keyframes shimmer{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
+@keyframes optIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes popOn{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes drawChk{from{stroke-dashoffset:30}}
+@keyframes circIn{from{transform:scale(.4);opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes fadeBd{from{opacity:0}}
+@media (prefers-reduced-motion: no-preference){
+.aside.fA{animation:liftA 1.1s cubic-bezier(.2,.7,.2,1)}
+.aside.fB{animation:liftB 1.1s cubic-bezier(.2,.7,.2,1)}
+.aside.fA::after{animation:ringOut 1.1s cubic-bezier(.2,.7,.2,1) .1s}
+.aside.fB::after{animation:ringOut 1.1s cubic-bezier(.2,.7,.2,1) .1s}
+.fA .bookHead::after{animation:shimmer 1.2s cubic-bezier(.65,0,.2,1) .15s both}
+.fB .bookHead::after{animation:shimmer 1.2s cubic-bezier(.65,0,.2,1) .15s both}
+.optRow{animation:optIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+.optOn{animation:popOn .45s cubic-bezier(.2,.7,.2,1)}
+.chk path{stroke-dasharray:30;animation:drawChk .7s cubic-bezier(.65,0,.2,1) .35s both}
+.chkC{animation:circIn .6s cubic-bezier(.2,.8,.2,1.2) both}
+}
+@media (max-width: 1000px){
+.aside.open{position:fixed !important;left:0;right:0;bottom:0;top:auto !important;z-index:80;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;animation:sheetUp .65s cubic-bezier(.2,.8,.2,1) both !important}
+.aside.open .sheetClose{display:flex}
+.bd.on{display:block;position:fixed;inset:0;z-index:79;background:rgba(10,9,7,0.6);backdrop-filter:blur(4px);animation:fadeBd .4s ease both}
+}
+.ovBg{animation:fadeBd .45s ease both}
+@keyframes popIn{0%{opacity:0;transform:translateY(30px) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:translateY(20px) scale(.96)}}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+.pop::after{content:'';position:absolute;inset:0;border:1px solid #D28C59;pointer-events:none;opacity:0}
+.sweepD{background-image:linear-gradient(#F2D19A,#F2D19A);background-repeat:no-repeat;background-position:left center;background-size:0% 100%;transition:background-size .6s cubic-bezier(.65,0,.2,1)}
+.sweepD:hover{background-size:100% 100%}
+@media (prefers-reduced-motion: no-preference){
+.ov .pop{animation:popIn .75s cubic-bezier(.2,.8,.2,1) both}
+.ov .pop::after{animation:ringOut 1.1s cubic-bezier(.2,.7,.2,1) .35s}
+.ov .bookHead::after{animation:shimmer 1.2s cubic-bezier(.65,0,.2,1) .4s both}
+.ov.closing .pop{animation:popOut .32s ease both}
+.ov.closing .ovBg{animation:fadeBd .32s ease reverse both}
+}
+@media (max-width: 760px){
+.menuBtn{display:flex !important}
+header .ctaBtn{display:none !important}
+/* phone: 12px minimum for small labels */
+[style*="font-size: 9px"],[style*="font-size: 10px"],[style*="font-size: 11px"]{font-size:12px !important}[style*="font: 500 11px"]{font-size:12px !important}
+.ov:not(.cv){padding:0 !important;align-items:flex-end !important}
+.ov:not(.cv) .pop{max-width:none !important;border-radius:20px 20px 0 0;max-height:92vh !important}
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference){
+.ov:not(.cv) .pop{animation:sheetIn .6s cubic-bezier(.2,.8,.2,1) both}
+}
+@media (prefers-reduced-motion: reduce){.aside.open{animation:none !important}.gph,.opt,.card .ph,.unlock,.lk,.arr,.sweep,.fabBtn .fabLbl{transition:none}}
+@media (max-width: 1000px){
+.layout{grid-template-columns:minmax(0,1fr) !important}
+.aside{position:static !important}
+}
+@media (max-width: 760px){
+.dk{display:none !important}
+.wrap{padding-left:20px !important;padding-right:20px !important}
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:260px 130px !important}
+.gallery .gbig{grid-column:1 / -1 !important;grid-row:auto !important}
+.gallery .gsm3,.gallery .gsm4{display:none !important}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.utable .uhead{display:none !important}
+.utable .urow{grid-template-columns:repeat(2,minmax(0,1fr)) !important;row-gap:10px}
+.secnav{overflow-x:auto;scrollbar-width:none}
+.mbar{display:flex !important}
+.fab{display:none !important}
+.ttl{font-size:56px !important}
+}
+
+/* ---- this page ---- */
+body{margin:0;font-variant-numeric:lining-nums}
+.navP a{color:#EDE5D7;text-decoration:none;transition:color .3s ease}.navP a:hover{color:#F2D19A}
+.tile{position:relative;overflow:hidden;transition:border-color .4s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.tile::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(210,140,89,0.16),transparent 60%);opacity:0;transition:opacity .5s ease}
+.tile:hover{border-color:#D28C59 !important;transform:translateY(-4px)}.tile:hover::before{opacity:1}
+.tile .arr{display:inline-block;transition:transform .4s ease}.tile:hover .arr{transform:translate(4px,-4px)}
+.tile .ic{transition:background .4s ease,color .4s ease}.tile:hover .ic{background:#D28C59 !important;color:#0E0D0B !important}
+.fld{transition:border-color .3s ease}
+.cfo{transition:border-color .3s ease,background .3s ease,transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease}
+.cfo .cfArr{opacity:0;transform:translateX(-6px);transition:opacity .3s ease,transform .4s cubic-bezier(.2,.7,.2,1)}
+.cfo .cfIc{transition:background .35s ease,color .35s ease,border-color .35s ease}
+.cfo:hover,.cfo:focus-visible{border-color:#D28C59 !important;background:#FFFBF5 !important;transform:translateY(-2px);box-shadow:0 14px 30px -20px rgba(26,23,20,0.35)}
+.cfo:hover .cfArr,.cfo:focus-visible .cfArr,.cfo.sel .cfArr{opacity:1;transform:none}
+.cfo:hover .cfIc,.cfo.sel .cfIc{background:#D28C59 !important;color:#0E0D0B !important;border-color:#D28C59 !important}.fld:focus{border-color:#D28C59 !important;outline:none}
+.chipC{transition:border-color .25s ease,background .25s ease,color .25s ease}.chipC:hover{border-color:#D28C59 !important}
+.faq .pm{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.faq.open .pm{transform:rotate(45deg)}
+.faq .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.65,0,.2,1)}
+.faq.open .ans{grid-template-rows:1fr}
+.clk .hand{transform-origin:50px 50px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #D28C59;outline-offset:3px}
+input::placeholder,textarea::placeholder{color:#9A9286}
+.mbar{display:none}
+@keyframes riseP{from{opacity:0;transform:translateY(30px)}}
+@keyframes lineGrow{from{transform:scaleX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px)}}
+@keyframes sA{from{opacity:0;transform:translateX(26px)}}
+@keyframes sB{from{opacity:0;transform:translateX(26px)}}
+@media (prefers-reduced-motion: no-preference){
+.riseP{animation:riseP 1.1s cubic-bezier(.2,.7,.2,1) both}
+.lineG{animation:lineGrow 1.6s cubic-bezier(.65,0,.2,1) .3s both;transform-origin:left}
+.live{animation:pulse 2s ease-in-out infinite}
+.cardIn{animation:cardIn 1.1s cubic-bezier(.2,.7,.2,1) .35s both}
+.stA{animation:sA .55s cubic-bezier(.2,.7,.2,1) both}
+.stB{animation:sB .55s cubic-bezier(.2,.7,.2,1) both}
+}
+@media (max-width: 1000px){.heroGrid,.office{grid-template-columns:minmax(0,1fr) !important}.clocks{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.clk{flex-direction:column !important;align-items:flex-start !important;gap:14px !important;padding:18px !important}.clk svg{width:52px;height:52px}}
+@media (max-width: 760px){
+.dk{display:none !important}
+.wrap{padding-left:20px !important;padding-right:20px !important}
+.ttl{font-size:52px !important}
+.tiles{grid-template-columns:minmax(0,1fr) !important}
+.two{grid-template-columns:minmax(0,1fr) !important}
+
+.mbar{display:flex !important}
+}
+@keyframes menuIn{from{clip-path:inset(0 0 100% 0)}}
+@keyframes mRise{from{opacity:0;transform:translateY(30px)}}
+@media (prefers-reduced-motion: no-preference){.menuOv{animation:menuIn .6s cubic-bezier(.65,0,.2,1) both}.mItem{animation:mRise .7s cubic-bezier(.2,.7,.2,1) both}.mItem:nth-child(1){animation-delay:.25s}.mItem:nth-child(2){animation-delay:.32s}.mItem:nth-child(3){animation-delay:.39s}.mItem:nth-child(4){animation-delay:.46s}.mItem:nth-child(5){animation-delay:.53s}}
+</style>
+</helmet>
+<div style="position: relative; background: #F6F1E8; color: #1A1714; font-family: Outfit, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<!-- HERO -->
+<section style="background: #0E0D0B; color: #F3EBDD">
+<header class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 40px; height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #2B261F">
+<a href="#" aria-label="Dose Investment home" style="display: block; line-height: 0"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 40px; width: auto"></a>
+<nav class="navP dk" aria-label="Main" style="display: flex; gap: 34px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase"><a href="#">Projects</a><a href="#">Developers</a><a href="#">About</a><a href="#" style="color: #F2D19A">Contact</a></nav>
+<div style="display: flex; align-items: center; gap: 20px"><a href="#" lang="ar" class="dk" style="color: #EDE5D7; text-decoration: none; font-size: 15px">العربية</a><button type="button" onClick="{{openBook}}" class="sweep ctaBtn" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 1px solid rgba(242,209,154,0.6); border-radius: 999px; background-color: transparent; color: #F2D19A; font-size: 12px; font-weight: 500; letter-spacing: 0.12em">BOOK A CALL</button><button type="button" class="menuBtn" aria-label="Open menu" onClick="{{openMenu}}" style="display: none; width: 42px; height: 42px; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(242,209,154,0.45); border-radius: 50%; color: #F2D19A; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h16M7 16h13"/></svg></button></div>
+</header>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div class="menuOv" role="dialog" aria-modal="true" aria-label="Menu" style="position: fixed; z-index: 55; inset: 0; background: #0E0D0B; color: #F3EBDD; display: flex; flex-direction: column; box-sizing: border-box; padding: 20px 20px 32px; overflow: auto">
+<div style="display: flex; justify-content: space-between; align-items: center"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 40px; width: auto"><button type="button" aria-label="Close menu" onClick="{{closeMenu}}" style="width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(242,209,154,0.45); border-radius: 50%; color: #F2D19A; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<nav aria-label="Main" style="margin-top: 44px; display: flex; flex-direction: column; border-top: 1px solid #2B261F"><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">01</span>Home</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">02</span>Projects</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">03</span>Developers</a><a href="#" class="mItem" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F8F1E4; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">04</span>About</a><a href="#" class="mItem" aria-current="page" onClick="{{mGo}}" style="display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid #2B261F; color: #F2D19A; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1"><span style="font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #D28C59">05</span>Contact</a></nav>
+<div style="margin-top: auto; padding-top: 36px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 24px; align-items: center; font-size: 14px; letter-spacing: 0.08em"><a href="#" lang="ar" style="color: #EDE5D7; text-decoration: none; font-size: 16px">العربية</a><span aria-hidden="true" style="width: 1px; height: 16px; background: #3A332A"></span><span style="color: #A9A196">EGP · USD · SAR · AED</span></div>
+<button type="button" onClick="{{mBook}}" class="ctaBtn" style="display: flex; align-items: center; justify-content: center; min-height: 54px; background: #D28C59; color: #0E0D0B; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">TALK TO AN ADVISOR</button>
+</div>
+</div>
+</sc-if>
+<div class="wrap heroGrid" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 80px 40px 100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: 56px; align-items: start">
+
+<!-- LEFT: ways to reach us -->
+<div style="display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<span class="riseP" style="display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; color: #E2B47E"><span class="live" aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #7FB38A"></span>ADVISORS AVAILABLE NOW</span>
+<h1 class="ttl riseP" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 80px; line-height: 0.98; color: #F8F1E4; animation-delay: .1s">Let’s talk about <em style="color: #F2D19A">your next address.</em></h1>
+<p class="riseP" style="margin: 0; max-width: 520px; font-size: 16px; font-weight: 300; line-height: 1.8; color: #BDB5A5; animation-delay: .2s">Pick the way that suits you, or answer three quick questions and we’ll come back with options. A real advisor answers, not a call centre.</p>
+</div>
+<div class="tiles riseP" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; animation-delay: .3s">
+<a href="#" class="tile" style="display: flex; flex-direction: column; gap: 18px; padding: 26px; border: 1px solid #2B261F; background: #12100D; color: #F3EBDD; text-decoration: none">
+<div style="position: relative; display: flex; justify-content: space-between; align-items: center"><span class="ic" aria-hidden="true" style="width: 46px; height: 46px; border-radius: 50%; background: #1F1B16; color: #F2D19A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg></span><span class="arr" aria-hidden="true" style="color: #E2B47E">↗</span></div>
+<span style="position: relative; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #F8F1E4">WhatsApp</span><span style="font-size: 14px; color: #A9A196">[WhatsApp number]</span></span>
+<span style="position: relative; font-size: 11px; letter-spacing: 0.16em; color: #E2B47E">FASTEST · REPLIES IN MINUTES</span>
+</a>
+<a href="#" class="tile" style="display: flex; flex-direction: column; gap: 18px; padding: 26px; border: 1px solid #2B261F; background: #12100D; color: #F3EBDD; text-decoration: none">
+<div style="position: relative; display: flex; justify-content: space-between; align-items: center"><span class="ic" aria-hidden="true" style="width: 46px; height: 46px; border-radius: 50%; background: #1F1B16; color: #F2D19A; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span class="arr" aria-hidden="true" style="color: #E2B47E">↗</span></div>
+<span style="position: relative; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #F8F1E4">Call us</span><span style="font-size: 14px; color: #A9A196">[Phone number]</span></span>
+<span style="position: relative; font-size: 11px; letter-spacing: 0.16em; color: #E2B47E">[OPENING HOURS]</span>
+</a>
+<button type="button" onClick="{{openBook}}" class="tile ctaBtn" style="display: flex; flex-direction: column; gap: 18px; padding: 26px; border: 1px solid #2B261F; background: #12100D; color: #F3EBDD; text-align: left">
+<div style="position: relative; width: 100%; display: flex; justify-content: space-between; align-items: center"><span class="ic" aria-hidden="true" style="width: 46px; height: 46px; border-radius: 50%; background: #1F1B16; color: #F2D19A; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="arr" aria-hidden="true" style="color: #E2B47E">↗</span></div>
+<span style="position: relative; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #F8F1E4">Book a meeting</span><span style="font-size: 14px; color: #A9A196">Office, video call or site visit</span></span>
+<span style="position: relative; font-size: 11px; letter-spacing: 0.16em; color: #E2B47E">PICK YOUR DAY AND TIME</span>
+</button>
+<a href="#" class="tile" style="display: flex; flex-direction: column; gap: 18px; padding: 26px; border: 1px solid #2B261F; background: #12100D; color: #F3EBDD; text-decoration: none">
+<div style="position: relative; display: flex; justify-content: space-between; align-items: center"><span class="ic" aria-hidden="true" style="width: 46px; height: 46px; border-radius: 50%; background: #1F1B16; color: #F2D19A; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></span><span class="arr" aria-hidden="true" style="color: #E2B47E">↗</span></div>
+<span style="position: relative; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #F8F1E4">Email</span><span style="font-size: 14px; color: #A9A196">[Email address]</span></span>
+<span style="position: relative; font-size: 11px; letter-spacing: 0.16em; color: #E2B47E">FOR DOCUMENTS AND DETAILS</span>
+</a>
+</div>
+</div>
+
+<!-- RIGHT: form card -->
+<div class="cardIn" style="background: #F6F1E8; color: #1A1714; box-shadow: 0 60px 120px -50px rgba(0,0,0,0.9); border-radius: 8px">
+<div style="background: #0E0D0B; color: #F3EBDD; padding: 28px 32px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #E2B47E">{{cfKicker}}</span><sc-if value="{{cfCanBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{cfBack}}" style="min-height: 36px; padding: 0; background: none; border: 0; color: #A9A196; font: 400 12px Outfit, sans-serif; letter-spacing: 0.12em; cursor: pointer">← BACK</button></sc-if></div>
+<span class="pIn {{cfAnim}}" style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 32px; line-height: 1.1; color: #F8F1E4">{{cfTitle}}</span>
+<div style="display: flex; gap: 6px; margin-top: 6px" aria-label="{{cfStepLabel}}"><sc-for list="{{cfBars}}" as="b" hint-placeholder-count="4"><span style="flex: 1; height: 2px; background: #3A332A; overflow: hidden"><span class="barFill" style="transform: scaleX({{b.x}})"></span></span></sc-for></div>
+</div>
+<div style="padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 12px">
+
+<sc-if value="{{cfShowOpts}}" hint-placeholder-val="{{ true }}"><div class="cfGrid {{cfAnim}}" style="display: grid; grid-template-columns: {{cfCols}}; gap: 12px">
+<sc-for list="{{cfOpts}}" as="o" hint-placeholder-count="4"><button type="button" class="cfo optRow {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="--i: {{o.i}}; position: relative; min-height: {{o.h}}; padding: 18px 18px; display: flex; align-items: center; gap: 14px; text-align: left; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: #1A1714; cursor: pointer; font-family: Outfit, sans-serif; box-sizing: border-box"><span aria-hidden="true" class="cfIc" style="width: 42px; height: 42px; flex: none; border-radius: 50%; background: #F6F1E8; border: 1px solid #EADFCD; color: #8E5328; display: flex; align-items: center; justify-content: center; font-size: 16px">{{o.icon}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500; line-height: 1.25">{{o.label}}</span><span style="font-size: 13px; line-height: 1.4; color: #6E675E">{{o.sub}}</span></span><span aria-hidden="true" class="cfArr" style="flex: none; color: #8E5328; font-size: 16px">→</span></button></sc-for>
+</div></sc-if>
+
+<sc-if value="{{cfShowForm}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cfSummary}}" as="t" hint-placeholder-count="4"><span style="padding: 7px 12px; background: #F6F1E8; border: 1px solid #E2D9C9; font-size: 12px; color: #4A443D; border-radius: 8px">{{t.v}}</span></sc-for></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">FULL NAME<input class="fld" type="text" autocomplete="name" placeholder="Your name" style="min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 16px Outfit, sans-serif; color: #1A1714; letter-spacing: 0"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">MOBILE (WHATSAPP)<span style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px"><select class="fld" aria-label="Country code" style="min-height: 52px; padding: 0 8px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 15px Outfit, sans-serif; color: #1A1714"><option>+20</option><option>+966</option><option>+971</option><option>+965</option><option>+974</option><option>+44</option><option>+1</option></select><input class="fld" type="tel" autocomplete="tel" placeholder="10 1234 5678" style="min-width: 0; min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 16px Outfit, sans-serif; color: #1A1714; letter-spacing: 0"></span></label>
+<button type="button" onClick="{{sendForm}}" class="ctaBtn sweepD" style="min-height: 56px; background-color: #D28C59; color: #0E0D0B; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">SEND</button>
+<span style="font-size: 12px; color: #8F8576; text-align: center">We never share your number.</span>
+</div></sc-if>
+
+<sc-if value="{{formSent}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 20px 0">
+<span class="chkC" style="width: 72px; height: 72px; border-radius: 50%; border: 1px solid #D28C59; display: flex; align-items: center; justify-content: center; color: #8E5328"><svg class="chk" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6L9 17l-5-5"/></svg></span>
+<span style="max-width: 340px; font-size: 15px; line-height: 1.7; color: #4A443D">{{cfConfirm}}</span>
+<button type="button" onClick="{{resetForm}}" style="min-height: 44px; background: none; border: 0; color: #8E5328; font: 500 12px Outfit, sans-serif; letter-spacing: 0.14em; cursor: pointer">START AGAIN</button>
+</div></sc-if>
+
+</div>
+</div>
+</div>
+<div class="lineG" aria-hidden="true" style="height: 1px; background: linear-gradient(90deg, #D28C59, #F2D19A 40%, transparent)"></div>
+</section>
+
+<!-- ABROAD: CLOCKS -->
+<section aria-labelledby="abH" style="background: #F6F1E8">
+<div class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 100px 40px; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 16px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #8E5328">LIVING ABROAD?</span><h2 id="abH" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 52px; line-height: 1.04">We call you <em style="color: #8E5328">at your time.</em></h2></div><span style="max-width: 380px; font-size: 15px; line-height: 1.7; color: #5E574F">Video calls, documents by email, and a power of attorney process we walk you through.</span></div>
+<div class="clocks" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{clocks}}" as="k" hint-placeholder-count="4">
+<div class="clk" style="display: flex; align-items: center; gap: 20px; padding: 24px; background: #FFFFFF; border: 1px solid #E2D9C9">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#F6F1E8" stroke="#D9C9B0"/><circle cx="50" cy="50" r="40" fill="none" stroke="#E2B47E" stroke-width="0.6" stroke-dasharray="1 9.47"/><line class="hand" x1="50" y1="50" x2="50" y2="28" stroke="#1A1714" stroke-width="2.4" stroke-linecap="round" style="transform: rotate({{k.h}}deg)"/><line class="hand" x1="50" y1="50" x2="50" y2="18" stroke="#8E5328" stroke-width="1.4" stroke-linecap="round" style="transform: rotate({{k.m}}deg)"/><circle cx="50" cy="50" r="3" fill="#D28C59"/></svg>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px">{{k.city}}</span><span style="font-size: 14px; color: #5E574F">{{k.time}} · {{k.note}}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- OFFICE -->
+<section aria-labelledby="ofH" style="background: #EFE8DC">
+<div class="wrap office" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 100px 40px; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; align-items: stretch">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #8E5328">VISIT US</span>
+<h2 id="ofH" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 52px; line-height: 1.04">Coffee, plans <em style="color: #8E5328">and honest numbers.</em></h2>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #D9C9B0">
+<div style="display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid #D9C9B0; font-size: 15px"><span style="color: #6E675E">Address</span><span style="text-align: right">[Office address]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid #D9C9B0; font-size: 15px"><span style="color: #6E675E">Opening hours</span><span style="text-align: right">[Days · hours]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid #D9C9B0; font-size: 15px"><span style="color: #6E675E">Parking</span><span style="text-align: right">[Parking note]</span></div>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><button type="button" onClick="{{openBook}}" class="ctaBtn sweepD" style="min-height: 52px; padding: 0 26px; background-color: #1A1714; color: #F2D19A; border: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">BOOK AN OFFICE MEETING</button><a href="#" class="sweep" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border: 1px solid #1A1714; color: #1A1714; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; border-radius: 4px">OPEN IN GOOGLE MAPS</a></div>
+</div>
+<div style="position: relative; min-height: 440px; background: #1B1915; overflow: hidden; border-radius: 8px">
+<div data-picture-slot style="position: absolute; inset: 0; background: radial-gradient(circle at 40% 45%, #2A2620, #151310); color: #6E675E; font-size: 12px; letter-spacing: 0.12em; display: flex; align-items: flex-end; padding: 20px; box-sizing: border-box">Map of the office location</div>
+<div style="position: absolute; left: 50%; top: 46%; transform: translate(-50%,-100%); display: flex; flex-direction: column; align-items: center"><span style="padding: 10px 16px; background: #D28C59; color: #0E0D0B; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.8); border-radius: 8px">DOSE INVESTMENT</span><span style="width: 1px; height: 18px; background: #D28C59"></span><span class="live" style="width: 10px; height: 10px; border-radius: 50%; background: #F2D19A"></span></div>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section aria-labelledby="fqH" style="background: #F6F1E8">
+<div class="wrap" style="max-width: 980px; margin: 0 auto; box-sizing: border-box; padding: 100px 40px 110px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: center"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #8E5328">BEFORE YOU ASK</span><h2 id="fqH" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 52px; line-height: 1.04">Common <em style="color: #8E5328">questions</em></h2></div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #D9C9B0">
+<sc-for list="{{faqs}}" as="f" hint-placeholder-count="4">
+<div class="faq {{f.cls}}" style="border-bottom: 1px solid #D9C9B0">
+<button type="button" onClick="{{f.toggle}}" aria-expanded="{{f.on}}" style="width: 100%; min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: #1A1714">{{f.q}}<span class="pm" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #D28C59; display: flex; align-items: center; justify-content: center; color: #8E5328; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 300">+</span></button>
+<div class="ans"><div style="overflow: hidden"><p style="margin: 0; padding: 0 60px 26px 0; font-size: 15px; line-height: 1.8; color: #5E574F">{{f.a}}</p></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<footer style="background: #0B0A08; color: #A9A196">
+<div class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 40px 40px 110px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 13px"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 36px; width: auto"><span>© 2026 Dose Investment · Real estate investment advisory in Egypt</span></div>
+</footer>
+
+<!-- BOOKING POP-UP -->
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+<div class="ov {{ovCls}}" role="dialog" aria-modal="true" aria-labelledby="bookH" style="position: fixed; inset: 0; z-index: 90; display: flex; justify-content: center; align-items: {{ovAlign}}; padding: 20px; box-sizing: border-box">
+<div class="ovBg" onClick="{{close}}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,9,7,0.62); backdrop-filter: blur(6px)"></div>
+<div class="pop" style="position: relative; width: 100%; max-width: 460px; margin-top: {{popMt}}; max-height: calc(100vh - 40px); overflow: auto; background: #FFFFFF; box-shadow: 0 60px 120px -40px rgba(0,0,0,0.7)">
+<div class="bookHead" style="background: #0E0D0B; color: #F3EBDD; padding: 28px 30px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{close}}" aria-label="Close" style="position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #3A332A; border-radius: 50%; color: #F2D19A; cursor: pointer; font-size: 20px; line-height: 1">×</button>
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #E2B47E">PRIVATE CONSULTATION</span>
+<h2 id="bookH" style="margin: 0; padding-right: 48px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 32px; line-height: 1.1; color: #F8F1E4">{{title}}</h2>
+<div style="display: flex; gap: 6px; margin-top: 10px" aria-label="{{stepLabel}}"><sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><span style="flex: 1; height: 2px; background: #3A332A; overflow: hidden"><span class="barFill" style="transform: scaleX({{b.x}})"></span></span></sc-for></div>
+</div>
+<div style="padding: 26px 30px 30px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{methods}}" as="m" hint-placeholder-count="5"><button type="button" class="opt optRow" onClick="{{m.pick}}" style="--i: {{m.i}}; min-height: 62px; padding: 10px 16px; display: flex; align-items: center; gap: 14px; text-align: left; background: {{m.bg}}; border: 1px solid {{m.bd}}; color: #1A1714; cursor: pointer; font: 400 15px Outfit, sans-serif"><span aria-hidden="true" style="width: 38px; height: 38px; flex: none; border-radius: 50%; background: #F6F1E8; display: flex; align-items: center; justify-content: center; color: #8E5328; font-size: 16px">{{m.icon}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{m.label}}</span><span style="font-size: 12px; color: #6E675E">{{m.sub}}</span></span><span aria-hidden="true" style="color: #8E5328">→</span></button></sc-for>
+</div></sc-if>
+
+<sc-if value="{{sQ}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">YOUR BUDGET (EGP)</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{budgets}}" as="o" hint-placeholder-count="5"><button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 40px; padding: 0 14px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 400 13px Outfit, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">WHEN DO YOU PLAN TO BUY?</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{timelines}}" as="o" hint-placeholder-count="3"><button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 40px; padding: 0 14px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 400 13px Outfit, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">HOW WOULD YOU PAY?</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pays}}" as="o" hint-placeholder-count="2"><button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 40px; padding: 0 14px; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; font: 400 13px Outfit, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><button type="button" onClick="{{back}}" style="min-height: 44px; background: none; border: 0; color: #6E675E; font: 400 13px Outfit, sans-serif; letter-spacing: 0.1em; cursor: pointer; padding: 0">← BACK</button><button type="button" onClick="{{next2}}" style="min-height: 48px; padding: 0 24px; background: {{nextBg}}; color: {{nextFg}}; border: 0; font: 600 12px Outfit, sans-serif; letter-spacing: 0.16em; cursor: pointer; border-radius: 4px">CONTINUE →</button></div>
+</div></sc-if>
+
+<sc-if value="{{sT}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{days}}" as="d" hint-placeholder-count="6"><button type="button" class="opt {{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: {{d.bg}}; border: 1px solid {{d.bd}}; color: {{d.fg}}; cursor: pointer; font: 400 12px Outfit, sans-serif"><span style="letter-spacing: 0.12em">{{d.dow}}</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 22px; line-height: 1">{{d.num}}</span></button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{times}}" as="t" hint-placeholder-count="6"><button type="button" class="opt {{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 42px; background: {{t.bg}}; border: 1px solid {{t.bd}}; color: {{t.fg}}; cursor: pointer; font: 400 13px Outfit, sans-serif">{{t.label}}</button></sc-for></div>
+<span style="font-size: 12px; color: #6E675E">Cairo time (GMT+2). Abroad? We call you at your local time.</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><button type="button" onClick="{{back}}" style="min-height: 44px; background: none; border: 0; color: #6E675E; font: 400 13px Outfit, sans-serif; letter-spacing: 0.1em; cursor: pointer; padding: 0">← BACK</button><button type="button" onClick="{{next3}}" style="min-height: 48px; padding: 0 24px; background: {{next3Bg}}; color: {{next3Fg}}; border: 0; font: 600 12px Outfit, sans-serif; letter-spacing: 0.16em; cursor: pointer; border-radius: 4px">CONTINUE →</button></div>
+</div></sc-if>
+
+<sc-if value="{{sC}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #F6F1E8"><span aria-hidden="true" style="width: 34px; height: 34px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #8E5328">{{chosenIcon}}</span><span style="flex: 1; font-size: 13px; line-height: 1.5"><strong style="font-weight: 500">{{chosenLabel}}</strong><br><span style="color: #6E675E">{{summary}}</span></span><button type="button" onClick="{{change}}" style="min-height: 40px; background: none; border: 0; color: #8E5328; font: 500 12px Outfit, sans-serif; letter-spacing: 0.12em; cursor: pointer">CHANGE</button></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">FULL NAME<input type="text" autocomplete="name" placeholder="Your name" style="min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 16px Outfit, sans-serif; color: #1A1714; letter-spacing: 0; border-radius: 4px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #6E675E">MOBILE (WHATSAPP)<span style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px"><select aria-label="Country code" style="min-height: 52px; padding: 0 8px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 15px Outfit, sans-serif; color: #1A1714; border-radius: 4px"><option>+20</option><option>+966</option><option>+971</option><option>+965</option><option>+974</option><option>+44</option><option>+1</option></select><input type="tel" autocomplete="tel" placeholder="10 1234 5678" style="min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #D9C9B0; background: #FFFFFF; font: 400 16px Outfit, sans-serif; color: #1A1714; letter-spacing: 0; border-radius: 4px"></span></label>
+<button type="button" onClick="{{submit}}" class="ctaBtn" style="min-height: 56px; background: #D28C59; color: #0E0D0B; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">{{submitLabel}}</button>
+<span style="font-size: 12px; color: #8F8576; text-align: center">We never share your number.</span>
+</div></sc-if>
+
+<sc-if value="{{sD}}" hint-placeholder-val="{{ false }}"><div class="stepIn" style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 10px 0">
+<span class="chkC" style="width: 64px; height: 64px; border-radius: 50%; border: 1px solid #D28C59; display: flex; align-items: center; justify-content: center; color: #8E5328"><svg class="chk" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6L9 17l-5-5"/></svg></span>
+<span style="font-size: 14px; line-height: 1.7; color: #4A443D; max-width: 320px">{{confirm}}</span>
+<button type="button" onClick="{{close}}" class="ctaBtn" style="min-height: 48px; padding: 0 28px; background: #1A1714; color: #F2D19A; border: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">BACK</button>
+</div></sc-if>
+
+</div>
+<div style="border-top: 1px solid #EFE8DC; padding: 14px 30px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><a href="#" class="lk" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px">WhatsApp now</a><a href="#" class="lk" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px">Call now</a></div>
+</div>
+</div>
+</sc-if>
+
+<!-- MOBILE ACTION BAR -->
+<div class="mbar" style="position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding: 12px 16px; gap: 10px; background: rgba(14,13,11,0.94); backdrop-filter: blur(12px); border-top: 1px solid #2B261F">
+<a href="#" aria-label="WhatsApp" style="flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(242,209,154,0.5); color: #F2D19A"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg></a>
+<a href="#" aria-label="Call" style="flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(242,209,154,0.5); color: #F2D19A"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+<button type="button" onClick="{{openBook}}" class="ctaBtn" style="flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; background: #D28C59; color: #0E0D0B; border: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; border-radius: 4px">BOOK A CALL · FREE</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3700}}'>
+class Component extends DCLogic {
+  bchips(list, key) {
+    return list.map((label) => {
+      const on = this.state[key] === label;
+      return { label, cls: on ? 'optOn' : '', on: on ? 'true' : 'false', bg: on ? '#1A1714' : '#FFFFFF', fg: on ? '#F2D19A' : '#1A1714', bd: on ? '#1A1714' : '#D9C9B0', pick: () => this.setState({ [key]: label }) };
+    });
+  }
+  bookVals() {
+    const st = this.state, s = st.step || 1;
+    const P = { visit: 'the project' };
+    const canvas = typeof window !== 'undefined' && window.innerHeight >= 1600;
+    const list = [
+      { id: 'call', icon: '☏', label: 'Phone call', sub: 'An advisor calls you at your time' },
+      { id: 'meet', icon: '◇', label: 'Meeting at our office', sub: 'Coffee and the full comparison' },
+      { id: 'video', icon: '▷', label: 'Video call', sub: 'Ideal if you live abroad' },
+      { id: 'site', icon: '⌂', label: 'Site visit', sub: 'We take you to ' + P.visit },
+      { id: 'wa', icon: '✆', label: 'Just send me the price list', sub: 'On WhatsApp, today' }
+    ];
+    const methods = list.map((m, i) => ({ ...m, i, bg: st.method === m.id ? '#F6F1E8' : '#FFFFFF', bd: st.method === m.id ? '#D28C59' : '#E2D9C9', pick: () => this.setState({ method: m.id, step: 2 }) }));
+    const m = list.find((x) => x.id === st.method);
+    const isWa = st.method === 'wa';
+    const now = new Date();
+    const dows = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = [];
+    for (let i = 1; days.length < 6; i++) {
+      const d = new Date(now.getTime() + i * 86400000);
+      if (d.getDay() === 5) continue;
+      const dowT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const key = dowT[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+      const on = st.day === key;
+      days.push({ dow: dows[d.getDay()], num: String(d.getDate()), cls: on ? 'optOn' : '', on: on ? 'true' : 'false', bg: on ? '#1A1714' : '#FFFFFF', fg: on ? '#F2D19A' : '#1A1714', bd: on ? '#1A1714' : '#D9C9B0', pick: () => this.setState({ day: key }) });
+    }
+    const ready2 = !!(st.budget && st.timeline);
+    const ready3 = !!(st.day && st.time);
+    const reset = { step: 1, method: null, budget: null, timeline: null, pay: null, day: null, time: null };
+    const opener = (e) => {
+      let y = 200;
+      try { if (e && e.currentTarget) y = e.currentTarget.getBoundingClientRect().top; } catch (err) {}
+      this.setState({ open: true, closing: false, y, ...reset });
+    };
+    const titles = { 1: 'How would you like to talk?', 2: 'So your advisor comes prepared', 3: 'Pick a time that suits you', 4: 'Where should we reach you?', 5: 'You’re booked' };
+    return {
+      open: !!st.open,
+      ovCls: (st.closing ? 'closing' : '') + (canvas ? ' cv' : ''),
+      ovAlign: canvas ? 'flex-start' : 'center',
+      popMt: canvas ? Math.max(20, (st.y || 200) - 320) + 'px' : '0px',
+      s1: s === 1, sQ: s === 2, sT: s === 3, sC: s === 4, sD: s === 5,
+      title: isWa && s === 5 ? 'On its way' : titles[s],
+      bars: [1, 2, 3, 4].map((i) => ({ x: i <= Math.min(s, 4) ? 1 : 0 })),
+      stepLabel: 'Step ' + Math.min(s, 4) + ' of 4',
+      methods,
+      budgets: this.bchips(['3M – 5M', '5M – 10M', '10M – 25M', '25M – 50M', '50M – 124M+'], 'budget'),
+      timelines: this.bchips(['Ready now', 'Within 3 months', 'Later this year'], 'timeline'),
+      pays: this.bchips(['Instalments', 'Cash'], 'pay'),
+      days,
+      times: this.bchips(['11:00', '13:00', '15:00', '17:00', '19:00', '21:00'], 'time'),
+      nextBg: ready2 ? '#D28C59' : '#EFE8DC', nextFg: ready2 ? '#0E0D0B' : '#8F8576',
+      next3Bg: ready3 ? '#D28C59' : '#EFE8DC', next3Fg: ready3 ? '#0E0D0B' : '#8F8576',
+      next2: () => { if (ready2) this.setState({ step: isWa ? 4 : 3 }); },
+      next3: () => { if (ready3) this.setState({ step: 4 }); },
+      back: () => this.setState({ step: s === 4 && isWa ? 2 : Math.max(1, s - 1) }),
+      change: () => this.setState({ step: 1 }),
+      chosenIcon: m ? m.icon : '', chosenLabel: m ? m.label : '',
+      summary: (isWa ? '' : (st.day || '') + ' · ' + (st.time || '') + ' · ') + 'Budget ' + (st.budget || '') + (st.pay ? ' · ' + st.pay : ''),
+      submitLabel: isWa ? 'SEND ME THE PRICE LIST' : 'CONFIRM MY BOOKING',
+      submit: () => this.setState({ step: 5 }),
+      confirm: isWa ? 'Your price list is on its way to your WhatsApp.' : (m ? m.label : '') + ' on ' + (st.day || '') + ' at ' + (st.time || '') + '. We’ll confirm on WhatsApp before we talk.',
+      openBook: opener, openList: opener,
+      close: () => { this.setState({ closing: true }); setTimeout(() => this.setState({ open: false, closing: false, step: 1 }), 320); }
+    };
+  }
+
+  constructor(props) { super(props); this.state = { cfStep: 1, cfI: null, cfA: null, cfB: null, cfM: null, cfSent: false, cfFlip: 0, faq: 0, now: Date.now() }; }
+  contactVals() {
+    const st = this.state, s = st.cfSent ? 5 : st.cfStep;
+    const go = (patch) => this.setState({ ...patch, cfStep: Math.min(4, st.cfStep + 1), cfFlip: st.cfFlip + 1 });
+    const steps = {
+      1: { key: 'cfI', kicker: 'STEP 1 OF 4', title: 'What are you looking for?', cols: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', h: '86px', opts: [['⌂', 'A home to live in', 'For you and your family'], ['◇', 'An investment', 'Rental income or resale'], ['☼', 'A holiday home', 'North Coast or Ain Sokhna'], ['▣', 'Commercial or clinic', 'Shop, office or medical']] },
+      2: { key: 'cfA', kicker: 'STEP 2 OF 4', title: 'Which area interests you?', cols: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', h: '80px', opts: [['◎', 'New Cairo', 'Fifth Settlement · Mostakbal City'], ['◎', 'New Capital', 'R7 · R8 · Downtown'], ['≈', 'North Coast', 'Mediterranean beachfront'], ['≈', 'Ain Sokhna', 'Red Sea · Galala'], ['◎', 'West Cairo', 'Sheikh Zayed · 6th of October'], ['?', 'Not sure yet', 'We’ll suggest the best fit']] },
+      3: { key: 'cfB', kicker: 'STEP 3 OF 4', title: 'What is your budget?', cols: 'minmax(0, 1fr)', h: '66px', opts: [['◦', 'EGP 3M – 5M', 'Entry range'], ['◦', 'EGP 5M – 10M', 'Mid range'], ['◦', 'EGP 10M – 25M', 'Upper range'], ['◦', 'EGP 25M – 50M', 'Premium'], ['◦', 'EGP 50M – 124M+', 'Prime and signature units']] }
+    };
+    const cur = steps[s];
+    const opts = cur ? cur.opts.map(([icon, label, sub], i) => { const on = st[cur.key] === label; return { i, icon, label, sub, h: cur.h, on: on ? 'true' : 'false', cls: on ? 'sel' : '', bg: on ? '#FFFBF5' : '#FFFFFF', bd: on ? '#D28C59' : '#E2D9C9', pick: () => go({ [cur.key]: label }) }; }) : [];
+    return {
+      cfKicker: s === 4 ? 'STEP 4 OF 4 · LAST STEP' : s === 5 ? 'MESSAGE SENT' : cur.kicker,
+      cfTitle: s === 4 ? 'Where should we reach you?' : s === 5 ? 'Thank you' : cur.title,
+      cfStepLabel: 'Step ' + Math.min(s, 4) + ' of 4',
+      cfBars: [1, 2, 3, 4].map((i) => ({ x: i <= Math.min(s, 4) ? 1 : 0 })),
+      cfCanBack: s > 1 && s < 5,
+      cfBack: () => this.setState({ cfStep: Math.max(1, st.cfStep - 1), cfFlip: st.cfFlip + 1 }),
+      cfAnim: st.cfFlip % 2 ? 'stA' : 'stB',
+      cfShowOpts: s <= 3, cfShowForm: s === 4, formSent: s === 5,
+      cfCols: cur ? cur.cols : 'minmax(0, 1fr)', cfOpts: opts,
+      cfSummary: [st.cfI, st.cfA, st.cfB].filter(Boolean).map((v) => ({ v })),
+      sendForm: () => this.setState({ cfSent: true }),
+      cfConfirm: 'An advisor will message you on WhatsApp shortly, with options for ' + (st.cfA && st.cfA !== 'Not sure yet' ? st.cfA : 'the areas that fit you') + '.',
+      resetForm: () => this.setState({ cfStep: 1, cfI: null, cfA: null, cfB: null, cfSent: false, cfFlip: st.cfFlip + 1 })
+    };
+  }
+  componentDidMount() { this.tick = setInterval(() => this.setState({ now: Date.now() }), 30000); }
+  componentWillUnmount() { clearInterval(this.tick); }
+  menuVals() {
+    const close = () => this.setState({ menu: false });
+    const pre = this.props && (this.props.menuOpen === true || this.props.menuOpen === 'true');
+    return {
+      menuOpen: this.state.menu === undefined ? !!pre : !!this.state.menu,
+      openMenu: () => this.setState({ menu: true }),
+      closeMenu: close,
+      mGo: (e) => { if (e && e.preventDefault) e.preventDefault(); close(); },
+      mBook: (e) => { close(); const ob = this._rv1().openBook; if (ob) ob(e); }
+    };
+  }
+  renderVals() { return Object.assign({}, this._rv1(), this.menuVals()); }
+  _rv1() {
+    const __b = this.bookVals();
+    const st = this.state;
+    const chip = (list, key) => list.map((label) => { const on = st[key] === label; return { label, on: on ? 'true' : 'false', bg: on ? '#1A1714' : '#FFFFFF', fg: on ? '#F2D19A' : '#1A1714', bd: on ? '#1A1714' : '#D9C9B0', pick: () => this.setState({ [key]: label }) }; });
+    const zones = [['Cairo', 'Africa/Cairo', 'Our office'], ['Riyadh', 'Asia/Riyadh', 'Saudi Arabia'], ['Dubai', 'Asia/Dubai', 'UAE'], ['London', 'Europe/London', 'UK']];
+    const clocks = zones.map(([city, tz, note]) => {
+      let h = 12, m = 0, time = '--:--';
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(st.now));
+        h = +parts.find((p) => p.type === 'hour').value; m = +parts.find((p) => p.type === 'minute').value;
+        time = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      } catch (e) {}
+      return { city, note, time, h: ((h % 12) * 30 + m * 0.5).toFixed(1), m: (m * 6).toFixed(1) };
+    });
+    const F = [
+      ['Is there a fee for your advice?', '[Write the answer exactly as you want clients to read it.]'],
+      ['How quickly will an advisor reply?', 'During opening hours, usually within the hour on WhatsApp. Outside them, first thing the next morning.'],
+      ['Can you help if I live outside Egypt?', 'Yes. We do video calls and site visits by video, send every document by email, and walk you through signing from abroad.'],
+      ['Do you handle commercial, office and medical units?', 'Yes. Alongside homes, we compare commercial, administrative and medical units in the same areas.']
+    ];
+    return { ...__b,
+      ...this.contactVals(),
+      clocks,
+      faqs: F.map(([q, a], i) => ({ q, a, on: st.faq === i ? 'true' : 'false', cls: st.faq === i ? 'open' : '', toggle: () => this.setState({ faq: st.faq === i ? -1 : i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

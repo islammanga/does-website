@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Partner portal: sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+body{margin:0;font-family:Outfit,sans-serif;color:#1A1714;background:#F6F1E8;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:inherit}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* radius scale: xs 2px tags · sm 4px buttons, fields · md 8px cards, panels · lg 12px dialogs */
+.card{background:#FFFFFF;border:1px solid #E2D9C9;border-radius:8px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E}
+.serif{font-family:'Cormorant Garamond',serif}
+.btnP{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#D28C59;color:#0E0D0B;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnP:hover{background:#E2A06C}
+.btnD{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#1A1714;color:#F2D19A;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnD:hover{background:#2B261F}
+.btnO{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;background:transparent;color:#1A1714;border:1px solid #CDBFA9;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.btnO:hover{border-color:#8E5328;background:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #D9C9B0;border-radius:999px;background:#FFFFFF;color:#1A1714;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:#8E5328}
+.chip[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.fld{width:100%;min-height:48px;padding:0 14px;border:1px solid #D9C9B0;border-radius:4px;background:#FFFFFF;font-size:15px;color:#1A1714;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:#8E5328;box-shadow:0 0 0 3px rgba(210,140,89,.18)}
+:focus-visible{outline:2px solid #D28C59;outline-offset:2px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #D9C9B0;background:#FFFFFF;color:#1A1714;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ibtn:hover{border-color:#8E5328;color:#8E5328}
+.ibtn[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.ibtn[aria-pressed="true"] svg{fill:#F2D19A}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;border:1.5px solid #BFAF97;background:#FFFFFF;color:transparent;flex:none;cursor:pointer;transition:background .2s,border-color .2s}
+.tick[aria-checked="true"]{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:#F6F1E8}
+.side{position:sticky;top:0;height:100vh;background:#0E0D0B;color:#CFC6B7;display:flex;flex-direction:column;padding:28px 18px 22px;border-right:1px solid #1F1B16}
+.nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border-radius:4px;color:#CFC6B7;text-decoration:none;font-size:14px;letter-spacing:.02em;position:relative;transition:background .2s,color .2s}
+.nav a:hover{background:#1A1714;color:#F3EBDD}
+.nav a[aria-current="page"]{background:#1A1714;color:#F2D19A}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#D28C59;border-radius:2px}
+.nav .cnt{margin-left:auto;font-size:11px;color:#0E0D0B;background:#D28C59;border-radius:999px;padding:2px 8px;font-weight:600}
+.navH{font-size:10px;font-weight:600;letter-spacing:.22em;color:#6E675E;padding:22px 14px 8px;text-transform:uppercase}
+.main{min-width:0;padding:34px 40px 60px}
+.mtop{display:none}
+.tabbar{display:none}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}*{transition:none !important}}
+@media (max-width: 760px){
+[style*="font-size: 10px"],[style*="font-size: 11px"],.lbl,.tag{font-size:12px !important}
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:18px 20px 120px}
+.mtop{display:flex;align-items:center;justify-content:space-between;background:#0E0D0B;padding:14px 20px;position:sticky;top:0;z-index:20;margin:-18px -20px 22px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,11,.96);backdrop-filter:blur(12px);border-top:1px solid #2B261F;padding:8px 8px 14px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;color:#A9A196;text-decoration:none;font-size:11px;letter-spacing:.06em}
+.tabbar a[aria-current="page"]{color:#F2D19A}
+.dk{display:none !important}
+}
+@media (min-width: 761px){.ph{display:none !important}}
+
+.lg{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.lgL{position:relative;background:#0E0D0B;color:#F3EBDD;display:flex;flex-direction:column;justify-content:space-between;padding:48px 56px;overflow:hidden}
+.lgR{display:flex;align-items:center;justify-content:center;padding:48px}
+.glow{position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(210,140,89,.22),transparent 65%);right:-220px;bottom:-200px;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-60px,-40px)}}
+.err{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:4px;background:#FBEDE4;color:#7A3B1A;font-size:13px;line-height:1.5}
+@media (prefers-reduced-motion: reduce){.glow{animation:none}}
+@media (max-width: 760px){
+.lg{grid-template-columns:minmax(0,1fr)}
+.lgL{padding:28px 20px 34px;min-height:0;gap:40px}
+.lgL .big{font-size:40px !important}
+.lgL .foot{display:none}
+.lgR{padding:30px 20px 48px;align-items:flex-start}
+}
+
+</style>
+</helmet>
+<div class="lg">
+<div class="lgL"><span class="glow" aria-hidden="true"></span>
+<div style="position: relative; display: flex; flex-direction: column; gap: 10px"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 42px; width: auto; align-self: flex-start"><span style="font-size: 10px; font-weight: 600; letter-spacing: .3em; color: #8F8576">PARTNER PORTAL</span></div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 18px; max-width: 520px"><h1 class="serif big" style="margin: 0; font-weight: 300; font-size: 64px; line-height: 1.02">The whole market, <em style="color: #F2D19A">in your pocket.</em></h1><p style="margin: 0; font-size: 16px; line-height: 1.7; color: #CFC6B7">Every project, every unit and today's prices, ready to send to your client in a minute.</p></div>
+<div class="foot" style="position: relative; display: flex; gap: 34px"><span style="display: flex; flex-direction: column; gap: 4px"><span class="serif" style="font-size: 34px; color: #F2D19A; line-height: 1">174</span><span style="font-size: 12px; color: #A9A196">projects</span></span><span style="display: flex; flex-direction: column; gap: 4px"><span class="serif" style="font-size: 34px; color: #F2D19A; line-height: 1">133</span><span style="font-size: 12px; color: #A9A196">developers</span></span><span style="display: flex; flex-direction: column; gap: 4px"><span class="serif" style="font-size: 34px; color: #F2D19A; line-height: 1">Daily</span><span style="font-size: 12px; color: #A9A196">price updates</span></span></div>
+</div>
+<div class="lgR">
+<form onSubmit="{{submit}}" style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 class="serif" style="margin: 0; font-weight: 400; font-size: 40px; line-height: 1.05">{{title}}</h2><span style="font-size: 14px; color: #6E675E; line-height: 1.6">{{sub}}</span></div>
+<sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert"><span style="display: flex; margin-top: 1px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span>That email and password don't match. Check them, or reset your password below.</div></sc-if>
+<sc-if value="{{sentReset}}" hint-placeholder-val="{{ false }}"><div class="err" role="status" style="background: #EFF3EA; color: #33472A"><span style="display: flex; margin-top: 1px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>If that email has an account, a reset link is on its way.</div></sc-if>
+<sc-if value="{{isEmail}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Work email</span><input class="fld" type="email" autocomplete="username" value="{{email}}" onInput="{{onEmail}}" placeholder="name@doseinvestment.com" style="direction: ltr"></label></sc-if>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">New password</span><input class="fld" type="password" autocomplete="new-password" placeholder="At least 10 characters"></label><label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Type it again</span><input class="fld" type="password" autocomplete="new-password" placeholder="••••••••••"></label><span style="font-size: 12px; color: #6E675E; line-height: 1.5">Use 10 or more characters. A short sentence is easy to remember.</span></sc-if>
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; justify-content: space-between"><span class="lbl">Password</span><button type="button" onClick="{{toForgot}}" style="background: none; border: 0; padding: 0; font-size: 12px; color: #8E5328; cursor: pointer">Forgot it?</button></span><input class="fld" type="password" autocomplete="current-password" placeholder="••••••••"></label></sc-if>
+<button type="submit" class="btnD" onClick="{{submit}}" style="min-height: 52px">{{cta}}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<sc-if value="{{isForgot}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{toLogin}}" style="background: none; border: 0; font-size: 13px; color: #5E574F; cursor: pointer; min-height: 44px">← Back to sign in</button></sc-if>
+<span style="font-size: 12px; color: #6E675E; line-height: 1.6; border-top: 1px solid #E2D9C9; padding-top: 18px">Accounts are made by the Dose team. Need one? Ask Islam on WhatsApp.</span>
+</form></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"login"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: (props && props.screen) || 'login', email: '', err: false, sent: false, pw: '' }; }
+  renderVals() {
+    const st = this.state;
+    const set = (o) => this.setState(o);
+    const login = st.mode === 'login';
+    const np = st.mode === 'newpass';
+    return {
+      title: np ? 'Choose a new password.' : (login ? 'Welcome back.' : 'Reset your password.'),
+      sub: np ? 'You opened the link from your email. Pick a password you'+String.fromCharCode(8217)+'ll remember.' : login ? 'Sign in with the email the Dose team set up for you.' : 'Enter your work email and we’ll send you a link to choose a new one.',
+      cta: np ? (st.sent ? 'Saved, signing you in…' : 'Save and sign in') : (login ? 'Sign in' : 'Send the reset link'),
+      isLogin: login, isForgot: st.mode === 'forgot', isNew: np, isEmail: !np, showErr: st.err && login, sentReset: st.sent && st.mode === 'forgot',
+      email: st.email, onEmail: (e) => set({ email: e && e.target ? e.target.value : '', err: false }),
+      toForgot: () => set({ mode: 'forgot', err: false, sent: false }), toLogin: () => set({ mode: 'login', sent: false }),
+      submit: (e) => { if (e && e.preventDefault) e.preventDefault(); if (login) set({ err: true }); else set({ sent: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

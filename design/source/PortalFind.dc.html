@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Partner portal: find a project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+body{margin:0;font-family:Outfit,sans-serif;color:#1A1714;background:#F6F1E8;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:inherit}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* radius scale: xs 2px tags · sm 4px buttons, fields · md 8px cards, panels · lg 12px dialogs */
+.card{background:#FFFFFF;border:1px solid #E2D9C9;border-radius:8px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E}
+.serif{font-family:'Cormorant Garamond',serif}
+.btnP{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#D28C59;color:#0E0D0B;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnP:hover{background:#E2A06C}
+.btnD{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#1A1714;color:#F2D19A;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnD:hover{background:#2B261F}
+.btnO{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;background:transparent;color:#1A1714;border:1px solid #CDBFA9;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.btnO:hover{border-color:#8E5328;background:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #D9C9B0;border-radius:999px;background:#FFFFFF;color:#1A1714;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:#8E5328}
+.chip[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.fld{width:100%;min-height:48px;padding:0 14px;border:1px solid #D9C9B0;border-radius:4px;background:#FFFFFF;font-size:15px;color:#1A1714;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:#8E5328;box-shadow:0 0 0 3px rgba(210,140,89,.18)}
+:focus-visible{outline:2px solid #D28C59;outline-offset:2px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #D9C9B0;background:#FFFFFF;color:#1A1714;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ibtn:hover{border-color:#8E5328;color:#8E5328}
+.ibtn[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.ibtn[aria-pressed="true"] svg{fill:#F2D19A}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;border:1.5px solid #BFAF97;background:#FFFFFF;color:transparent;flex:none;cursor:pointer;transition:background .2s,border-color .2s}
+.tick[aria-checked="true"]{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:#F6F1E8}
+.side{position:sticky;top:0;height:100vh;background:#0E0D0B;color:#CFC6B7;display:flex;flex-direction:column;padding:28px 18px 22px;border-right:1px solid #1F1B16}
+.nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border-radius:4px;color:#CFC6B7;text-decoration:none;font-size:14px;letter-spacing:.02em;position:relative;transition:background .2s,color .2s}
+.nav a:hover{background:#1A1714;color:#F3EBDD}
+.nav a[aria-current="page"]{background:#1A1714;color:#F2D19A}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#D28C59;border-radius:2px}
+.nav .cnt{margin-left:auto;font-size:11px;color:#0E0D0B;background:#D28C59;border-radius:999px;padding:2px 8px;font-weight:600}
+.navH{font-size:10px;font-weight:600;letter-spacing:.22em;color:#6E675E;padding:22px 14px 8px;text-transform:uppercase}
+.main{min-width:0;padding:34px 40px 60px}
+.mtop{display:none}
+.tabbar{display:none}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}*{transition:none !important}}
+@media (max-width: 760px){
+[style*="font-size: 10px"],[style*="font-size: 11px"],.lbl,.tag{font-size:12px !important}
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:18px 20px 120px}
+.mtop{display:flex;align-items:center;justify-content:space-between;background:#0E0D0B;padding:14px 20px;position:sticky;top:0;z-index:20;margin:-18px -20px 22px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,11,.96);backdrop-filter:blur(12px);border-top:1px solid #2B261F;padding:8px 8px 14px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;color:#A9A196;text-decoration:none;font-size:11px;letter-spacing:.06em}
+.tabbar a[aria-current="page"]{color:#F2D19A}
+.dk{display:none !important}
+}
+@media (min-width: 761px){.ph{display:none !important}}
+
+.res{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;align-items:start}
+.row{display:grid;grid-template-columns:auto 120px minmax(0,1fr);gap:18px;align-items:stretch;padding:16px;transition:border-color .25s,box-shadow .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.row:hover{border-color:#CDBFA9;box-shadow:0 18px 40px -28px rgba(26,23,20,.45);transform:translateY(-2px)}
+.row.on{border-color:#D28C59;box-shadow:0 0 0 1px #D28C59}
+.thumb{position:relative;border-radius:4px;overflow:hidden;min-height:120px;display:flex;align-items:flex-end;padding:10px}
+.thumb .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:300;color:rgba(242,209,154,.55)}
+.stats{display:grid;grid-template-columns:1.45fr 1fr 1fr .7fr 1fr;gap:0;border-top:1px solid #EFE8DC;margin-top:14px;padding-top:12px}
+.stats > div{display:flex;flex-direction:column;gap:4px;padding-right:10px}
+.stats > div + div{padding-left:12px;border-left:1px solid #EFE8DC}
+.sv{font-size:14px;font-weight:500;color:#1A1714;white-space:nowrap}
+.mapBox{position:sticky;top:24px;height:760px;border-radius:8px;overflow:hidden;background:#1C1F1D;border:1px solid #2B261F}
+.pin{position:absolute;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#0E0D0B;color:#F2D19A;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid rgba(242,209,154,.45);cursor:pointer;transition:transform .25s,background .25s,color .25s;box-shadow:0 8px 18px -8px rgba(0,0,0,.7)}
+.pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:inherit;border-right:1px solid rgba(242,209,154,.45);border-bottom:1px solid rgba(242,209,154,.45);transform:translateX(-50%) rotate(45deg)}
+.pin.on{background:#D28C59;color:#0E0D0B;transform:translate(-50%,-100%) scale(1.08);z-index:3}
+.selbar{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:18px;padding:12px 12px 12px 24px;background:#0E0D0B;color:#F3EBDD;border-radius:8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:barIn .5s cubic-bezier(.2,.7,.2,1) both;margin-left:124px}
+@keyframes barIn{from{opacity:0;transform:translate(-50%,20px)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid #D9C9B0;border-radius:999px;padding:3px;background:#FFFFFF}
+.seg button{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-size:12px;font-weight:600;letter-spacing:.12em;color:#6E675E;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#1A1714;color:#F2D19A}
+@media (max-width: 760px){
+.res{grid-template-columns:minmax(0,1fr)}
+.res.mapOn .list{display:none}
+.res:not(.mapOn) .mapBox{display:none}
+.mapBox{position:relative;top:0;height:560px}
+.row{grid-template-columns:auto 96px minmax(0,1fr);gap:12px;padding:14px}
+.thumb{min-height:96px;padding:8px}
+.thumb .tag{letter-spacing:.06em;padding:4px 6px}
+.thumb .ini{font-size:34px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+.stats > div:nth-child(odd){padding-left:0;border-left:0}
+.stats > div:nth-child(5){display:none}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.selbar{left:12px;right:12px;bottom:84px;transform:none;margin-left:0;padding:10px 10px 10px 16px;gap:10px}
+@keyframes barIn{from{opacity:0;transform:translateY(20px)}}
+.ttl{font-size:40px !important}
+}
+
+</style>
+</helmet>
+<div class="shell">
+<aside class="side" aria-label="Portal">
+<a href="#" aria-label="Dose Investment partner portal" style="display: block; line-height: 0; padding: 0 14px"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 38px; width: auto"></a>
+<span style="padding: 12px 14px 0; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: #8F8576">PARTNER PORTAL</span>
+<nav class="nav" aria-label="Partner" style="margin-top: 30px; display: flex; flex-direction: column; gap: 2px"><a href="#" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a project</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.8 6.9 19.4l1-5.6-4.1-4 5.7-.8z"/></svg><span>Saved</span><span class="cnt">{{savedN}}</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L3.5 10.6l6.8 2.6 2.6 6.8z"/><path d="M10.3 13.2l4.5-4.5"/></svg><span>Offers sent</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>My account</span></a></nav>
+<div class="navH">Admin</div><nav class="nav" aria-label="Admin" style="display: flex; flex-direction: column; gap: 2px"><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-7M3 20.5h18"/></svg><span>Overview</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5.5l7-2v17M12 8.5l7 2v10M3.5 20.5h17M8 8h1M8 11.5h1M8 15h1M15.5 13h1M15.5 16.5h1"/></svg><span>Projects</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4.5 15v4.5h15V15"/></svg><span>Price import</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><span>Developers</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></svg><span>Master plans</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v11H4z"/><path d="M4 7l8 6 8-6"/></svg><span>Leads</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>Team accounts</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Site settings</span></a></nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #A9A196; font-size: 13px; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>View the website</a>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-top: 1px solid #1F1B16">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #2B261F; color: #F2D19A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; letter-spacing: .06em; flex: none">IS</span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="color: #F3EBDD; font-size: 14px">Islam</span><span style="font-size: 12px; color: #8F8576">Admin</span></span>
+<a href="#" aria-label="Sign out" style="margin-left: auto; color: #8F8576; display: flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h4v15h-4M10 16.5L5.5 12 10 7.5M5.5 12h10"/></svg></a>
+</div></div>
+</aside>
+<main class="main">
+<div class="mtop"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 30px; width: auto"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #2B261F; color: #F2D19A; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">IS</span></div></div>
+<header class="rise" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin: 6px 0 26px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="lbl" style="color: #8E5328">Good morning, Islam</span>
+<h1 class="serif ttl" style="margin: 0; font-weight: 300; font-size: 52px; line-height: 1.02; letter-spacing: -0.01em">Find the right project, <em style="color: #8E5328">fast.</em></h1></div>
+<div class="dk" style="display: flex; gap: 28px; padding-bottom: 6px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span class="serif" style="font-size: 30px; line-height: 1">174</span><span style="font-size: 12px; color: #6E675E">projects</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span class="serif" style="font-size: 30px; line-height: 1">133</span><span style="font-size: 12px; color: #6E675E">developers</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span class="serif" style="font-size: 30px; line-height: 1; color: #8E5328">Today</span><span style="font-size: 12px; color: #6E675E">prices updated</span></span></div>
+</header>
+<label class="rise" style="display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 0 20px; background: #FFFFFF; border: 1px solid #D9C9B0; border-radius: 8px; box-shadow: 0 18px 40px -32px rgba(26,23,20,.5); animation-delay: .08s"><span style="color: #8E5328; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span class="dk" style="position: absolute; left: -9999px">Search</span><input type="search" value="{{q}}" onInput="{{onQ}}" placeholder="Project, developer or area: try “R7” or “Tatweer”" aria-label="Search projects" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 17px; color: #1A1714"><span class="dk" style="font-size: 13px; color: #6E675E; white-space: nowrap">{{count}} results</span></label>
+<div class="rise" style="display: flex; flex-direction: column; gap: 12px; margin: 18px 0 26px; animation-delay: .14s">
+<div class="chips" role="group" aria-label="Area"><sc-for list="{{areas}}" as="c"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+<div class="chips" role="group" aria-label="Budget, status and bedrooms"><sc-for list="{{budgets}}" as="c"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for><span aria-hidden="true" style="width: 1px; background: #D9C9B0; margin: 6px 4px; flex: none"></span><sc-for list="{{statuses}}" as="c"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for><span aria-hidden="true" style="width: 1px; background: #D9C9B0; margin: 6px 4px; flex: none"></span><sc-for list="{{bedsL}}" as="c"><button type="button" class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap">
+<div class="seg" role="group" aria-label="Show"><button type="button" aria-pressed="{{tabAll}}" onClick="{{showAll}}">ALL</button><button type="button" aria-pressed="{{tabSaved}}" onClick="{{showSaved}}">SAVED · {{savedN}}</button></div>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; color: #6E675E">{{count}} projects · {{sortLabel}}</span><button type="button" class="btnO dk" onClick="{{cycleSort}}" style="min-height: 38px; padding: 0 14px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Sort</button>
+<div class="seg ph" role="group" aria-label="View"><button type="button" aria-pressed="{{vList}}" onClick="{{toList}}">LIST</button><button type="button" aria-pressed="{{vMap}}" onClick="{{toMap}}">MAP</button></div></div>
+</div>
+<div class="res {{resCls}}">
+<div class="list" style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{rows}}" as="p">
+<article class="card row {{p.cls}}" onMouseEnter="{{p.hover}}">
+<button type="button" class="tick" role="checkbox" aria-checked="{{p.selA}}" aria-label="Select {{p.name}}" onClick="{{p.toggle}}" style="align-self: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+<a href="#" class="thumb" aria-label="Open {{p.name}}" style="background: linear-gradient(160deg, {{p.tone}} 0%, #14120F 100%); text-decoration: none"><span class="ini">{{p.ini}}</span><span class="tag" style="position: relative; background: {{p.tagBg}}; color: {{p.tagFg}}">{{p.tagTxt}}</span></a>
+<div style="min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><a href="#" class="serif" style="font-size: 28px; line-height: 1.05; color: #1A1714; text-decoration: none">{{p.name}}</a><span style="font-size: 13px; color: #6E675E">{{p.dev}} · {{p.where}}</span></div>
+<button type="button" class="ibtn" aria-label="Save {{p.name}}" aria-pressed="{{p.savedA}}" onClick="{{p.save}}" style="flex: none"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.8 6.9 19.4l1-5.6-4.1-4 5.7-.8z"/></svg></button></div>
+<div class="stats"><div><span class="lbl" style="font-size: 10px">From</span><span class="sv">{{p.priceTxt}}</span></div><div><span class="lbl" style="font-size: 10px">Plan</span><span class="sv">{{p.plan}}</span></div><div><span class="lbl" style="font-size: 10px">Delivery</span><span class="sv">{{p.del}}</span></div><div><span class="lbl" style="font-size: 10px">Units</span><span class="sv">{{p.unitsTxt}}</span></div><div><span class="lbl" style="font-size: 10px">Commission</span><span class="sv">{{p.comm}}</span></div></div>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px"><span class="serif" style="font-size: 30px">Nothing matches yet.</span><span style="font-size: 14px; color: #6E675E">Try another area or a wider budget.</span><button type="button" class="btnO" onClick="{{clearAll}}">Clear filters</button></div></sc-if>
+</div>
+<div class="mapBox" aria-label="Map of the results">
+<svg aria-hidden="true" viewBox="0 0 440 760" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs><radialGradient id="g1" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2A2B26"/><stop offset="1" stop-color="#171917"/></radialGradient>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#3A3A33"/></pattern></defs>
+<rect width="440" height="760" fill="url(#g1)"/><rect width="440" height="760" fill="url(#dots)" opacity=".55"/>
+<path d="M0 0H440V70C360 88 280 64 200 84S60 96 0 80Z" fill="#1C2A2E"/>
+<path d="M440 520C400 560 380 640 392 760H440Z" fill="#1C2A2E"/>
+<path d="M150 760C160 640 170 520 182 400S196 220 172 120" stroke="#25363A" stroke-width="7" fill="none"/>
+<path d="M40 300C120 330 200 320 270 300S380 260 440 270" stroke="#3B3A31" stroke-width="2" fill="none"/>
+<path d="M180 380C230 360 300 365 340 330S420 300 440 296" stroke="#3B3A31" stroke-width="2" fill="none"/>
+<path d="M230 200C250 300 250 420 300 520S380 640 410 760" stroke="#3B3A31" stroke-width="2" fill="none"/>
+<ellipse cx="225" cy="340" rx="58" ry="44" fill="none" stroke="#45433A" stroke-width="1.5" stroke-dasharray="3 4"/>
+<g font-family="Outfit, sans-serif" font-size="9" font-weight="600" letter-spacing="2.2" fill="#8F8576">
+<text x="22" y="62">MEDITERRANEAN</text><text x="40" y="132">NORTH COAST</text><text x="46" y="318">WEST CAIRO</text><text x="190" y="290">NEW CAIRO</text><text x="300" y="252">NEW CAPITAL</text><text x="300" y="590">AIN SOKHNA</text><text x="395" y="700" transform="rotate(-80 395 700)">RED SEA</text></g>
+</svg>
+<sc-for list="{{pins}}" as="m"><button type="button" class="pin {{m.cls}}" onClick="{{m.pick}}" style="left: {{m.x}}; top: {{m.y}}">{{m.label}}</button></sc-for>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; gap: 6px"><span class="tag" style="background: rgba(14,13,11,.85); color: #F2D19A">Satellite</span><span class="tag" style="background: rgba(255,255,255,.12); color: #CFC6B7">Street</span></div>
+<div style="position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; gap: 6px"><button type="button" class="ibtn" aria-label="Zoom in" style="background: rgba(14,13,11,.85); color: #F2D19A; border-color: #2B261F"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="ibtn" aria-label="Draw an area" style="background: rgba(14,13,11,.85); color: #F2D19A; border-color: #2B261F"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10z"/><path d="M13.5 7l3.5 3.5"/></svg></button></div>
+<div style="position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 14px 16px; background: rgba(14,13,11,.9); border: 1px solid #2B261F; border-radius: 8px; color: #F3EBDD; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 10px; letter-spacing: .2em; color: #A9A196">ON THE MAP</span><span class="serif" style="font-size: 22px; line-height: 1.1">{{mapName}}</span><span style="font-size: 12px; color: #CFC6B7">{{mapSub}}</span></span>
+<button type="button" class="btnP" onClick="{{openFocus}}" style="min-height: 40px; padding: 0 16px; flex: none">Open <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</div>
+</div>
+</main>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div class="selbar" role="region" aria-label="Selected projects">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 500; white-space: nowrap">{{selN}} selected</span><span class="dk" style="font-size: 12px; color: #A9A196; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px">{{selNames}}</span></span>
+<button type="button" onClick="{{clearSel}}" style="background: transparent; border: 0; color: #A9A196; font-size: 12px; letter-spacing: .14em; cursor: pointer; min-height: 44px">CLEAR</button>
+<button type="button" class="btnP" onClick="{{sendSel}}" style="white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L3.5 10.6l6.8 2.6 2.6 6.8z"/><path d="M10.3 13.2l4.5-4.5"/></svg>Send to client</button>
+</div>
+</sc-if>
+<nav class="tabbar" aria-label="Portal"><a href="#" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find</span></a><a href="#" ><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.8 6.9 19.4l1-5.6-4.1-4 5.7-.8z"/></svg><span>Saved</span></a><a href="#" ><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L3.5 10.6l6.8 2.6 2.6 6.8z"/><path d="M10.3 13.2l4.5-4.5"/></svg><span>Offers</span></a><a href="#" ><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>Account</span></a></nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: '', area: 'all', budget: 'any', status: 'all', beds: 'any', saved: ['oro', 'bloom'], sel: ['oro', 'ravie'], tab: 'all', view: 'list', sort: 0, focus: 'oro' }; }
+  renderVals() {
+    const st = this.state;
+    const P = [
+      { id: 'oro', name: 'Oro', dev: 'Ava Mina Group', area: 'capital', where: 'R7 · New Capital', price: 6672800, size: '138 – 245 m²', plan: '10% · 8 yrs', del: 'Ready now', ready: true, beds: [2, 3], units: 14, comm: '2.5%', tone: '#33291F', x: 71, y: 42 },
+      { id: 'ravie', name: 'Ravie', dev: 'Captain', area: 'capital', where: 'R8 · New Capital', price: 2795000, size: '62 – 190 m²', plan: '5% · 12 yrs', del: '2030', ready: false, beds: [1, 2, 3], units: 31, comm: '3%', tone: '#2A2520', x: 76, y: 35 },
+      { id: 'bloom', name: 'Bloomfields', dev: 'Tatweer Misr', area: 'cairo', where: 'Mostakbal City · New Cairo', price: 6598000, size: '76 – 260 m²', plan: '5% · 9 yrs', del: 'Ready now', ready: true, beds: [1, 2, 3, 4], units: 22, comm: '2.5%', tone: '#2E2A22', x: 57, y: 49 },
+      { id: 'sueno', name: 'Sueno', dev: 'SAK', area: 'capital', where: 'R7 · New Capital', price: 3120000, size: '60 – 175 m²', plan: '15% · 7 yrs', del: '2028', ready: false, beds: [1, 2], units: 9, comm: '3%', tone: '#2C2721', x: 68, y: 47 },
+      { id: 'taj', name: 'Taj City', dev: 'Madinet Masr', area: 'cairo', where: 'New Cairo', price: 0, size: '[sizes]', plan: '5% · 10 yrs', del: '3 yrs', ready: false, beds: [2, 3, 4], units: 46, comm: '2.5%', tone: '#2B2620', x: 47, y: 41 },
+      { id: 'sarai', name: 'Sarai', dev: 'Madinet Masr', area: 'cairo', where: 'Mostakbal City · New Cairo', price: 0, size: '[sizes]', plan: '5% · 12 yrs', del: '1 – 4 yrs', ready: false, beds: [1, 2, 3, 4], units: 58, comm: '2.5%', tone: '#2C2721', x: 53, y: 55 },
+      { id: 'dbay', name: 'D-Bay', dev: 'Tatweer Misr', area: 'coast', where: 'North Coast', price: 0, size: '[sizes]', plan: '10% · 9 yrs', del: 'New launch', ready: false, beds: [1, 2, 3], units: 40, comm: '3%', tone: '#1F2A2B', x: 15, y: 14 },
+      { id: 'monte', name: 'Il Monte Galala', dev: 'Tatweer Misr', area: 'sokhna', where: 'Galala · Ain Sokhna', price: 0, size: '[sizes]', plan: '10% · 9 yrs', del: 'Ready now', ready: true, beds: [1, 2, 3], units: 18, comm: '2.5%', tone: '#24282A', x: 88, y: 82 }
+    ];
+    const fmt = (n) => n ? 'EGP ' + n.toLocaleString('en-US') : 'EGP [price]';
+    const short = (n) => n ? (n >= 1e7 ? Math.round(n / 1e6) : (n / 1e6).toFixed(1).replace('.0', '')) + 'M' : '';
+    const set = (o) => this.setState(o);
+    const B = [['any', 'Any budget', 0, 1e12], ['3-5', '3M – 5M', 3e6, 5e6], ['5-10', '5M – 10M', 5e6, 1e7], ['10-25', '10M – 25M', 1e7, 2.5e7], ['25+', '25M+', 2.5e7, 1e12]];
+    const A = [['all', 'All areas'], ['cairo', 'New Cairo'], ['capital', 'New Capital'], ['coast', 'North Coast'], ['sokhna', 'Ain Sokhna'], ['west', 'West Cairo']];
+    const S = [['all', 'Any status'], ['ready', 'Ready to move'], ['off', 'Off-plan']];
+    const R = [['any', 'Any bedrooms'], ['1', '1 bed'], ['2', '2 beds'], ['3', '3 beds'], ['4', '4+']];
+    const SORTS = ['Recommended', 'Price: low to high', 'Price: high to low'];
+    const q = (st.q || '').trim().toLowerCase();
+    const b = B.find((x) => x[0] === st.budget) || B[0];
+    let list = P.filter((p) => (st.area === 'all' || p.area === st.area)
+      && (st.status === 'all' || (st.status === 'ready' ? p.ready : !p.ready))
+      && (st.beds === 'any' || p.beds.some((n) => st.beds === '4' ? n >= 4 : String(n) === st.beds))
+      && (st.budget === 'any' || (p.price && p.price >= b[2] && p.price < b[3]))
+      && (!q || (p.name + ' ' + p.dev + ' ' + p.where).toLowerCase().includes(q))
+      && (st.tab === 'all' || st.saved.includes(p.id)));
+    if (st.sort === 1) list = list.slice().sort((x, y) => (x.price || 9e12) - (y.price || 9e12));
+    if (st.sort === 2) list = list.slice().sort((x, y) => (y.price || 0) - (x.price || 0));
+    const toggle = (arr, id) => arr.includes(id) ? arr.filter((x) => x !== id) : arr.concat(id);
+    const chipsOf = (defs, key) => defs.map(([k, l]) => ({ label: l, on: st[key] === k ? 'true' : 'false', pick: () => set({ [key]: st[key] === k && k !== defs[0][0] ? defs[0][0] : k }) }));
+    const focus = P.find((p) => p.id === st.focus) || P[0];
+    const statusTag = (p) => p.ready ? ['Ready', '#F2D19A', '#1A1714'] : (p.del === 'New launch' ? ['Launch', '#D28C59', '#0E0D0B'] : ['Off-plan', 'rgba(14,13,11,.78)', '#F2D19A']);
+    return {
+      q: st.q, onQ: (e) => set({ q: e && e.target ? e.target.value : '' }),
+      count: String(list.length), empty: list.length === 0,
+      areas: chipsOf(A, 'area'), budgets: chipsOf(B.map((x) => [x[0], x[1]]), 'budget'), statuses: chipsOf(S, 'status'), bedsL: chipsOf(R, 'beds'),
+      tabAll: st.tab === 'all' ? 'true' : 'false', tabSaved: st.tab === 'saved' ? 'true' : 'false',
+      showAll: () => set({ tab: 'all' }), showSaved: () => set({ tab: 'saved' }), savedN: String(st.saved.length),
+      sortLabel: SORTS[st.sort].toLowerCase(), cycleSort: () => set({ sort: (st.sort + 1) % 3 }),
+      vList: st.view === 'list' ? 'true' : 'false', vMap: st.view === 'map' ? 'true' : 'false',
+      toList: () => set({ view: 'list' }), toMap: () => set({ view: 'map' }), resCls: st.view === 'map' ? 'mapOn' : '',
+      clearAll: () => set({ q: '', area: 'all', budget: 'any', status: 'all', beds: 'any', tab: 'all' }),
+      rows: list.map((p) => { const t = statusTag(p); const sel = st.sel.includes(p.id); const sv = st.saved.includes(p.id); return { name: p.name, dev: p.dev, where: p.where, plan: p.plan, del: p.del, comm: p.comm, tone: p.tone, ini: p.name.charAt(0), priceTxt: fmt(p.price), unitsTxt: String(p.units), tagTxt: t[0], tagBg: t[1], tagFg: t[2], cls: sel ? 'on' : '', selA: sel ? 'true' : 'false', savedA: sv ? 'true' : 'false', toggle: () => set({ sel: toggle(st.sel, p.id) }), save: () => set({ saved: toggle(st.saved, p.id) }), hover: () => { if (st.focus !== p.id) set({ focus: p.id }); } }; }),
+      pins: list.map((p) => ({ x: p.x + '%', y: p.y + '%', label: p.price ? short(p.price) : p.name, cls: (st.sel.includes(p.id) || st.focus === p.id) ? 'on' : '', pick: () => set({ focus: p.id }) })),
+      mapName: focus.name, mapSub: focus.where + ' · from ' + fmt(focus.price), openFocus: () => {},
+      hasSel: st.sel.length > 0, selN: String(st.sel.length), selNames: P.filter((p) => st.sel.includes(p.id)).map((p) => p.name).join(' · '),
+      clearSel: () => set({ sel: [] }), sendSel: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Admin: price import</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+body{margin:0;font-family:Outfit,sans-serif;color:#1A1714;background:#F6F1E8;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:inherit}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* radius scale: xs 2px tags · sm 4px buttons, fields · md 8px cards, panels · lg 12px dialogs */
+.card{background:#FFFFFF;border:1px solid #E2D9C9;border-radius:8px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E}
+.serif{font-family:'Cormorant Garamond',serif}
+.btnP{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#D28C59;color:#0E0D0B;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnP:hover{background:#E2A06C}
+.btnD{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#1A1714;color:#F2D19A;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnD:hover{background:#2B261F}
+.btnO{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;background:transparent;color:#1A1714;border:1px solid #CDBFA9;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.btnO:hover{border-color:#8E5328;background:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #D9C9B0;border-radius:999px;background:#FFFFFF;color:#1A1714;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:#8E5328}
+.chip[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.fld{width:100%;min-height:48px;padding:0 14px;border:1px solid #D9C9B0;border-radius:4px;background:#FFFFFF;font-size:15px;color:#1A1714;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:#8E5328;box-shadow:0 0 0 3px rgba(210,140,89,.18)}
+:focus-visible{outline:2px solid #D28C59;outline-offset:2px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #D9C9B0;background:#FFFFFF;color:#1A1714;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ibtn:hover{border-color:#8E5328;color:#8E5328}
+.ibtn[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.ibtn[aria-pressed="true"] svg{fill:#F2D19A}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;border:1.5px solid #BFAF97;background:#FFFFFF;color:transparent;flex:none;cursor:pointer;transition:background .2s,border-color .2s}
+.tick[aria-checked="true"]{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:#F6F1E8}
+.side{position:sticky;top:0;height:100vh;background:#0E0D0B;color:#CFC6B7;display:flex;flex-direction:column;padding:28px 18px 22px;border-right:1px solid #1F1B16}
+.nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border-radius:4px;color:#CFC6B7;text-decoration:none;font-size:14px;letter-spacing:.02em;position:relative;transition:background .2s,color .2s}
+.nav a:hover{background:#1A1714;color:#F3EBDD}
+.nav a[aria-current="page"]{background:#1A1714;color:#F2D19A}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#D28C59;border-radius:2px}
+.nav .cnt{margin-left:auto;font-size:11px;color:#0E0D0B;background:#D28C59;border-radius:999px;padding:2px 8px;font-weight:600}
+.navH{font-size:10px;font-weight:600;letter-spacing:.22em;color:#6E675E;padding:22px 14px 8px;text-transform:uppercase}
+.main{min-width:0;padding:34px 40px 60px}
+.mtop{display:none}
+.tabbar{display:none}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}*{transition:none !important}}
+@media (max-width: 760px){
+[style*="font-size: 10px"],[style*="font-size: 11px"],.lbl,.tag{font-size:12px !important}
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:18px 20px 120px}
+.mtop{display:flex;align-items:center;justify-content:space-between;background:#0E0D0B;padding:14px 20px;position:sticky;top:0;z-index:20;margin:-18px -20px 22px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,11,.96);backdrop-filter:blur(12px);border-top:1px solid #2B261F;padding:8px 8px 14px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;color:#A9A196;text-decoration:none;font-size:11px;letter-spacing:.06em}
+.tabbar a[aria-current="page"]{color:#F2D19A}
+.dk{display:none !important}
+}
+@media (min-width: 761px){.ph{display:none !important}}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px}
+.kv{font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:300}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6E675E;text-align:left;padding:12px 16px;background:#FBF8F2;border-bottom:1px solid #E2D9C9;white-space:nowrap}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EFE8DC;vertical-align:middle}
+.tbl tr:hover td{background:#FBF8F2}
+.sw{position:relative;display:inline-flex;width:40px;height:24px;border-radius:999px;background:#D9CFBF;border:0;cursor:pointer;transition:background .25s;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.sw[aria-checked="true"]{background:#D28C59}
+.sw[aria-checked="true"]::after{transform:translateX(16px)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:6px 0 26px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.act{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #EFE8DC;font-size:14px;line-height:1.5}
+.act:last-child{border-bottom:0}
+.qa{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #E2D9C9;border-radius:8px;background:#FFFFFF;text-decoration:none;color:#1A1714;transition:border-color .25s,transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.qa:hover{border-color:#CDBFA9;transform:translateY(-2px);box-shadow:0 16px 34px -26px rgba(26,23,20,.5)}
+.qi{width:42px;height:42px;border-radius:50%;background:#FBF1E6;color:#8E5328;display:flex;align-items:center;justify-content:center;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #E2D9C9;overflow-x:auto;scrollbar-width:none}
+.tabs button{min-height:48px;padding:0 18px;border:0;background:transparent;font-size:14px;color:#6E675E;cursor:pointer;position:relative;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:#1A1714;font-weight:500}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:#D28C59}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fl{display:flex;flex-direction:column;gap:8px}
+.help{font-size:12px;color:#6E675E;line-height:1.5}
+.ar{direction:rtl;font-family:'IBM Plex Sans Arabic',Outfit,sans-serif}
+.edGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.sticky{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
+.sec{padding:26px;display:flex;flex-direction:column;gap:18px}
+.saveBar{position:fixed;left:248px;right:0;bottom:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 40px;background:#0E0D0B;color:#F3EBDD;animation:barIn .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes barIn{from{transform:translateY(100%)}}
+.steps{display:flex;gap:0;align-items:center}
+.stp{display:flex;align-items:center;gap:10px;font-size:14px;color:#6E675E}
+.stp .n{width:30px;height:30px;border-radius:50%;border:1px solid #CDBFA9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#FFFFFF}
+.stp.on{color:#1A1714;font-weight:500}.stp.on .n{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.stp.done .n{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+.ln{flex:1;height:1px;background:#CDBFA9;margin:0 16px;min-width:40px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sc{padding:18px 20px;display:flex;flex-direction:column;gap:6px;border-radius:8px;border:1px solid #E2D9C9;background:#FFFFFF;cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.sc[aria-pressed="true"]{border-color:#1A1714;box-shadow:0 0 0 1px #1A1714}
+.up{color:#9A3B22}.dn{color:#3F6B3B}
+.bar{height:6px;border-radius:3px;background:#EFE8DC;overflow:hidden}
+.bar > span{display:block;height:100%;background:#D28C59;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+
+</style>
+</helmet>
+<div class="shell"><aside class="side" aria-label="Portal">
+<a href="#" aria-label="Dose Investment partner portal" style="display: block; line-height: 0; padding: 0 14px"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 38px; width: auto"></a>
+<span style="padding: 12px 14px 0; font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: #8F8576">PARTNER PORTAL</span>
+<nav class="nav" aria-label="Partner" style="margin-top: 30px; display: flex; flex-direction: column; gap: 2px"><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a project</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.8 6.9 19.4l1-5.6-4.1-4 5.7-.8z"/></svg><span>Saved</span><span class="cnt">{{savedN}}</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L3.5 10.6l6.8 2.6 2.6 6.8z"/><path d="M10.3 13.2l4.5-4.5"/></svg><span>Offers sent</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>My account</span></a></nav>
+<div class="navH">Admin</div><nav class="nav" aria-label="Admin" style="display: flex; flex-direction: column; gap: 2px"><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-7M3 20.5h18"/></svg><span>Overview</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5.5l7-2v17M12 8.5l7 2v10M3.5 20.5h17M8 8h1M8 11.5h1M8 15h1M15.5 13h1M15.5 16.5h1"/></svg><span>Projects</span></a><a href="#" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4.5 15v4.5h15V15"/></svg><span>Price import</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><span>Developers</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></svg><span>Master plans</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v11H4z"/><path d="M4 7l8 6 8-6"/></svg><span>Leads</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/></svg><span>Team accounts</span></a><a href="#" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Site settings</span></a></nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #A9A196; font-size: 13px; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>View the website</a>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-top: 1px solid #1F1B16">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #2B261F; color: #F2D19A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; letter-spacing: .06em; flex: none">IS</span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="color: #F3EBDD; font-size: 14px">Islam</span><span style="font-size: 12px; color: #8F8576">Admin</span></span>
+<a href="#" aria-label="Sign out" style="margin-left: auto; color: #8F8576; display: flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h4v15h-4M10 16.5L5.5 12 10 7.5M5.5 12h10"/></svg></a>
+</div></div>
+</aside><main class="main">
+<header class="hd rise"><div style="display: flex; flex-direction: column; gap: 10px"><span class="lbl" style="color: #8E5328">Admin · price import</span><h1 class="serif" style="margin: 0; font-weight: 300; font-size: 52px; line-height: 1.02">New prices, <em style="color: #8E5328">checked before they go live.</em></h1></div></header>
+<div class="card rise" style="padding: 18px 24px; margin-bottom: 20px; animation-delay: .05s"><div class="steps"><span class="stp done"><span class="n"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Upload the sheet</span><span class="ln"></span><span class="stp {{s2}}"><span class="n">2</span>Check what changes</span><span class="ln"></span><span class="stp {{s3}}"><span class="n">3</span>Apply</span></div></div>
+<div style="display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card rise" style="padding: 18px 20px; display: flex; align-items: center; gap: 16px; animation-delay: .08s"><span class="qi" style="background: #EEF2EA; color: #3F6B3B"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">NewCapital_R7_R8_22Dec.xlsx</span><span class="help">3 sheets · 412 rows · read in 2 seconds · matched to 18 projects</span></span><button type="button" class="btnO" style="min-height: 38px">Choose another file</button></div>
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ true }}">
+<div class="sum rise" style="animation-delay: .12s"><sc-for list="{{cards}}" as="c"><button type="button" class="sc" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span class="lbl">{{c.label}}</span><span class="serif" style="font-size: 38px; line-height: 1; color: {{c.col}}">{{c.n}}</span><span class="help">{{c.sub}}</span></button></sc-for></div>
+<section class="card rise" style="overflow: hidden; animation-delay: .16s"><table class="tbl"><thead><tr><th>Change</th><th>Project</th><th>Unit</th><th>Was</th><th>Now</th><th style="text-align: right">Difference</th></tr></thead><tbody>
+<sc-for list="{{rows}}" as="r"><tr><td><span class="tag" style="background: {{r.bg}}; color: {{r.fg}}">{{r.kind}}</span></td><td class="serif" style="font-size: 19px">{{r.proj}}</td><td><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{r.code}}</span><span class="help">{{r.desc}}</span></span></td><td style="color: #6E675E; white-space: nowrap">{{r.was}}</td><td style="white-space: nowrap; font-weight: 500">{{r.now}}</td><td style="text-align: right; white-space: nowrap" class="{{r.cls}}">{{r.diff}}</td></tr></sc-for>
+</tbody></table><div style="padding: 14px 18px; font-size: 13px; color: #6E675E">Showing {{shown}} of 51 changes · units not in the sheet are marked sold, not deleted</div></section>
+</sc-if>
+<sc-if value="{{isApplying}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 40px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center"><span class="serif" style="font-size: 34px">Updating New Capital…</span><div class="bar" style="width: 100%; max-width: 420px"><span style="width: {{pct}}"></span></div><span class="help">Don't close this page. It takes about 20 seconds.</span></section></sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 44px 40px; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center"><span class="qi" style="width: 56px; height: 56px; background: #D28C59; color: #0E0D0B"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="serif" style="font-size: 38px; line-height: 1.05">New Capital is up to date.</span><span style="font-size: 15px; color: #5E574F; max-width: 460px; line-height: 1.6">51 changes applied. Your team sees the new prices now, and the website starting prices were updated.</span><div style="display: flex; gap: 10px; margin-top: 8px"><button type="button" class="btnO" onClick="{{again}}">Upload another area</button><a href="#" class="btnD">View New Capital projects</a></div></section></sc-if>
+</div>
+<aside class="sticky rise" style="animation-delay: .14s">
+<div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px"><span class="lbl">Replace prices for</span>
+<sc-for list="{{areasL}}" as="a"><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px">{{a.name}}</span><span class="help">{{a.sub}}</span></span><button type="button" class="sw" role="switch" aria-checked="{{a.on}}" aria-label="Replace {{a.name}}" onClick="{{a.pick}}"></button></div></sc-for>
+<span class="help" style="border-top: 1px solid #EFE8DC; padding-top: 12px">Areas you leave off keep their current prices.</span></div>
+<button type="button" class="btnP" onClick="{{apply}}" style="min-height: 54px">{{applyLbl}}</button>
+<span class="help" style="text-align: center">Nothing changes until you press Apply. You can undo for 24 hours.</span>
+</aside></div>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { f: 'all', step: 'review', pct: 0, areas: { capital: true, cairo: false } }; }
+  renderVals() {
+    const st = this.state; const set = (o) => this.setState(o);
+    const D = [
+      ['new', 'Oro', 'B5-PH3', 'Penthouse · 252 m²', 0, 12350000], ['new', 'Ravie', 'R8-C-512', 'Apartment · 118 m²', 0, 5310000],
+      ['up', 'Oro', 'B2-104', 'Apartment · 156 m²', 7390000, 7604000], ['up', 'Oro', 'B3-207', 'Apartment · 172 m²', 8210000, 8450000],
+      ['up', 'Sueno', 'S-2-08', 'Apartment · 88 m²', 4450000, 4580000], ['down', 'Ravie', 'R8-A-104', 'Apartment · 62 m²', 2840000, 2795000],
+      ['up', 'Ravie', 'R8-B-301', 'Apartment · 140 m²', 6120000, 6300000], ['gone', 'Sueno', 'S-1-03', 'Apartment · 60 m²', 3120000, 0],
+      ['gone', 'Oro', 'B1-002', 'Apartment · 138 m²', 6620000, 0]
+    ];
+    const K = { new: ['New unit', '#1A1714', '#F2D19A'], up: ['Price up', '#FBEDE4', '#9A3B22'], down: ['Price down', '#EEF2EA', '#3F6B3B'], gone: ['Sold out', '#EFE8DC', '#5E574F'] };
+    const money = (n) => 'EGP ' + n.toLocaleString('en-US');
+    const list = D.filter((d) => st.f === 'all' || d[0] === st.f);
+    const C = [['all', 'All changes', '51', 'in 18 projects', '#1A1714'], ['new', 'New units', '12', 'added to the market', '#1A1714'], ['up', 'Price up', '31', 'average +2.8%', '#9A3B22'], ['gone', 'Sold out', '8', 'no longer in the sheet', '#5E574F']];
+    const AR = [['capital', 'New Capital', '18 projects in this file'], ['cairo', 'New Cairo', 'Not in this file']];
+    const run = () => { set({ step: 'apply', pct: 0 }); [30, 65, 100].forEach((p, i) => setTimeout(() => this.setState({ pct: p }), 300 * (i + 1))); setTimeout(() => this.setState({ step: 'done' }), 1300); };
+    return {
+      savedN: '2', s2: st.step === 'review' ? 'on' : 'done', s3: st.step === 'review' ? '' : (st.step === 'done' ? 'done' : 'on'),
+      isReview: st.step === 'review', isApplying: st.step === 'apply', isDone: st.step === 'done', pct: st.pct + '%',
+      cards: C.map(([k, l, n, s, col]) => ({ label: l, n, sub: s, col, on: st.f === k ? 'true' : 'false', pick: () => set({ f: k }) })),
+      shown: String(list.length),
+      rows: list.map((d) => { const k = K[d[0]]; const diff = d[4] && d[5] ? d[5] - d[4] : 0; return { kind: k[0], bg: k[1], fg: k[2], proj: d[1], code: d[2], desc: d[3], was: d[4] ? money(d[4]) : '—', now: d[5] ? money(d[5]) : 'Sold', diff: diff ? (diff > 0 ? '+' : '−') + money(Math.abs(diff)) + ' · ' + (diff > 0 ? '+' : '−') + Math.abs(diff / d[4] * 100).toFixed(1) + '%' : (d[0] === 'new' ? 'New' : '—'), cls: diff > 0 ? 'up' : (diff < 0 ? 'dn' : '') }; }),
+      areasL: AR.map(([k, n, s]) => ({ name: n, sub: s, on: st.areas[k] ? 'true' : 'false', pick: () => set({ areas: Object.assign({}, st.areas, { [k]: !st.areas[k] }) }) })),
+      apply: () => { if (st.step === 'review') run(); }, applyLbl: st.step === 'review' ? 'Apply 51 changes' : (st.step === 'done' ? 'Applied ✓' : 'Applying…'),
+      again: () => set({ step: 'review', pct: 0 })
+    };
+  }
+}
+</script>
+</body>
+</html>

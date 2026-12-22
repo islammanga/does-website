@@ -1,0 +1,201 @@
+/* =====================================================================
+   DOSE INVESTMENT · DESIGN TOKENS (approved redesign, December 2026)
+   ---------------------------------------------------------------------
+   One file for the whole look: website (EN + AR), partner portal and admin.
+   Replace the :root block at the top of src/app/site.css with this file's
+   :root block, then build components from the classes at the bottom.
+   Every value here is taken from the approved canvas.
+   ===================================================================== */
+
+:root {
+  /* ---------- Colour: dark surfaces ---------- */
+  --ink:            #0E0D0B;  /* header, dark sections, portal sidebar, primary dark buttons' text */
+  --ink-deep:       #0B0A08;  /* footer, 404 / 500 / privacy page background */
+  --panel:          #1A1714;  /* dark cards, dark button background */
+  --panel-2:        #1F1B16;  /* borders between dark panels */
+  --line-dark:      #2B261F;  /* hairlines on dark */
+  --line-dark-2:    #3A332A;  /* stronger hairlines / outline buttons on dark */
+
+  /* ---------- Colour: light surfaces ---------- */
+  --cream:          #F6F1E8;  /* main light background (site sections, portal, admin) */
+  --cream-2:        #EFE8DC;  /* alternate light section, neutral tags, meters */
+  --paper:          #FFFFFF;  /* cards, fields */
+  --paper-warm:     #FBF8F2;  /* table headers, row hover */
+  --tint:           #FBF1E6;  /* selected row, highlighted cell ("best"), commission */
+  --line:           #E2D9C9;  /* card borders */
+  --line-2:         #D9C9B0;  /* field and chip borders */
+  --line-3:         #CDBFA9;  /* outline button border */
+
+  /* ---------- Colour: brand (from the gold logo) ---------- */
+  --copper:         #D28C59;  /* primary buttons, active marks, pins */
+  --copper-hover:   #E2A06C;
+  --champagne:      #F2D19A;  /* text and accents on dark, italic accent words on dark */
+  --sand:           #E2B47E;  /* small labels on dark */
+  --copper-text:    #8E5328;  /* copper TEXT on light backgrounds (passes 4.5:1) */
+  --copper-number:  #B0703F;  /* large numbers on light (24px+) */
+
+  /* ---------- Colour: text ---------- */
+  --text:           #1A1714;  /* on light */
+  --text-2:         #3A342C;
+  --text-muted:     #5E574F;
+  --text-faint:     #6E675E;  /* smallest text allowed on cream */
+  --on-dark:        #F3EBDD;
+  --on-dark-strong: #F8F1E4;
+  --on-dark-muted:  #CFC6B7;
+  --on-dark-faint:  #A9A196;  /* smallest text allowed on ink */
+
+  /* ---------- Colour: states ---------- */
+  --danger:         #9A3B22;  --danger-bg:  #FBEDE4;  --danger-line: #B5452F;
+  --success:        #3F6B3B;  --success-bg: #EEF2EA;
+  --warning:        #B0703F;
+
+  /* ---------- Type ---------- */
+  --font-display: "Cormorant Garamond", Georgia, serif;          /* 300 headlines, 400 names; italic = accent phrase */
+  --font-body:    "Outfit", system-ui, sans-serif;               /* 300–600 */
+  --font-display-ar: "Amiri", "Cormorant Garamond", serif;       /* Arabic headlines, names */
+  --font-body-ar:    "IBM Plex Sans Arabic", "Outfit", sans-serif;
+
+  /* sizes (desktop → phone) */
+  --fs-hero:   clamp(56px, 6.4vw, 96px);
+  --fs-h1:     clamp(40px, 4vw, 58px);   /* page titles: 52–58 desktop, 40 phone */
+  --fs-h2:     clamp(30px, 3vw, 44px);
+  --fs-h3:     26px;                     /* card / section titles */
+  --fs-name:   28px;                     /* project names in lists */
+  --fs-price:  24px;                     /* prices set in the display font */
+  --fs-body:   16px;
+  --fs-small:  14px;
+  --fs-label:  11px;                     /* UPPERCASE labels; never below 12px on phone */
+  --ls-label:  .18em;
+  --ls-button: .16em;
+  --lh-body:   1.7;
+  --lh-body-ar: 1.85;
+
+  /* ---------- Shape: radius scale ---------- */
+  --r-xs:   2px;    /* tags / badges */
+  --r-sm:   4px;    /* buttons, fields, options, thumbnails */
+  --r-md:   8px;    /* cards, tiles, panels, map */
+  --r-lg:   12px;   /* pop-ups and dialogs (phone bottom sheet: 20px top corners) */
+  --r-pill: 999px;  /* chips, round icon buttons, header CTA, segmented controls */
+
+  /* ---------- Space & layout ---------- */
+  --wrap: 1360px;
+  --gutter: 40px;          /* 20px on phone */
+  --section-y: 88px;       /* 76px on phone */
+  --portal-sidebar: 248px;
+  --tap: 44px;             /* minimum tap target */
+
+  /* ---------- Depth ---------- */
+  --shadow-card:  0 18px 40px -28px rgba(26, 23, 20, .45);
+  --shadow-float: 0 30px 60px -20px rgba(0, 0, 0, .6);   /* selection bars, toasts */
+  --shadow-pop:   0 60px 120px -40px rgba(0, 0, 0, .7);  /* booking pop-up */
+  --focus-ring:   0 0 0 3px rgba(210, 140, 89, .18);
+
+  /* ---------- Motion ---------- */
+  --ease-out:    cubic-bezier(.2, .7, .2, 1);   /* reveals, lifts */
+  --ease-in-out: cubic-bezier(.65, 0, .2, 1);   /* wipes, panels, sweeps */
+  --t-fast: .2s;  --t-base: .35s;  --t-slow: .7s;  --t-reveal: 1.1s;
+
+  /* ---------- Breakpoints (use in media queries) ----------
+     phone  ≤ 760px   · tablet ≤ 1000px   · desktop design width 1440px */
+}
+
+html[dir="rtl"] {
+  --font-display: var(--font-display-ar);
+  --font-body: var(--font-body-ar);
+  --lh-body: var(--lh-body-ar);
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+body { margin: 0; font-family: var(--font-body); color: var(--text); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+
+/* Arabic: no tracking, no fake italics, taller display lines, Arabic-Indic digits in content */
+html[dir="rtl"], html[dir="rtl"] * { letter-spacing: 0 !important; }
+html[dir="rtl"] em { font-style: normal; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height: 1.3; }
+
+/* Phone: small labels never below 12px */
+@media (max-width: 760px) { .label, .tag { font-size: 12px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   COMPONENTS (names match the canvas; restyle the existing ones with these)
+   ===================================================================== */
+.label { font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-faint); }
+.label--accent { color: var(--copper-text); }
+.on-dark .label { color: var(--sand); }
+
+.display { font-family: var(--font-display); font-weight: 300; line-height: 1.02; }
+.display em { font-style: italic; color: var(--copper-text); }   /* "Find the right property, <em>fast.</em>" */
+.on-dark .display em { color: var(--champagne); }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); }
+.card--dark { background: var(--panel); border-color: var(--line-dark); color: var(--on-dark); }
+
+/* Buttons: all 4px corners except the header CTA (pill) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 22px;
+       border: 0; border-radius: var(--r-sm); font: 600 12px/1 var(--font-body); letter-spacing: var(--ls-button);
+       text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background var(--t-base), border-color var(--t-base); }
+.btn--primary { background: var(--copper); color: var(--ink); }
+.btn--primary:hover { background: var(--copper-hover); }
+.btn--dark { background: var(--panel); color: var(--champagne); }
+.btn--outline { background: transparent; color: var(--text); border: 1px solid var(--line-3); }
+.btn--outline:hover { border-color: var(--copper-text); background: var(--paper); }
+.btn--header { border-radius: var(--r-pill); border: 1px solid rgba(242, 209, 154, .6); background: transparent; color: var(--champagne); }
+.btn--lg { min-height: 56px; font-size: 13px; }
+.btn[disabled] { background: var(--cream-2); color: #8F8576; cursor: not-allowed; }
+/* Website hover: copper fill sweeps in from the start edge */
+.btn--sweep { background-image: linear-gradient(var(--copper), var(--copper)); background-repeat: no-repeat;
+              background-size: 0% 100%; transition: background-size .6s var(--ease-in-out), color var(--t-base); }
+.btn--sweep:hover { background-size: 100% 100%; color: var(--ink); }
+
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 15px; border: 1px solid var(--line-2);
+        border-radius: var(--r-pill); background: var(--paper); color: var(--text); font-size: 13px; cursor: pointer; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--panel); border-color: var(--panel); color: var(--champagne); }
+
+.tag { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--r-xs); font-size: 10px; font-weight: 600;
+       letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.tag--ready  { background: var(--champagne); color: var(--ink); }      /* on photos */
+.tag--offplan{ background: rgba(14, 13, 11, .78); color: var(--champagne); }
+.tag--launch { background: var(--copper); color: var(--ink); }
+.tag--neutral{ background: var(--cream-2); color: var(--text-muted); }
+.tag--danger { background: var(--danger-bg); color: var(--danger); }
+
+.field { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--r-sm);
+         background: var(--paper); font: 400 15px var(--font-body); color: var(--text); }
+.field:focus { border-color: var(--copper-text); box-shadow: var(--focus-ring); outline: none; }
+.field[aria-invalid="true"] { border-color: var(--danger-line); }
+.field-error { font-size: 13px; color: var(--danger); }
+
+.switch { position: relative; width: 40px; height: 24px; border-radius: var(--r-pill); background: #D9CFBF; border: 0; cursor: pointer; }
+.switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%;
+                 background: #fff; transition: transform var(--t-base) var(--ease-out); }
+.switch[aria-checked="true"] { background: var(--copper); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); }
+html[dir="rtl"] .switch[aria-checked="true"]::after { transform: translateX(-16px); }
+
+.tick { width: 22px; height: 22px; border-radius: var(--r-sm); border: 1.5px solid #BFAF97; background: var(--paper); }
+.tick[aria-checked="true"] { background: var(--copper); border-color: var(--copper); color: var(--ink); }
+
+.icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--paper); }
+
+/* Floating selection bar (portal: "2 selected · Send to client") */
+.selbar { position: fixed; bottom: 28px; inset-inline: 0; margin-inline: auto; width: max-content; display: flex; align-items: center; gap: 18px;
+          padding: 12px 12px 12px 24px; background: var(--ink); color: var(--on-dark); border-radius: var(--r-md); box-shadow: var(--shadow-float); }
+
+/* Phone bottom action bar on the website (WhatsApp · Call · Book a call · free) */
+.mbar { display: none; }
+@media (max-width: 760px) {
+  .mbar { display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 45; gap: 10px; padding: 12px 16px;
+          background: rgba(14, 13, 11, .94); backdrop-filter: blur(12px); border-top: 1px solid var(--line-dark); }
+}
+
+/* Reveal on scroll (website) */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+.reveal { animation: rise var(--t-reveal) var(--ease-out) both; }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, Loading content</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F6F1E8}
+.sk{position:relative;overflow:hidden;background:#EAE2D4}
+.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,250,240,0.75) 50%,transparent 80%);transform:translateX(-100%)}
+.skD{position:relative;overflow:hidden;background:#1A1712}
+.skD::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(242,209,154,0.10) 50%,transparent 80%);transform:translateX(-100%)}
+@keyframes shim{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: no-preference){
+.sk::after,.skD::after{animation:shim 1.6s cubic-bezier(.4,0,.2,1) infinite}
+.cell:nth-child(2n) .skD::after{animation-delay:.15s}.cell:nth-child(3n) .skD::after{animation-delay:.3s}
+}
+@media (max-width: 1100px){.coll{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width: 760px){.dk{display:none !important}.wrap{padding-left:20px !important;padding-right:20px !important}.coll{grid-template-columns:minmax(0,1fr) !important}.coll .cell{grid-column:auto !important;grid-row:span 1 !important}}
+</style>
+</helmet>
+<div role="status" aria-label="Loading projects" style="min-height: 100vh; background: #F6F1E8; font-family: Outfit, sans-serif; display: flex; flex-direction: column">
+<section style="background: #0E0D0B">
+<header class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 40px; height: 84px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2B261F">
+<img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 40px; width: auto">
+<div class="dk" style="display: flex; gap: 34px"><span class="skD" style="width: 70px; height: 10px; border-radius: 2px"></span><span class="skD" style="width: 84px; height: 10px; border-radius: 2px"></span><span class="skD" style="width: 50px; height: 10px; border-radius: 2px"></span><span class="skD" style="width: 62px; height: 10px; border-radius: 2px"></span></div>
+<span class="skD" style="width: 120px; height: 40px; border-radius: 999px"></span>
+</header>
+<div class="wrap" style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 72px 40px 64px; display: flex; flex-direction: column; gap: 18px">
+<span class="skD" style="width: 120px; height: 10px"></span>
+<span class="skD" style="width: min(100%, 640px); height: 64px"></span>
+<span class="skD" style="width: min(100%, 420px); height: 64px"></span>
+<span class="skD" style="width: min(100%, 520px); height: 14px; margin-top: 8px"></span>
+</div>
+</section>
+<div class="wrap" style="width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 24px 40px; display: flex; gap: 30px; border-bottom: 1px solid #E2D9C9"><span class="sk" style="width: 40px; height: 12px"></span><span class="sk" style="width: 80px; height: 12px"></span><span class="sk" style="width: 90px; height: 12px"></span><span class="sk" style="width: 84px; height: 12px"></span><span class="sk dk" style="width: 80px; height: 12px"></span></div>
+<div class="wrap" style="width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 40px 40px 80px">
+<div class="coll" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; grid-auto-flow: dense; gap: 14px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="8">
+<div class="cell" style="grid-column: span {{c.cs}}; grid-row: span {{c.rs}}; position: relative">
+<div class="skD" style="position: absolute; inset: 0"></div>
+<div style="position: absolute; left: 26px; right: 26px; bottom: 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 90px; height: 8px; background: #2B261F"></span>
+<span style="width: 60%; height: 26px; background: #2B261F"></span>
+<span style="width: 40%; height: 8px; background: #2B261F"></span>
+<span style="height: 1px; background: #2B261F; margin-top: 6px"></span>
+<span style="width: 120px; height: 16px; background: #3A332A"></span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1550}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pattern = [[2, 2], [1, 2], [1, 1], [1, 1], [2, 1], [1, 1], [1, 1]];
+    return { cells: pattern.map(([cs, rs]) => ({ cs: String(cs), rs: String(rs) })) };
+  }
+}
+</script>
+</body>
+</html>

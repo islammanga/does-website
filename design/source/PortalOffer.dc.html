@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dose Investment, client offer (A4 PDF)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+h1,h2,h3{text-wrap:balance}
+body{margin:0;font-family:Outfit,sans-serif;color:#1A1714;background:#F6F1E8;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:inherit}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* radius scale: xs 2px tags · sm 4px buttons, fields · md 8px cards, panels · lg 12px dialogs */
+.card{background:#FFFFFF;border:1px solid #E2D9C9;border-radius:8px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E}
+.serif{font-family:'Cormorant Garamond',serif}
+.btnP{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#D28C59;color:#0E0D0B;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnP:hover{background:#E2A06C}
+.btnD{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:#1A1714;color:#F2D19A;border:0;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s}
+.btnD:hover{background:#2B261F}
+.btnO{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;background:transparent;color:#1A1714;border:1px solid #CDBFA9;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.btnO:hover{border-color:#8E5328;background:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #D9C9B0;border-radius:999px;background:#FFFFFF;color:#1A1714;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:#8E5328}
+.chip[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.fld{width:100%;min-height:48px;padding:0 14px;border:1px solid #D9C9B0;border-radius:4px;background:#FFFFFF;font-size:15px;color:#1A1714;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld:focus{border-color:#8E5328;box-shadow:0 0 0 3px rgba(210,140,89,.18)}
+:focus-visible{outline:2px solid #D28C59;outline-offset:2px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #D9C9B0;background:#FFFFFF;color:#1A1714;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ibtn:hover{border-color:#8E5328;color:#8E5328}
+.ibtn[aria-pressed="true"]{background:#1A1714;border-color:#1A1714;color:#F2D19A}
+.ibtn[aria-pressed="true"] svg{fill:#F2D19A}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;border:1.5px solid #BFAF97;background:#FFFFFF;color:transparent;flex:none;cursor:pointer;transition:background .2s,border-color .2s}
+.tick[aria-checked="true"]{background:#D28C59;border-color:#D28C59;color:#0E0D0B}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:#F6F1E8}
+.side{position:sticky;top:0;height:100vh;background:#0E0D0B;color:#CFC6B7;display:flex;flex-direction:column;padding:28px 18px 22px;border-right:1px solid #1F1B16}
+.nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border-radius:4px;color:#CFC6B7;text-decoration:none;font-size:14px;letter-spacing:.02em;position:relative;transition:background .2s,color .2s}
+.nav a:hover{background:#1A1714;color:#F3EBDD}
+.nav a[aria-current="page"]{background:#1A1714;color:#F2D19A}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#D28C59;border-radius:2px}
+.nav .cnt{margin-left:auto;font-size:11px;color:#0E0D0B;background:#D28C59;border-radius:999px;padding:2px 8px;font-weight:600}
+.navH{font-size:10px;font-weight:600;letter-spacing:.22em;color:#6E675E;padding:22px 14px 8px;text-transform:uppercase}
+.main{min-width:0;padding:34px 40px 60px}
+.mtop{display:none}
+.tabbar{display:none}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}*{transition:none !important}}
+@media (max-width: 760px){
+[style*="font-size: 10px"],[style*="font-size: 11px"],.lbl,.tag{font-size:12px !important}
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:18px 20px 120px}
+.mtop{display:flex;align-items:center;justify-content:space-between;background:#0E0D0B;padding:14px 20px;position:sticky;top:0;z-index:20;margin:-18px -20px 22px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,11,.96);backdrop-filter:blur(12px);border-top:1px solid #2B261F;padding:8px 8px 14px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;color:#A9A196;text-decoration:none;font-size:11px;letter-spacing:.06em}
+.tabbar a[aria-current="page"]{color:#F2D19A}
+.dk{display:none !important}
+}
+@media (min-width: 761px){.ph{display:none !important}}
+
+@page{size:A4;margin:0}
+.a4{width:794px;min-height:1123px;background:#F6F1E8;display:flex;flex-direction:column}
+.ot{width:100%;border-collapse:collapse;font-size:13px}
+.ot th{font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6E675E;text-align:left;padding:0 0 10px;border-bottom:1px solid #CDBFA9}
+.ot td{padding:12px 0;border-bottom:1px solid #E2D9C9}
+.ot td.p{font-family:'Cormorant Garamond',serif;font-size:19px;text-align:right}
+.ot th.p{text-align:right}
+@media print{.a4{box-shadow:none}}
+
+</style>
+</helmet>
+<div class="a4">
+<div style="background: #0E0D0B; color: #F3EBDD; padding: 34px 56px 36px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: center"><img src="/_blob/e8166e70be9acfbf0243ccd0780caa89" alt="Dose Investment" style="height: 34px; width: auto"><span style="font-size: 9px; font-weight: 600; letter-spacing: .3em; color: #A9A196">A PRIVATE SELECTION · 22 DECEMBER 2026</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .26em; color: #D28C59">PREPARED FOR</span><span class="serif" style="font-size: 48px; font-weight: 300; line-height: 1">Mr. Ahmed Hassan</span><span style="font-size: 14px; color: #CFC6B7; line-height: 1.6; max-width: 520px">Two apartments at Oro I chose for your budget and timing, with the exact prices and payment plan from today's developer sheet.</span></div>
+</div>
+<div style="padding: 32px 56px 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: stretch">
+<div data-picture-slot style="background: linear-gradient(160deg,#33291F,#14120F); border-radius: 6px; min-height: 180px; display: flex; align-items: flex-end; padding: 12px; color: #8F8576; font-size: 10px; letter-spacing: .1em">Oro: main render</div>
+<div style="display: flex; flex-direction: column; gap: 10px; justify-content: center"><span class="tag" style="background: #1A1714; color: #F2D19A; align-self: flex-start">Ready to move</span><span class="serif" style="font-size: 44px; font-weight: 300; line-height: 1">Oro</span><span style="font-size: 13px; color: #5E574F">By Ava Mina Group · R7, New Capital</span>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 8px; border-top: 1px solid #CDBFA9; padding-top: 12px">
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 9px; letter-spacing: .18em; color: #6E675E">DELIVERY</span><span class="serif" style="font-size: 20px">Ready now</span></span>
+<span style="display: flex; flex-direction: column; gap: 3px; padding-left: 14px; border-left: 1px solid #E2D9C9"><span style="font-size: 9px; letter-spacing: .18em; color: #6E675E">DOWN PAYMENT</span><span class="serif" style="font-size: 20px">10%</span></span>
+<span style="display: flex; flex-direction: column; gap: 3px; padding-left: 14px; border-left: 1px solid #E2D9C9"><span style="font-size: 9px; letter-spacing: .18em; color: #6E675E">INSTALMENTS</span><span class="serif" style="font-size: 20px">8 years</span></span></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .26em; color: #8E5328">THE UNITS</span>
+<table class="ot"><thead><tr><th>Unit</th><th>Type</th><th>Beds</th><th>Floor</th><th>Size</th><th class="p">Price</th></tr></thead><tbody><tr><td style="font-weight: 600">B2-104</td><td>Apartment</td><td>3</td><td>1</td><td>156 m²</td><td class="p">EGP 7,604,000</td></tr><tr><td style="font-weight: 600">B3-207</td><td>Apartment</td><td>3</td><td>2</td><td>172 m²</td><td class="p">EGP 8,450,000</td></tr></tbody></table></div>
+<div style="background: #0E0D0B; color: #CFC6B7; border-radius: 6px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="serif" style="font-size: 24px; color: #F2D19A">10% down · 8 years</span><span style="font-size: 10px; letter-spacing: .2em; color: #A9A196">32 QUARTERLY INSTALMENTS</span></div>
+<div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; padding: 10px 0 6px; font-size: 9px; letter-spacing: .18em; color: #8F8576"><span>UNIT</span><span>DOWN PAYMENT</span><span>EVERY QUARTER</span></div><div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2B261F; font-size: 13px"><span style="color: #F3EBDD">B2-104</span><span>EGP 760,400</span><span style="color: #F2D19A">EGP 213,862</span></div><div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2B261F; font-size: 13px"><span style="color: #F3EBDD">B3-207</span><span>EGP 845,000</span><span style="color: #F2D19A">EGP 237,656</span></div>
+<span style="font-size: 11px; color: #8F8576; padding-top: 8px">Before maintenance and club fees. Ask about the cash discount.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; font-size: 13px; line-height: 1.7; color: #3A342C">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .26em; color: #8E5328">WHY I CHOSE THEM</span><span>[Two or three lines in your own words: view, finishing, how close to the main road, how the developer delivered before.]</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .26em; color: #8E5328">NEXT STEP</span><span>A 30-minute site visit this week. I'll hold both units for you until then if you confirm on WhatsApp.</span></div></div>
+</div>
+<div style="margin-top: auto; padding: 22px 56px 30px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; border-top: 1px solid #CDBFA9; margin-left: 56px; margin-right: 56px; padding-left: 0; padding-right: 0">
+<div style="display: flex; gap: 14px; align-items: center"><span style="width: 46px; height: 46px; border-radius: 50%; background: #1A1714; color: #F2D19A; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">IS</span><span style="display: flex; flex-direction: column; gap: 2px"><span class="serif" style="font-size: 20px">Islam</span><span style="font-size: 12px; color: #5E574F">Your advisor · [phone] · WhatsApp [number]</span></span></div>
+<span style="font-size: 10px; color: #6E675E; text-align: right; max-width: 260px; line-height: 1.5">Prices as of 22 December 2026, subject to availability. Dose Investment · [commercial registration no.]</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
