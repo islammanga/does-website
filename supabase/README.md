@@ -24,6 +24,7 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `18-admin-leads.sql` | ✅ Run in production 2026-12-22 (Leads inbox: who a lead is assigned to, notes, and the statuses New · Call booked · Contacted · Sale · Not now) |
 | `19-price-changes.sql` | ✅ Run in production 2026-12-22 (Price import keeps price moves and sold-out units: market_price_changes, market_units_sold; market_import updated) |
 | `20-logo-tile.sql` | ✅ Run in production 2026-12-22 (developers.logo_on_dark: light or dark logo tile, set from the old "-on-dark" file names) |
+| `21-import-undo.sql` | ✅ Run in production 2026-12-22 (Undo the latest price import for 24 hours: market_import_backups, market_import_undo; market_import keeps a copy first) |
 | `tests/rls.sql` | Security tests. Run any time; it changes nothing. Last run 2026-12-15: all 29 checks passed. |
 
 ## Rules

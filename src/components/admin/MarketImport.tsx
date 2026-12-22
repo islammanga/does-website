@@ -167,7 +167,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
           Imported: {fmt(done.added)} new, {fmt(done.updated)} updated, {fmt(done.removed)} removed projects · {fmt(done.units)} units
           · {fmt(done.price_changes)} price {done.price_changes === 1 ? "change" : "changes"} · {fmt(done.sold)} sold out.
           Partners see the new data now. Website: {fmt(done.site_updated)} project pages updated
-          {done.site_new ? `, ${fmt(done.site_new)} new` : ""}{done.site_hidden ? `, ${fmt(done.site_hidden)} hidden (no longer in the files)` : ""}.
+          {done.site_new ? `, ${fmt(done.site_new)} new` : ""}{done.site_hidden ? `, ${fmt(done.site_hidden)} hidden (no longer in the files)` : ""}. Wrong file? Undo it under Recent imports (for 24 hours).
         </p>
       )}
 
@@ -279,7 +279,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
               {busy === "importing" ? <><span className="spinner" aria-hidden="true" /> Importing… part {progress}</> : `Import ${fmt(parsed.projects.length)} projects`}
             </button>
             <button className="btn light" type="button" onClick={() => { setParsed(null); setError(""); }} disabled={!!busy}>Cancel</button>
-            <p className="help">Nothing changes until you press Import. Repeating an import is safe.</p>
+            <p className="help">Nothing changes until you press Import. Repeating an import is safe, and you can undo it for 24 hours.</p>
           </div>
         </div>
       )}

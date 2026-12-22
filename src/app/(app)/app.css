@@ -1349,3 +1349,12 @@ form.fields.card { padding: 28px; }
 .pj-moves .mi-tag { flex: none; margin-top: 2px; }
 .pj-mv-u b { display: block; font-weight: 500; font-size: 14px; }
 .pj-mv-u small { display: block; font-size: 12.5px; color: var(--text-muted); }
+
+/* Price import: undo the latest import */
+.mi-undo { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap; }
+.mi-undo small { font-size: 12px; color: var(--text-muted); }
+.mi-undo-ask { display: flex; flex-direction: column; gap: 10px; min-width: 260px; max-width: 340px; padding: 14px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--paper-warm); }
+.mi-undo-ask p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.mi-undo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mi-undone { margin: 0; max-width: 340px; font-size: 13.5px; line-height: 1.5; color: var(--success); }
+.mi-undo-ask .mi-err { margin: 0; color: var(--danger); font-size: 13.5px; }

@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/supabase/all-rows";
 import type { UnitLite } from "@/lib/market/changes";
+import { refreshSite } from "@/lib/cache";
 
 /** Import preview: the units on the site now for these market projects (by key), to compare with a new sheet. */
 export async function currentUnits(keys: string[]): Promise<{ ok: boolean; units?: Record<string, UnitLite[]>; error?: string }> {
@@ -32,4 +33,17 @@ export async function currentUnits(keys: string[]): Promise<{ ok: boolean; units
     }
   }
   return { ok: true, units: out };
+}
+
+export type UndoResult = { projects_removed: number; units: number; pages_restored: number; pages_deleted: number; pages_hidden: number; developers_deleted: number; areas_deleted: number };
+
+/** Undo the latest price import (within 24 hours): the database puts back the copy it kept before the import. */
+export async function undoImport(id: string): Promise<{ ok: boolean; result?: UndoResult; error?: string }> {
+  await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/i.test(String(id))) return { ok: false, error: "Unknown import" };
+  const supa = await serverClient();
+  const { data, error } = await supa.rpc("market_import_undo", { p_import: id });
+  if (error) return { ok: false, error: error.message };
+  refreshSite(); // the website pages changed back too
+  return { ok: true, result: data as UndoResult };
 }
