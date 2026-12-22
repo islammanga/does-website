@@ -19,6 +19,7 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `13-market-to-website.sql` | ✅ Run in production 2026-12-16 (every market project gets a website page with a teaser: starting price, facts and 1–2 sample units; imports update the website and can be limited to the areas in the file) |
 | `14-merge-developers.sql` | ✅ Run in production 2026-12-16 (22 duplicate developers merged, 17 doubled project pages merged; `developers.market_names` keeps the other spellings so imports don't make duplicates again) |
 | `15-lead-limits.sql` | ✅ Run in production 2026-12-16 (enquiry limits: same phone at most 3 times an hour, at most 30 visitor leads in 10 minutes) |
+| `16-redesign.sql` | ⏳ Not run yet (redesign: booking answers on leads; developer founded year, chairman, reviewed; fourth figure, privacy text, registration numbers, TikTok in Site settings) |
 | `tests/rls.sql` | Security tests. Run any time; it changes nothing. Last run 2026-12-15: all 29 checks passed. |
 
 ## Rules
