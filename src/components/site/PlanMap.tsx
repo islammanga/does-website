@@ -21,6 +21,7 @@ export type MapText = {
   none: string;        // "No projects in this part of the map."
   onMap: string;       // "On the map" (the chosen project's bar)
   zoomIn: string; zoomOut: string; close: string;
+  list?: string;       // full-screen map: the button that shows or hides the list
 };
 
 const arDigits = (s: string) => s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -34,14 +35,18 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   return e;
 }
 
-export default function PlanMap({ pins, plans, dir, cta, label, text, token, variant = "site", side = false }: {
-  pins: Pin[]; plans: MapPlan[]; dir: "ltr" | "rtl"; cta: string; label: string; text: MapText; token?: string; variant?: "site" | "portal";
-  side?: boolean; // beside a list (partner Find): no list of its own
+export default function PlanMap({ pins, plans, dir, cta, label, text, token, variant = "site", side = false, focus }: {
+  pins: Pin[]; plans: MapPlan[]; dir: "ltr" | "rtl"; cta: string; label: string; text: MapText; token?: string; variant?: "site" | "portal" | "full";
+  side?: boolean;  // beside a list (partner Find): no list of its own
+  focus?: string;  // a pin to open with, zoomed in (the full-screen map's ?project=)
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
   const [sel, setSel] = useState<string | null>(null);
+  const [listOpen, setListOpen] = useState(true);
+  // Full-screen map on a phone: the list starts closed, so the map is seen first.
+  useEffect(() => { if (variant === "full" && window.matchMedia("(max-width: 760px)").matches) setListOpen(false); }, [variant]);
   const added = useRef(new Set<string>());
   const ready = useRef(false); // the style is loaded (MapLibre's isStyleLoaded also waits for every tile)
   const [base, setBase] = useState<Basemap>("satellite");
@@ -146,6 +151,8 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
       pins.forEach((p) => b.extend([p.lng, p.lat]));
       m.fitBounds(b, { padding: 70, maxZoom: 14, duration: 0 });
     }
+    const f = focus ? pins.find((p) => p.id === focus) : undefined;
+    if (f) { m.jumpTo({ center: [f.lng, f.lat], zoom: 15 }); setSel(f.id); }
     ready.current = false;
     m.on("style.load", () => { ready.current = true; added.current = new Set(); addPlans(); drawArea(); });
     m.on("moveend", () => { refresh(); addPlans(); });
@@ -163,7 +170,7 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
     });
     const ms = markers.current;
     return () => { ms.forEach((mk) => mk.remove()); ms.clear(); m.remove(); map.current = null; };
-  }, [pins, token, variant, openPin, addPlans, drawArea, refresh]);
+  }, [pins, token, variant, focus, openPin, addPlans, drawArea, refresh]);
 
   // Redraw the area and re-filter whenever it changes.
   useEffect(() => { drawArea(); refresh(); }, [area, closed, drawArea, refresh]);
@@ -194,6 +201,11 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
             <button type="button" aria-pressed={base === "streets"} onClick={() => switchBase("streets")}>{text.streets}</button>
           </div>
           <span className="pmap-count" role="status">{(n === 1 ? text.countOne : text.count).replace("{n}", num(n))}</span>
+          {variant === "full" && !side && (
+            <button type="button" className="pmap-listbtn" aria-expanded={listOpen} aria-controls="pmap-list" onClick={() => setListOpen((o) => !o)}>
+              {text.list ?? text.inView}
+            </button>
+          )}
         </div>
         <div className="pmap-tools" dir={dir}>
           <button type="button" className="pmap-ibtn" onClick={() => zoom(1)} aria-label={text.zoomIn} title={text.zoomIn}>
@@ -233,7 +245,7 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
         ) : null}
       </div>
       {!side && (
-        <aside className="pmap-list" aria-label={text.inView}>
+        <aside className="pmap-list" id="pmap-list" aria-label={text.inView} hidden={variant === "full" && !listOpen}>
           <h2 className="pmap-list-title">{text.inView} <span>({num(n)})</span></h2>
           {n ? (
             <ul>
@@ -242,6 +254,7 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
                   <button type="button" aria-pressed={p.id === sel} onClick={() => {
                     const m = map.current; if (!m) return;
                     setSel(p.id);
+                    if (variant === "full" && window.matchMedia("(max-width: 760px)").matches) setListOpen(false);
                     m.flyTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 15), duration: 900 });
                   }}>
                     {p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="pmap-thumb" aria-hidden="true" />}

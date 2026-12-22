@@ -12,7 +12,7 @@ const PlanMap = dynamic(() => import("./PlanMap"), {
 export type { MapText, Pin };
 
 type Props = {
-  pins: Pin[]; plans: MapPlan[]; dir: "ltr" | "rtl"; cta: string; label: string; text: MapText; token?: string; variant?: "site" | "portal"; side?: boolean;
+  pins: Pin[]; plans: MapPlan[]; dir: "ltr" | "rtl"; cta: string; label: string; text: MapText; token?: string; variant?: "site" | "portal" | "full"; side?: boolean; focus?: string;
   /** Only load the map on screens at least this wide (the side map on Find); smaller screens get nothing. */
   minWidth?: number;
 };

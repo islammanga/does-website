@@ -236,6 +236,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                     <ul>{nearby.map(([pl, time], i) => <li key={i}><span>{pl}</span><span className="num">{time}</span></li>)}</ul>
                   </>
                 )}
+                {pr.latitude && pr.longitude && pr.is_published && <Link className="lk-line" href={`${p}/map?project=${pr.slug}`}>{t.mapSeeOnMap} <span className="arr" aria-hidden="true">→</span></Link>}
                 {mapsUrl && <a className="lk-line" href={mapsUrl} target="_blank" rel="noopener noreferrer">{t.openMaps} <span className="arr" aria-hidden="true">→</span></a>}
               </div>
             </div>

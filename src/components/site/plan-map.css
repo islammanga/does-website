@@ -42,3 +42,21 @@
 .pmap-pill:hover, .pmap-pill:focus-visible { background: var(--copper); color: var(--ink); border-color: var(--copper); outline: none; z-index: 3; }
 .pmap-pill:hover::after, .pmap-pill:focus-visible::after, .pmap-pill.on::after { border-top-color: var(--copper); }
 .is-far .pmap-pill { width: 14px; height: 14px; padding: 0; font-size: 0; background: var(--copper); border: 2px solid #0E0D0B; }
+
+/* Full-screen map page: the map fills its box, the list floats over it. */
+.pmap-full { position: relative; display: block; height: 100%; border: 0; background: none; }
+.pmap-full .pmap-stage { position: absolute; inset: 0; height: auto; min-height: 0; }
+.pmap-full .pmap-list { position: absolute; z-index: 3; inset-block: 14px 34px; inset-inline-start: 14px; width: 360px; height: auto; border: 1px solid #2B261F; border-radius: var(--r-md); background: rgba(14,13,11,.92); backdrop-filter: blur(6px); overflow: hidden; }
+.pmap-full .pmap-list[hidden] { display: none; }
+.pmap-full:has(.pmap-list:not([hidden])) .pmap-top { inset-inline-start: 388px; }
+.pmap-full:has(.pmap-list:not([hidden])) .pmap-bar { inset-inline-start: 388px; }
+.pmap-listbtn { min-height: 32px; padding: 0 12px; border: 1px solid #2B261F; border-radius: var(--r-xs, 2px); background: rgba(14,13,11,.88); color: #F2D19A; font: 600 10.5px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.pmap-listbtn[aria-expanded="true"] { background: var(--copper); color: var(--ink); border-color: var(--copper); }
+.pmap-listbtn:focus-visible { outline: 2px solid #F2D19A; outline-offset: 2px; }
+[dir="rtl"] .pmap-listbtn { letter-spacing: 0; }
+@media (max-width: 760px) {
+  .pmap-full .pmap-list { inset-block: auto 0; inset-inline: 0; width: auto; max-height: 55%; border-radius: 20px 20px 0 0; }
+  .pmap-full:has(.pmap-list:not([hidden])) .pmap-top { inset-inline-start: 14px; }
+  .pmap-full:has(.pmap-list:not([hidden])) .pmap-bar { display: none; }
+  .pmap-full .pmap-bar { inset-inline-start: 10px; }
+}

@@ -91,6 +91,8 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
     return `${p}/projects${s ? `?${s}` : ""}`;
   };
   const n = (x: number) => fmtNum(x, locale);
+  // The full-screen map with the same filters.
+  const fullMap = qs({ view: undefined, more: undefined, sort: undefined }).replace(`${p}/projects`, `${p}/map`);
 
   // Destination tabs with how many projects each has.
   const tabs = [
@@ -170,6 +172,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
               text={{ inView: t.mapInView, count: t.mapCount, countOne: t.mapCountOne, satellite: t.mapSatellite, streets: t.mapStreets, draw: t.mapDraw, finish: t.mapFinish, clear: t.mapClear, drawHelp: t.mapDrawHelp, none: t.mapNone, onMap: t.mapOnMap, zoomIn: t.mapZoomIn, zoomOut: t.mapZoomOut, close: t.mapClose }}
             />
             {!pins.length && <p className="pl-empty">{(map?.total ?? 0) ? t.noPins : t.noProjects}</p>}
+            <p className="pl-full"><Link className="lk-line" href={fullMap}>{t.mapFull} <span className="arr" aria-hidden="true">→</span></Link></p>
           </section>
         ) : (
           <section className="wrap pl-grid-wrap" aria-label={t.projects}>
