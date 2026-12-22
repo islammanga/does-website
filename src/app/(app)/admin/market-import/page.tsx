@@ -66,10 +66,10 @@ export default async function MarketImportPage() {
         <section className="apl-card mi-sec" aria-labelledby="mi-recent">
           <div className="ov-head"><h2 id="mi-recent">Recent imports</h2></div>
           <div className="scroll"><table className="apl-table">
-            <thead><tr><th scope="col">When (Cairo)</th><th scope="col">Files</th><th scope="col">By</th><th scope="col">New</th><th scope="col">Updated</th><th scope="col">Removed</th><th scope="col">Units</th></tr></thead>
+            <thead><tr><th scope="col">When (Cairo)</th><th scope="col">Files</th><th scope="col">By</th><th scope="col">New</th><th scope="col">Updated</th><th scope="col">Removed</th><th scope="col">Units</th><th scope="col">Price changes</th><th scope="col">Sold out</th></tr></thead>
             <tbody>{imports.map((i) => (
               <tr key={i.id}><td className="nowrap">{when(i.created_at)}</td><td>{i.file_name}</td><td>{i.user_email}</td>
-                <td>{i.added}</td><td>{i.updated}</td><td>{i.removed}</td><td>{i.units}</td></tr>
+                <td>{i.added}</td><td>{i.updated}</td><td>{i.removed}</td><td>{i.units}</td><td>{i.price_changes ?? 0}</td><td>{i.sold ?? 0}</td></tr>
             ))}</tbody>
           </table></div>
         </section>
@@ -81,7 +81,7 @@ export default async function MarketImportPage() {
           <li>Row 1 is the list&rsquo;s title, e.g. <i>Ready To Move - New Cairo</i>. The part after the dash is the area.</li>
           <li>Next comes a header row with at least <b>Project</b> and <b>Unit Type</b>. Other columns it understands: Destination, Developer, Location On Map, Phase, No of Bedrooms, Land/BUA/Garden From–To, Price From, Price To, Price Per Meter, Finishing type, Delivery Date, Payment Plan, Cash Discount, Maintenance, Club and Parking fees, Company Profile, Project Area, Facilities.</li>
           <li>Then one row per unit. A blank (or merged) cell means &ldquo;same as above&rdquo;.</li>
-          <li>Re-importing updates the projects in the file and replaces their units. You choose what happens to projects that are not in the file: by default only the areas in the file (e.g. R7 and R8) are cleaned up; other areas and lists aren&rsquo;t touched.</li>
+          <li>Re-importing updates the projects in the file and replaces their units. Price moves and units no longer in the sheet (sold out) are kept, and partners see them on the project page for 60 days. You choose what happens to projects that are not in the file: by default only the areas in the file (e.g. R7 and R8) are cleaned up; other areas and lists aren&rsquo;t touched.</li>
           <li>Each project gets a website page (made the first time it is imported). Projects removed from the files are hidden on the website, not deleted.</li>
           <li>Map links with coordinates (<i>google.com/maps?q=30.02,31.47</i>) put the project on the map. Short links (<i>maps.app.goo.gl/…</i>) are looked up with the <b>Find map locations</b> button after an import.</li>
         </ul>

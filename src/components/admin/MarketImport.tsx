@@ -6,9 +6,11 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ParsedFile, Warning } from "@/lib/market/normalize";
 import { Ic } from "./PortalIcons";
+import { computeChanges, type ChangeKind, type UnitLite } from "@/lib/market/changes";
+import { currentUnits } from "@/lib/admin/market-actions";
 
 type Existing = { key: string; list_name: string; destination: string };
-type Result = { added: number; updated: number; removed: number; units: number; site_new: number; site_updated: number; site_hidden: number };
+type Result = { added: number; updated: number; removed: number; units: number; sold: number; price_changes: number; site_new: number; site_updated: number; site_hidden: number };
 /** What a re-import may remove: only the areas in the file (default), the whole lists, or nothing. */
 type Scope = "areas" | "lists" | "none";
 const areaKey = (list: string, destination: string) => `${list}|${destination}`.toLowerCase();
@@ -25,9 +27,13 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
   const [scope, setScope] = useState<Scope>("areas");
   const [done, setDone] = useState<Result | null>(null);
   const [progress, setProgress] = useState("");
+  const [before, setBefore] = useState<Record<string, UnitLite[]> | null>(null);
+  const [beforeErr, setBeforeErr] = useState("");
+  const [show, setShow] = useState<ChangeKind | "all">("all");
+  const [many, setMany] = useState(false);
 
   async function read(list: FileList | null) {
-    setError(""); setDone(null); setParsed(null);
+    setError(""); setDone(null); setParsed(null); setBefore(null); setBeforeErr(""); setShow("all"); setMany(false);
     if (!list?.length) return;
     setBusy("reading");
     try {
@@ -40,6 +46,12 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
       const result = parseWorkbook(sheets);
       if (!result.projects.length) throw new Error("No projects were found. The sheet needs a header row with \"Project\" and \"Unit Type\" columns.");
       setFiles(Array.from(list).map((f) => f.name));
+      // The units on the site now, for the projects in the file and the others in the same lists, to show what changes.
+      const lists = new Set(result.projects.map((p) => p.list_name));
+      const keys = [...new Set([...result.projects.map((p) => p.key), ...existing.filter((e) => lists.has(e.list_name)).map((e) => e.key)])];
+      const cur = await currentUnits(keys).catch(() => ({ ok: false as const, error: "connection" }));
+      if (cur.ok && cur.units) setBefore(cur.units);
+      else setBeforeErr("The current prices couldn't be loaded, so unit changes can't be shown. You can still import.");
       setParsed(result);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The file couldn't be read.");
@@ -68,6 +80,10 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
     return { added, updated: parsed.projects.length - added, removed, byList, untouched: [...untouched].sort(), areas: [...areas] };
   }, [parsed, existing, scope]);
 
+  const changes = useMemo(() => (parsed && diff && before
+    ? computeChanges(parsed.projects, before, diff.removed.map((r) => ({ key: r.key, name: r.key.split("|").pop() ?? r.key })))
+    : null), [parsed, diff, before]);
+
   async function upload() {
     if (!parsed) return;
     setBusy("importing"); setError("");
@@ -78,7 +94,7 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
     const lists = [...new Set(parsed.projects.map((p) => p.list_name))];
     const keep_keys = parsed.projects.map((p) => p.key);
     const areas = scope === "areas" ? [...new Set(parsed.projects.map((p) => areaKey(p.list_name, p.destination)))] : undefined;
-    const total: Result = { added: 0, updated: 0, removed: 0, units: 0, site_new: 0, site_updated: 0, site_hidden: 0 };
+    const total: Result = { added: 0, updated: 0, removed: 0, units: 0, sold: 0, price_changes: 0, site_new: 0, site_updated: 0, site_hidden: 0 };
     let offset = 0;
     try {
       for (let i = 0; i < parts.length; i++) {
@@ -148,7 +164,8 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
       {error && <p className="notice err" role="alert">{error}</p>}
       {done && (
         <p className="notice" role="status">
-          Imported: {fmt(done.added)} new, {fmt(done.updated)} updated, {fmt(done.removed)} removed projects · {fmt(done.units)} units.
+          Imported: {fmt(done.added)} new, {fmt(done.updated)} updated, {fmt(done.removed)} removed projects · {fmt(done.units)} units
+          · {fmt(done.price_changes)} price {done.price_changes === 1 ? "change" : "changes"} · {fmt(done.sold)} sold out.
           Partners see the new data now. Website: {fmt(done.site_updated)} project pages updated
           {done.site_new ? `, ${fmt(done.site_new)} new` : ""}{done.site_hidden ? `, ${fmt(done.site_hidden)} hidden (no longer in the files)` : ""}.
         </p>
@@ -157,12 +174,28 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
       {parsed && diff && (
         <div className="mi-preview card">
           <h2>Check what changes <small>Nothing is saved until you press Import.</small></h2>
-          <div className="ad-stats mi-stats">
-            <div><span className="lbl">Projects in the file</span><b>{fmt(parsed.projects.length)}</b><small>{fmt(units)} unit rows</small></div>
-            <div><span className="lbl">New projects</span><b>{fmt(diff.added)}</b><small>added to the market</small></div>
-            <div><span className="lbl">Updated</span><b>{fmt(diff.updated)}</b><small>prices and units replaced</small></div>
-            <div className={diff.removed.length ? "hot" : undefined}><span className="lbl">Removed</span><b>{fmt(diff.removed.length)}</b><small>no longer in the sheet</small></div>
-          </div>
+          {changes ? (
+            <>
+              <div className="ad-stats mi-stats mi-kinds" role="group" aria-label="Show changes">
+                {([
+                  ["all", "All changes", changes.counts.all, `in ${fmt(changes.projects)} ${changes.projects === 1 ? "project" : "projects"}`],
+                  ["new", "New units", changes.counts.new, "added to the market"],
+                  ["up", "Price up", changes.counts.up, changes.counts.up + changes.counts.down ? `average ${changes.avgMove >= 0 ? "+" : ""}${(changes.avgMove * 100).toFixed(1)}%` : "no price moves"],
+                  ["down", "Price down", changes.counts.down, "lower than now"],
+                  ["sold", "Sold out", changes.counts.sold, "no longer in the sheet"],
+                ] as const).map(([k, l, n, sub]) => (
+                  <button key={k} type="button" className={`mi-kind k-${k}`} aria-pressed={show === k} onClick={() => { setShow(k); setMany(false); }}>
+                    <span className="lbl">{l}</span><b>{fmt(n)}</b><small>{sub}</small>
+                  </button>
+                ))}
+              </div>
+              <ChangeTable rows={show === "all" ? changes.rows : changes.rows.filter((r) => r.kind === show)} many={many} onMore={() => setMany(true)} />
+            </>
+          ) : beforeErr ? <p className="notice err">{beforeErr}</p> : null}
+          <p className="help mi-proj">
+            Projects: {fmt(parsed.projects.length)} in the file ({fmt(units)} unit rows) · {fmt(diff.added)} new · {fmt(diff.updated)} updated
+            {diff.removed.length ? ` · ${fmt(diff.removed.length)} leave the site` : ""}
+          </p>
           {parsed.projects.some((p) => p.latitude == null) && (
             <p className="help">{fmt(parsed.projects.filter((p) => p.latitude == null).length)} projects have no map coordinates in the file. Use <b>Find map locations</b> after importing.</p>
           )}
@@ -275,4 +308,42 @@ function split<T>(items: T[], max: number): T[][] {
   }
   if (cur.length) out.push(cur);
   return out;
+}
+
+const KIND: Record<ChangeKind, string> = { new: "New unit", up: "Price up", down: "Price down", sold: "Sold out" };
+const egp = (n: number | null) => (n == null ? "—" : `EGP ${fmt(Math.round(n))}`);
+
+function ChangeTable({ rows, many, onMore }: { rows: ReturnType<typeof computeChanges>["rows"]; many: boolean; onMore: () => void }) {
+  if (!rows.length) return <p className="help mi-none">No unit changes of this kind.</p>;
+  const list = many ? rows : rows.slice(0, 20);
+  return (
+    <div className="apl-card mi-changes">
+      <div className="scroll">
+        <table className="apl-table">
+          <thead><tr><th scope="col">Change</th><th scope="col">Project</th><th scope="col">Unit</th><th scope="col">Was</th><th scope="col">Now</th><th scope="col" className="end">Difference</th></tr></thead>
+          <tbody>
+            {list.map((r, i) => {
+              const d = r.was != null && r.now != null ? r.now - r.was : null;
+              return (
+                <tr key={i}>
+                  <td><span className={`mi-tag k-${r.kind}`}>{KIND[r.kind]}</span></td>
+                  <td className="mi-pn">{r.project}</td>
+                  <td><b className="mi-u">{r.unit}</b><small className="mi-us">{[r.beds != null ? `${r.beds} bed` : "", r.size != null ? `${fmt(Math.round(r.size))} m²` : ""].filter(Boolean).join(" · ")}</small></td>
+                  <td className="nowrap mi-was">{r.kind === "new" ? "—" : egp(r.was)}</td>
+                  <td className="nowrap"><b>{r.kind === "sold" ? "Sold" : egp(r.now)}</b></td>
+                  <td className={`nowrap end mi-d ${d == null ? "" : d > 0 ? "up" : "down"}`}>
+                    {r.kind === "new" ? "New" : d == null ? "—" : `${d > 0 ? "+" : "−"}EGP ${fmt(Math.abs(Math.round(d)))} · ${d > 0 ? "+" : "−"}${Math.abs((d / r.was!) * 100).toFixed(1)}%`}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="apl-foot">
+        <p className="help">Showing {fmt(list.length)} of {fmt(rows.length)} · units no longer in the sheet are kept as sold, not deleted</p>
+        {!many && rows.length > list.length && <button type="button" className="btn light sm" onClick={onMore}>Show all</button>}
+      </div>
+    </div>
+  );
 }

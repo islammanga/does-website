@@ -35,10 +35,18 @@ export default async function MarketProject({ params, searchParams }: { params: 
 
   const site = one(p.site) as any;
   const dev = one(site?.developer) as any;
-  const [{ data: priv }, { data: sitePlans }] = await Promise.all([
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const [{ data: priv }, { data: sitePlans }, { data: moved }, { data: soldOut }] = await Promise.all([
     site?.id ? supa.from("project_private").select("commission_pct, units_available, payment_details, internal_notes, documents").eq("project_id", site.id).maybeSingle() : Promise.resolve({ data: null }),
     site?.id && !(mplans ?? []).length ? supa.from("master_plans").select("id, name, image_path").eq("is_published", true).eq("project_id", site.id).limit(3) : Promise.resolve({ data: [] }),
+    // Recent changes from the price imports (19-price-changes.sql)
+    supa.from("market_price_changes").select("phase, unit_type, bedrooms, bua_from, was_from, now_from, changed_at").eq("market_key", p.key).gte("changed_at", since).order("changed_at", { ascending: false }).limit(12),
+    supa.from("market_units_sold").select("phase, unit_type, bedrooms, bua_from, price_from, sold_at").eq("market_key", p.key).gte("sold_at", since).order("sold_at", { ascending: false }).limit(12),
   ]);
+  const recent = [
+    ...(moved ?? []).map((m: any) => ({ at: m.changed_at as string, unit: m, kind: Number(m.now_from) > Number(m.was_from) ? "up" : "down", was: Number(m.was_from), now: Number(m.now_from) })),
+    ...(soldOut ?? []).map((m: any) => ({ at: m.sold_at as string, unit: m, kind: "sold", was: m.price_from == null ? null : Number(m.price_from), now: null as number | null })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12);
   const plan = (mplans?.[0] ?? sitePlans?.[0]) as { id: string; name: string; image_path: string } | undefined;
 
   const units = (p.units ?? []) as any[];
@@ -179,6 +187,26 @@ export default async function MarketProject({ params, searchParams }: { params: 
             </section>
           )}
           <QuickCalc units={rows} />
+
+          {recent.length > 0 && (
+            <section className="pp-card pj-moves" aria-labelledby="mv-h">
+              <p className="lbl" id="mv-h">Recent changes · last 60 days</p>
+              <ul>
+                {recent.map((r, i) => (
+                  <li key={i}>
+                    <span className={`mi-tag k-${r.kind}`}>{r.kind === "up" ? "Price up" : r.kind === "down" ? "Price down" : "Sold out"}</span>
+                    <span className="pj-mv-u">
+                      <b>{[r.unit.phase, r.unit.unit_type].filter(Boolean).join(" · ") || "Unit"}</b>
+                      <small>
+                        {[r.unit.bedrooms != null ? `${r.unit.bedrooms} bed` : "", r.unit.bua_from != null ? `${fmtInt(Number(r.unit.bua_from))} m²` : ""].filter(Boolean).join(" · ")}
+                        {r.kind === "sold" ? (r.was != null ? ` · was EGP ${fmtInt(r.was)}` : "") : ` · EGP ${fmtInt(r.was)} → ${fmtInt(r.now)}`}
+                      </small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {(priv?.payment_details || priv?.internal_notes) && (
             <section className="pp-card pj-notes" aria-labelledby="nt-h">
