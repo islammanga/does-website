@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export type Partner = { key: string; href: string; name: string; num: string; logo?: string | null; projects: string; where: string };
+export type Partner = { key: string; href: string; name: string; num: string; logo?: string | null; dark?: boolean; projects: string; where: string };
 type T = { partner: string; onDose: string; viewProjects: string };
 
 export function Spotlight({ items, t }: { items: Partner[]; t: T }) {
@@ -25,7 +25,7 @@ export function Spotlight({ items, t }: { items: Partner[]; t: T }) {
         {items.map((p, i) => (
           <div key={p.key} className={`spot${i === on ? " on" : ""}`} aria-hidden={i !== on || undefined}>
             <div className="spot-head">
-              <div className="plaque">
+              <div className={`plaque${p.logo && p.dark ? " dark" : ""}`}>
                 {p.logo ? <img src={p.logo} alt={p.name} loading="lazy" /> : <span>{p.name}</span>}
               </div>
               <span className="spot-name">

@@ -50,7 +50,7 @@ async function readSpotlight(): Promise<Row[]> {
   if (!isConfigured()) return [];
   const { data } = must(await publicClient()
     .from("developers")
-    .select("id,slug,name_en,name_ar,logo_url,projects(name_en,name_ar,is_published,sort_order,area:areas(name_en,name_ar))")
+    .select("id,slug,name_en,name_ar,logo_url,logo_on_dark,projects(name_en,name_ar,is_published,sort_order,area:areas(name_en,name_ar))")
     .eq("is_published", true).eq("is_featured", true)
     .order("sort_order").limit(6));
   return (data ?? []).map((d: Row) => ({
@@ -65,7 +65,7 @@ async function readDevDirectory(): Promise<Row[]> {
   if (!isConfigured()) return [];
   const { data } = must(await publicClient()
     .from("developers")
-    .select("id,slug,name_en,name_ar,logo_url,is_featured,sort_order,projects(name_en,name_ar,is_published,area:areas(slug))")
+    .select("id,slug,name_en,name_ar,logo_url,logo_on_dark,is_featured,sort_order,projects(name_en,name_ar,is_published,area:areas(slug))")
     .eq("is_published", true)
     .order("sort_order").order("name_en"));
   return (data ?? []).map((d: Row) => {

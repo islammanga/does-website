@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 function Logo({ d, locale }: { d: Row; locale: Locale }) {
   const logo = mediaUrl(d.logo_url);
   return (
-    <span className={`dv-logo${String(d.logo_url ?? "").includes("-on-dark") ? " dark" : ""}`}>
+    <span className={`dv-logo${d.logo_url && d.logo_on_dark ? " dark" : ""}`}>
       {logo ? <img src={logo} alt="" loading="lazy" /> : <span>{L(d, "name", locale)}</span>}
     </span>
   );

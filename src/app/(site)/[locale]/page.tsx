@@ -103,7 +103,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
     const where = [...new Set((d.projects as Row[]).map((x) => L(x.area, "name", locale)).filter(Boolean))];
     return {
       key: d.id as string, href: `${p}/developers/${d.slug}`, name: L(d, "name", locale), num: nn(i + 1, locale),
-      logo: mediaUrl(d.logo_url), projects: names.slice(0, 4).join(" · "), where: where.slice(0, 3).join(" · "),
+      logo: mediaUrl(d.logo_url), dark: !!d.logo_on_dark, projects: names.slice(0, 4).join(" · "), where: where.slice(0, 3).join(" · "),
     };
   });
   // Logo wall: developers with a logo first, then the rest, two rows of up to ten.
@@ -235,7 +235,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 <div key={i} className="h-wall-row">
                   <div className={`h-wall-track${i ? " slow" : ""}`}>
                     {[...r, ...r].map((d, j) => (
-                      <Link key={`${d.id}-${j}`} href={`${p}/developers/${d.slug}`} className="pcard"
+                      <Link key={`${d.id}-${j}`} href={`${p}/developers/${d.slug}`} className={`pcard${d.logo_url && d.logo_on_dark ? " dark" : ""}`}
                         aria-hidden={j >= r.length || undefined} tabIndex={j >= r.length ? -1 : undefined}>
                         {d.logo_url ? <img src={mediaUrl(d.logo_url)!} alt={L(d, "name", locale)} loading="lazy" /> : <b>{L(d, "name", locale)}</b>}
                         <span>{fmtNum(d.project_count, locale)} {t.projectsCount}</span>

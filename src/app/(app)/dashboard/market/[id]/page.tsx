@@ -24,7 +24,7 @@ export default async function MarketProject({ params, searchParams }: { params: 
   const [{ data: p }, { count: fav }, { data: mplans }] = await Promise.all([
     supa
       .from("market_projects")
-      .select("*, units:market_units(*), site:projects(id, slug, is_published, cover_image_url, brochure_url, master_plan_url, nearby_en, developer:developers(name_en, slug, logo_url, is_reviewed))")
+      .select("*, units:market_units(*), site:projects(id, slug, is_published, cover_image_url, brochure_url, master_plan_url, nearby_en, developer:developers(name_en, slug, logo_url, logo_on_dark, is_reviewed))")
       .eq("id", id)
       .order("sort_order", { referencedTable: "market_units" })
       .maybeSingle(),
@@ -229,7 +229,7 @@ export default async function MarketProject({ params, searchParams }: { params: 
 
           {(dev || p.developer) && (
             <section className="pp-card pj-dev">
-              <span className="pj-dev-logo">
+              <span className={`pj-dev-logo${dev?.logo_url && dev.logo_on_dark ? " dark" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {dev?.logo_url ? <img src={mediaUrl(dev.logo_url)} alt="" /> : <span aria-hidden="true">{(dev?.name_en || p.developer || "?")[0]}</span>}
               </span>

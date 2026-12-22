@@ -146,6 +146,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "slug", label: "Web address (slug)", type: "text", help: "Leave empty to create it from the English name.", dir: "ltr" },
       ...en("description", "Short description", "textarea"),
       { name: "logo_url", label: "Logo", type: "image" },
+      { name: "logo_on_dark", label: "Show the logo on a dark tile (use for white logos)", type: "boolean" },
       { name: "founded_year", label: "Founded (year, e.g. 1998)", type: "number", half: true, help: "Shown on the developer page. Leave empty to hide." },
       ...en("chairman", "Chairman", "text", { help: "Shown on the developer page. Leave empty to hide." }),
       { name: "is_reviewed", label: "Reviewed by Dose (shows the “Dose reviewed” badge)", type: "boolean" },

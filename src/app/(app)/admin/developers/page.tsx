@@ -9,6 +9,7 @@ import { Ic } from "@/components/admin/PortalIcons";
 import { DirtyGuard } from "@/components/admin/DirtyGuard";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { FieldBlock, refOptions } from "@/components/admin/RecordForm";
+import { ImageInput } from "@/components/admin/ImageInput";
 
 export const metadata = { title: "Developers · Dose Investment" };
 
@@ -16,7 +17,7 @@ const clean = (s: string) => s.replace(/[%,()*\\]/g, " ").trim().slice(0, 80);
 const ini = (n: string) => n.replace(/\[.*?\]\s*/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 // Where each field goes; anything not listed is shown at the end, so no field is ever left out of the form.
 const MAIN = ["name_en", "name_ar", "description_en", "description_ar", "founded_year", "chairman_en", "chairman_ar", "sort_order"];
-const LOGO = ["logo_url"];
+const LOGO = ["logo_url", "logo_on_dark"];
 const FLAGS = ["is_published", "is_featured", "is_reviewed"];
 const MORE = ["slug", "market_names"];
 const LABEL: Record<string, string> = {
@@ -34,7 +35,7 @@ export default async function Developers({ searchParams }: { searchParams: Promi
   const term = clean(sp.q ?? "");
   const noLogo = sp.need === "logo";
 
-  let q = supa.from("developers").select("id, name_en, logo_url, is_published", { count: "exact" }).order("sort_order").order("name_en").limit(500);
+  let q = supa.from("developers").select("id, name_en, logo_url, logo_on_dark, is_published", { count: "exact" }).order("sort_order").order("name_en").limit(500);
   if (term) q = q.or(`name_en.ilike.%${term}%,name_ar.ilike.%${term}%`);
   if (noLogo) q = q.or("logo_url.is.null,logo_url.eq.");
   const [{ data: devs, count }, { data: counts }, { count: total }] = await Promise.all([
@@ -103,7 +104,7 @@ export default async function Developers({ searchParams }: { searchParams: Promi
                   <Link href={listHref({ id: d.id })} aria-current={d.id === pickId ? "true" : undefined}>
                     {d.logo_url
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img className="adv-tile" src={mediaUrl(d.logo_url)} alt="" loading="lazy" />
+                      ? <img className={`adv-tile${d.logo_on_dark ? " dark" : ""}`} src={mediaUrl(d.logo_url)} alt="" loading="lazy" />
                       : <span className="adv-tile dark" aria-hidden="true">{ini(d.name_en)}</span>}
                     <span className="adv-t"><b>{d.name_en}</b><small>{n} {n === 1 ? "project" : "projects"}{d.is_published ? "" : " · hidden"}</small></span>
                     {!d.logo_url && <span className="apl-flag">No logo</span>}
@@ -128,7 +129,23 @@ export default async function Developers({ searchParams }: { searchParams: Promi
                 <SubmitButton label={row ? "Save" : "Create"} />
               </div>
               <div className="adv-body">
-                <div className="adv-logo">{block("logo_url")}<p className="help">A logo on a light or clear background shows best.</p></div>
+                <div className="adv-logo">
+                  <span className="lbl">Logo</span>
+                  <div className="adv-prev">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {row?.logo_url ? <img src={mediaUrl(row.logo_url)} alt={`${row.name_en} logo`} /> : <span>{row ? "No logo yet" : "New developer"}</span>}
+                  </div>
+                  <fieldset className="adv-tilepick">
+                    <legend className="help">Tile</legend>
+                    <div className="seg">
+                      <label><input type="radio" name="logo_on_dark" value="" defaultChecked={!row?.logo_on_dark} />Light</label>
+                      <label><input type="radio" name="logo_on_dark" value="on" defaultChecked={!!row?.logo_on_dark} />Dark</label>
+                    </div>
+                  </fieldset>
+                  <p className="help">Use the dark tile when the logo is white. The website and partner pages use the same tile.</p>
+                  <label className="f adv-up"><span className="sr-only">Upload a logo</span><ImageInput name="logo_url" /></label>
+                  {row?.logo_url && <label className="check adv-rm"><input type="checkbox" name="logo_url__remove" />Remove the logo</label>}
+                </div>
                 <div className="fields ed-fields">{MAIN.map((n) => block(n))}</div>
               </div>
               <div className="adv-flags">{FLAGS.map((n) => block(n))}</div>

@@ -20,7 +20,7 @@ const MAX_AGE = 60 * 60 * 24;
  * rest of the page still shows. Without a fallback the error goes on to the error page.
  */
 export function cached<A extends unknown[], R>(name: string, fn: (...args: A) => Promise<R>, fallback?: R) {
-  const c = unstable_cache(fn, ["v1", name], { tags: [SITE_TAG], revalidate: MAX_AGE });
+  const c = unstable_cache(fn, ["v2", name], { tags: [SITE_TAG], revalidate: MAX_AGE });
   return guard(name, (...args: A) => (isConfigured() ? c(...args) : fn(...args)), fallback);
 }
 

@@ -63,7 +63,7 @@ export default async function DeveloperPage({ params }: Props) {
             <Link href={`${p}/developers`}>{t.developers}</Link><span aria-hidden="true">/</span><b aria-current="page">{name}</b>
           </nav>
           <div className="dd-hero-in">
-            <span className={`dd-logo${String(dev.logo_url ?? "").includes("-on-dark") ? " dark" : ""}`}>{logo ? <img src={logo} alt="" /> : <span>{name}</span>}</span>
+            <span className={`dd-logo${logo && dev.logo_on_dark ? " dark" : ""}`}>{logo ? <img src={logo} alt="" /> : <span>{name}</span>}</span>
             <div>
               <div className="dd-kick">
                 <span className="kicker">{t.theDeveloper}</span>

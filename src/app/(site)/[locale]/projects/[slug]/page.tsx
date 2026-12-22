@@ -133,7 +133,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           <div className="pj-intro">
             {dev && (
               <div className="pj-by">
-                <span className="pj-logo">{dev.logo_url ? <img src={mediaUrl(dev.logo_url)} alt="" /> : devName.slice(0, 2)}</span>
+                <span className={`pj-logo${dev.logo_url && dev.logo_on_dark ? " dark" : ""}`}>{dev.logo_url ? <img src={mediaUrl(dev.logo_url)} alt="" /> : devName.slice(0, 2)}</span>
                 <Link href={`${p}/developers/${dev.slug}`}>{devName}</Link>
                 {place && <><span aria-hidden="true">·</span><span>{place}</span></>}
               </div>
@@ -244,7 +244,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           {dev && (
             <section id="developer" className="pj-sec">
               <div className="pj-dev">
-                <span className={`pj-dev-logo${String(dev.logo_url ?? "").includes("-on-dark") ? " dark" : ""}`}>{dev.logo_url ? <img src={mediaUrl(dev.logo_url)} alt="" /> : devName}</span>
+                <span className={`pj-dev-logo${dev.logo_url && dev.logo_on_dark ? " dark" : ""}`}>{dev.logo_url ? <img src={mediaUrl(dev.logo_url)} alt="" /> : devName}</span>
                 <div>
                   <span className="kicker">{t.theDeveloper}</span>
                   <h2>{devName}</h2>
