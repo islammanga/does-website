@@ -53,7 +53,7 @@ async function readField(supa: Supa, resource: string, f: Field, form: FormData)
       return [true, [...keep, ...added]];
     }
     default:
-      return [true, String(raw ?? "").trim()];
+      return [true, String(raw ?? "").replace(/\r\n?/g, "\n").trim()];
   }
 }
 
