@@ -211,6 +211,7 @@ Redesign order: **1** colours, fonts and shared parts (header, phone menu, foote
   - admin creates a project
   - partner sees members-only data
   - deactivated user is blocked
+  - *Started 2026-12-22:* Playwright tests in `e2e/` (public pages in both languages and the 404s, enquiry, admin creates a project, partner-only prices, deactivated account), `npm run test:setup` builds the test database from `supabase/` (refuses any database that isn't empty or marked as the test copy), guide in [`TESTING.md`](TESTING.md). **Waiting for:** the owner's test Supabase project, then a first run, then running them in CI.
 
 ---
 

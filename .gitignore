@@ -8,3 +8,9 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 backups/
+
+# End-to-end tests (docs/TESTING.md)
+.env.test.local
+e2e/.users.json
+/test-results
+/playwright-report
