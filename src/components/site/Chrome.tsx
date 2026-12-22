@@ -22,6 +22,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
   const p = `/${locale}`;
   const items = [
     { href: `${p}/projects`, label: t.projects },
+    { href: `${p}/map`, label: t.navMap },
     { href: `${p}/developers`, label: t.developers },
     { href: `${p}/about`, label: t.about },
     { href: `${p}/contact`, label: t.contact },
@@ -70,6 +71,7 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
         <div>
           <h2>{t.explore}</h2>
           <Link href={`${p}/projects`}>{t.projects}</Link>
+          <Link href={`${p}/map`}>{t.navMap}</Link>
           <Link href={`${p}/developers`}>{t.developers}</Link>
           <Link href={`${p}/about`}>{t.about}</Link>
           <Link href={`${p}/contact`}>{t.contact}</Link>

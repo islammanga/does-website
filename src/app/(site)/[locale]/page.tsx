@@ -150,7 +150,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p className="kicker">{t.destKicker}</p>
               <h2 id="dest" className="h-h2">{t.destTitle} <em>{t.destAccent}</em></h2>
             </div>
-            <p className="h-hint">{t.destHint}</p>
+            <div className="h-head-side">
+              <p className="h-hint">{t.destHint}</p>
+              <Link className="lk-line" href={`${p}/map`}>{t.mapHomeLink} <span className="arr" aria-hidden="true">→</span></Link>
+            </div>
           </div>
           <Destinations panels={panels} explore={t.explore} />
         </section>
