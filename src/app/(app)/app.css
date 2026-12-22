@@ -1296,3 +1296,15 @@ dialog.md[open] { animation: md-in .3s var(--ease-out); }
   .mpd .pe-map, .mpd .pe-loading { height: 60vh; }
   .mpd .pe-side.card { max-height: none; border: 0; }
 }
+
+/* ---------- Redesign: generic admin lists and forms ---------- */
+.list-tools { padding: 16px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); }
+.list-tools input, .list-tools select { padding: 10px 12px; min-height: 44px; }
+.gen-card table { border: 0; }
+.gen-card td { vertical-align: middle; }
+.gen-card tbody tr:last-child td { border-bottom: 0; }
+.reorder-bar { background: var(--tint); border-color: #EBD6BF; border-radius: var(--r-sm); }
+.mini { border-color: var(--line-2); border-radius: var(--r-xs); background: var(--paper); }
+form.fields.card { padding: 28px; }
+.gen-del { margin-top: 24px; }
+.help-list { margin: 14px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-2); }

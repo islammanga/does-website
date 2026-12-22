@@ -5,6 +5,7 @@ import { deleteRecord, saveRecord } from "@/lib/admin/actions";
 import { serverClient } from "@/lib/supabase/server";
 import { RecordForm } from "@/components/admin/RecordForm";
 import { Flash } from "@/components/admin/Shell";
+import { Ic } from "@/components/admin/PortalIcons";
 
 export default async function EditPage({ params, searchParams }: {
   params: Promise<{ resource: string; id: string }>; searchParams: Promise<Record<string, string | undefined>>;
@@ -34,12 +35,13 @@ export default async function EditPage({ params, searchParams }: {
 
   return (
     <>
-      <div className="top">
+      {!r.singleton && <Link className="back" href={`/admin/${r.key}`}><Ic.back /> {r.title}</Link>}
+      <header className="fd-head">
         <div>
-          {!r.singleton && <p className="sub"><Link href={`/admin/${r.key}`}>← {r.title}</Link></p>}
+          <p className="kick">{isNew ? `New ${r.singular}` : `Editing ${r.singular}`}</p>
           <h1>{r.singleton ? r.title : isNew ? `New ${r.singular}` : row?.name_en ?? row?.text_en ?? row?.name ?? row?.type_en ?? `Edit ${r.singular}`}</h1>
         </div>
-      </div>
+      </header>
       {leadProject && (
         <p className="card" style={{ padding: "14px 18px", marginBottom: 16 }}>
           Asked about <b>{leadProject.name_en}</b> · <Link href={`/admin/projects/${leadProject.id}`}>Open project</Link> · <Link href={`/en/projects/${leadProject.slug}`} target="_blank">View on website ↗</Link>
@@ -48,13 +50,13 @@ export default async function EditPage({ params, searchParams }: {
       <Flash sp={sp} />
       <RecordForm resource={r} row={row} action={save} defaults={sp.project ? { project_id: sp.project } : {}} />
       {!isNew && r.canDelete && (
-        <>
-          <h2>Delete</h2>
-          <form action={del} className="card actions">
-            <label className="check" style={{ fontWeight: 400 }}><input type="checkbox" name="confirm" value="yes" />Yes, delete this {r.singular} permanently</label>
-            <button className="btn danger" type="submit">Delete</button>
+        <details className="ed-del gen-del">
+          <summary>Delete this {r.singular}…</summary>
+          <form action={del}>
+            <label className="check"><input type="checkbox" name="confirm" value="yes" required />Yes, delete this {r.singular} permanently</label>
+            <button className="btn danger sm" type="submit"><Ic.trash /> Delete</button>
           </form>
-        </>
+        </details>
       )}
     </>
   );

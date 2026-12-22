@@ -6,6 +6,7 @@ import { serverClient } from "@/lib/supabase/server";
 import { Flash } from "@/components/admin/Shell";
 import { SortableTable } from "@/components/admin/SortableTable";
 import { AutoSubmit } from "@/components/admin/AutoSubmit";
+import { Ic } from "@/components/admin/PortalIcons";
 
 const clean = (s: string) => s.replace(/[%,()*\\]/g, " ").trim();
 
@@ -71,19 +72,19 @@ export default async function ListPage({ params, searchParams }: {
 
   return (
     <>
-      <div className="top">
+      <header className="fd-head">
         <div>
-          <h1>{r.title}</h1>
-          <p className="sub">
-            {projectName ? <>For <b>{projectName}</b> · <Link href={`/admin/${r.key}`}>show all</Link></>
-              : filtered ? <>{count ?? 0} found · <Link href={`/admin/${r.key}`}>clear search</Link></>
-              : `${count ?? 0} in total`}
-          </p>
+          <p className="kick">Admin</p>
+          <h1>{r.title} <span className="ld-week">· {count ?? 0}</span></h1>
+          {(projectName || filtered) && (
+            <p className="help">
+              {projectName ? <>For <b>{projectName}</b> · <Link href={`/admin/${r.key}`}>show all</Link></>
+                : <>{count ?? 0} found · <Link href={`/admin/${r.key}`}>clear search</Link></>}
+            </p>
+          )}
         </div>
-        <div className="actions" style={{ paddingTop: 0 }}>
-          {r.canCreate && <Link className="btn gold" href={`/admin/${r.key}/new${sp.project ? `?project=${sp.project}` : ""}`}>+ Add {r.singular}</Link>}
-        </div>
-      </div>
+        {r.canCreate && <Link className="btn gold" href={`/admin/${r.key}/new${sp.project ? `?project=${sp.project}` : ""}`}><Ic.plus /> Add {r.singular}</Link>}
+      </header>
       <Flash sp={sp} />
 
       {(r.search || r.filters) && (
@@ -103,7 +104,7 @@ export default async function ListPage({ params, searchParams }: {
               </select>
             </label>
           ))}
-          <button className="btn light" type="submit">Search</button>
+          <button className="btn light" type="submit"><Ic.search /> Search</button>
         </form>
       )}
       {r.sortable && (
@@ -112,6 +113,7 @@ export default async function ListPage({ params, searchParams }: {
         </p>
       )}
 
+      <div className="apl-card gen-card">
       <SortableTable
         key={JSON.stringify(sp)}
         headers={r.list.map((c) => c.label)}
@@ -120,6 +122,7 @@ export default async function ListPage({ params, searchParams }: {
         emptyText={filtered ? "Nothing matches." : "Nothing here yet."}
         reorder={canReorder ? reorderRecords.bind(null, r.key) : undefined}
       />
+      </div>
 
     </>
   );

@@ -28,15 +28,16 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <div className="top">
+      <header className="fd-head">
         <div>
+          <p className="kick">Admin</p>
           <h1>Media library</h1>
-          <p className="sub">
+          <p className="help">
             {files.length} files · {size(total)} of the 1 GB free storage
             {unused.length > 0 && <> · <Link href="/admin/media?use=unused">{unused.length} not used anywhere ({size(unused.reduce((n, f) => n + f.size, 0))})</Link></>}
           </p>
         </div>
-      </div>
+      </header>
       <Flash sp={sp} />
       <form key={JSON.stringify(sp)} className="list-tools" action="/admin/media">
         <AutoSubmit />
