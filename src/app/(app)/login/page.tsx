@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { serverClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
+import { AuthFrame } from "@/components/admin/AuthFrame";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 
 // Only paths on this site (not "//other.site", which browsers treat as another site).
 const safePath = (s: string | undefined) => (s && s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "");
@@ -36,24 +38,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (p?.is_active) redirect(safePath(next) || (p.role === "admin" ? "/admin" : "/dashboard"));
   const lastEmail = error === "wrong" ? (await cookies()).get(LAST_EMAIL)?.value ?? "" : "";
   return (
-    <div className="login">
-      <div className="card">
-        <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <div style={{ fontFamily: "Josefin Sans", fontWeight: 300, fontSize: 34, letterSpacing: ".14em", color: "#b8913a" }}>DOSE</div>
-          <div style={{ fontSize: 10, letterSpacing: ".5em", color: "#6b6455" }}>INVESTMENT</div>
+    <AuthFrame title="Welcome back." sub="Sign in with the email the Dose team set up for you.">
+      {error && <p className="notice err" role="alert">{MESSAGES[error] ?? "Could not sign in."}</p>}
+      <form action={signIn}>
+        <input type="hidden" name="next" value={next ?? ""} />
+        <label className="f">Work email<input name="email" type="email" required autoComplete="email" defaultValue={lastEmail} placeholder="name@doseinvestment.com" /></label>
+        <div className="f-pw">
+          <div className="au-row"><label className="lbl" htmlFor="pw">Password</label><a href="/forgot-password">Forgot it?</a></div>
+          <input id="pw" name="password" type="password" required autoComplete="current-password" />
         </div>
-        <h1 style={{ fontSize: 20, textAlign: "center" }}>Partner &amp; admin sign in</h1>
-        <p className="sub" style={{ textAlign: "center", marginBottom: 20, fontSize: 13 }}>Accounts are created by the Dose team.</p>
-        {error && <p className="notice err" role="alert">{MESSAGES[error] ?? "Could not sign in."}</p>}
-        <form action={signIn} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <input type="hidden" name="next" value={next ?? ""} />
-          <label className="f">Email<input name="email" type="email" required autoComplete="email" defaultValue={lastEmail} /></label>
-          <label className="f">Password<input name="password" type="password" required autoComplete="current-password" /></label>
-          <button className="btn gold" type="submit">Sign in</button>
-        </form>
-        <p className="sub" style={{ textAlign: "center", marginTop: 12, fontSize: 13 }}><a href="/forgot-password">Forgot your password?</a></p>
-        <p className="sub" style={{ textAlign: "center", marginTop: 16, fontSize: 13 }}><a href="/">← Back to the website</a></p>
-      </div>
-    </div>
+        <SubmitButton className="btn" label="Sign in" pendingLabel="Signing in…" />
+      </form>
+      <p className="au-foot">Accounts are made by the Dose team. Need one? Ask an administrator. <a href="/">Back to the website</a></p>
+    </AuthFrame>
   );
 }

@@ -3,154 +3,218 @@ import { notFound } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { CATEGORY_LABEL } from "@/lib/market/normalize";
 import { filterQuery, type MarketFilters } from "@/lib/market/filters";
-import { area, beds, fmtInt, range } from "@/lib/market/format";
+import { fmtInt } from "@/lib/market/format";
+import { deliveryShort, mainOption, parsePlan, planLong } from "@/lib/market/plan";
+import { mediaUrl } from "@/lib/data";
 import { StarButton } from "@/components/admin/StarButton";
-import { CompareBar, CompareToggle } from "@/components/admin/Compare";
+import { CompareToggle } from "@/components/admin/Compare";
+import { QuickCalc, SendButton, UnitBar, UnitsTable, type UnitRow } from "@/components/admin/ProjectUnits";
+import { Ic } from "@/components/admin/PortalIcons";
 
-const STATUS: Record<string, string> = { ready: "Ready to move", under_construction: "Under construction" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const n = (v: unknown) => (v == null ? null : Number(v));
+const one = <T,>(v: T | T[] | null | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
+// A project, partner view (design: PortalProject). Market data from the Excel lists, plus the
+// linked website project's partner-only details (commission, documents) and master plan.
 export default async function MarketProject({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<MarketFilters> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!UUID.test(id)) notFound();
   const supa = await serverClient();
-  const [{ data: p }, { count: fav }] = await Promise.all([
+  const [{ data: p }, { count: fav }, { data: mplans }] = await Promise.all([
     supa
       .from("market_projects")
-      .select("*, units:market_units(*), site:projects(slug, is_published)")
+      .select("*, units:market_units(*), site:projects(id, slug, is_published, cover_image_url, brochure_url, master_plan_url, nearby_en, developer:developers(name_en, slug, logo_url, is_reviewed))")
       .eq("id", id)
       .order("sort_order", { referencedTable: "market_units" })
       .maybeSingle(),
     supa.from("favorites").select("market_project_id", { count: "exact", head: true }).eq("market_project_id", id),
+    supa.from("master_plans").select("id, name, image_path, project_id, market_project_id").eq("is_published", true).eq("market_project_id", id).limit(3),
   ]);
   if (!p) notFound();
 
+  const site = one(p.site) as any;
+  const dev = one(site?.developer) as any;
+  const [{ data: priv }, { data: sitePlans }] = await Promise.all([
+    site?.id ? supa.from("project_private").select("commission_pct, units_available, payment_details, internal_notes, documents").eq("project_id", site.id).maybeSingle() : Promise.resolve({ data: null }),
+    site?.id && !(mplans ?? []).length ? supa.from("master_plans").select("id, name, image_path").eq("is_published", true).eq("project_id", site.id).limit(3) : Promise.resolve({ data: [] }),
+  ]);
+  const plan = (mplans?.[0] ?? sitePlans?.[0]) as { id: string; name: string; image_path: string } | undefined;
+
   const units = (p.units ?? []) as any[];
-  const site = Array.isArray(p.site) ? p.site[0] : p.site;
-  const nums = (k: string, k2?: string) => units.flatMap((u) => [u[k], k2 ? u[k2] : null]).filter((x) => x != null).map(Number);
-  const mm = (a: number[]) => (a.length ? [Math.min(...a), Math.max(...a)] as const : [null, null] as const);
-  const [pMin, pMax] = mm(nums("price_from", "price_to"));
-  const [mMin, mMax] = mm(nums("ppm_from", "ppm_to"));
-  const [bMin, bMax] = mm(nums("bua_from", "bua_to"));
+  const rows: UnitRow[] = units.map((u) => ({
+    id: u.id, type: u.unit_type || CATEGORY_LABEL[u.category] || "Unit", phase: u.phase || "", category: u.category || "other",
+    categoryLabel: CATEGORY_LABEL[u.category] ?? "Other", beds: u.bedrooms,
+    bua: [n(u.bua_from), n(u.bua_to)], garden: [n(u.garden_from), n(u.garden_to)], land: [n(u.land_from), n(u.land_to)],
+    price: [n(u.price_from), n(u.price_to)], ppm: [n(u.ppm_from), n(u.ppm_to)], finishing: u.finishing || "",
+    plan: u.payment_plan || p.payment_plan || "",
+  }));
+  const vals = (a: (number | null)[]) => a.filter((x): x is number => x != null);
+  const prices = vals(rows.flatMap((u) => u.price));
+  const sizes = vals(rows.flatMap((u) => u.bua));
+  const pMin = prices.length ? Math.min(...prices) : null;
+  const [sMin, sMax] = sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : [null, null];
 
-  // Units grouped by phase; payment plans with the unit types they apply to.
-  const phases = [...new Set(units.map((u) => u.phase || ""))];
-  const plans = new Map<string, Set<string>>();
-  for (const u of units) {
-    const k = u.payment_plan || p.payment_plan;
-    if (k) plans.set(k, (plans.get(k) ?? new Set()).add(u.unit_type));
-  }
+  // Payment plans: each distinct plan text, with the unit types it applies to.
+  const groups = new Map<string, Set<string>>();
+  for (const u of rows) if (u.plan) groups.set(u.plan, (groups.get(u.plan) ?? new Set()).add(u.type));
+  // One card per distinct plan (the same plan is often written differently in each unit row).
+  const allOpts = [...new Map(parsePlan([...groups.keys()].join("\n")).map((o) => [planLong(o) + (o.extra ? `+${o.extra}` : ""), o])).values()];
+  const main = mainOption(allOpts);
+
+  const updatedAt = new Date(p.updated_at);
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(d);
+  const updated = day(updatedAt) === day(new Date()) ? "today" : new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", day: "numeric", month: "long", year: "numeric" }).format(updatedAt);
+  const ready = p.status === "ready";
+  const commission = priv?.commission_pct != null ? Number(priv.commission_pct) : null;
+  const where = [p.destination?.split("\n")[0], p.region].filter((x: string | undefined, i: number, a: (string | undefined)[]) => x && a.indexOf(x) === i).join(", ");
+
+  // Documents: partner-only files (signed links, 1 hour) and the website's brochure / master plan.
+  const files: { name: string; path: string }[] = (priv?.documents as any[]) ?? [];
+  const signed = files.length ? (await supa.storage.from("documents").createSignedUrls(files.map((d) => d.path), 3600)).data ?? [] : [];
+  const docs: { name: string; href: string; kind: string }[] = [
+    ...files.map((d, i) => ({ name: d.name, href: signed[i]?.signedUrl ?? "", kind: (d.path.split(".").pop() ?? "").toUpperCase() })),
+    ...(site?.brochure_url ? [{ name: "Brochure", href: mediaUrl(site.brochure_url), kind: "PDF" }] : []),
+    ...(site?.master_plan_url ? [{ name: "Master plan", href: mediaUrl(site.master_plan_url), kind: (site.master_plan_url.split(".").pop() ?? "").toUpperCase() }] : []),
+  ].filter((d) => d.href);
+
+  const facts: [string, string, string?][] = ([
+    ["From", pMin ? `EGP ${fmtInt(pMin)}` : "On request"],
+    ["Sizes", sMin != null ? (sMin === sMax ? `${fmtInt(sMin)} m²` : `${fmtInt(sMin)} – ${fmtInt(sMax)} m²`) : ""],
+    ["Down payment", main?.down != null ? (main.down >= 100 ? "Cash" : `${main.down}%`) : ""],
+    ["Instalments", main?.years != null && main.years >= 1 ? `${main.years} year${main.years === 1 ? "" : "s"}` : ""],
+    ["Delivery", deliveryShort(p.delivery, p.status)],
+    [priv?.units_available != null ? "Units left" : "Unit types", priv?.units_available != null ? String(priv.units_available) : String(rows.length)],
+    ...(commission != null ? [["Commission", `${commission}%`, "comm"]] : []),
+  ] as [string, string, string?][]).filter(([, v]) => v && v !== "—");
+
+  const extra = ([
+    ["Finishing", p.finishing], ["Maintenance", p.maintenance], ["Club fees", p.club_fees], ["Parking", p.parking_fees],
+    ["Project size", p.project_area], ["Phases", p.phases], ["Building types", p.unit_kinds],
+    ["Engineering consultant", p.consultant], ["Land allocation", p.land_allocation], ["Ministerial decree", p.ministerial_decree], ["Launches", p.launches],
+  ] as [string, string | null][]).filter(([, v]) => v && v !== "—");
+  const nearby = String(site?.nearby_en ?? "").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((l) => l[0]);
   const backQ = filterQuery(sp, { page: sp.page, view: sp.view });
-
-  const facts: [string, string][] = ([
-    ["Price", range(pMin, pMax)],
-    ["Price per m²", range(mMin, mMax, fmtInt)],
-    ["Unit sizes (BUA)", area(bMin, bMax)],
-    ["Delivery", p.delivery],
-    ["Finishing", p.finishing],
-    ["Cash discount", p.cash_discount],
-    ["Maintenance", p.maintenance],
-    ["Club fees", p.club_fees],
-    ["Parking", p.parking_fees],
-    ["Project size", p.project_area],
-    ["Phases", p.phases],
-    ["Building types", p.unit_kinds],
-  ] as [string, string | null][]).filter((f): f is [string, string] => !!f[1] && f[1] !== "—");
-
-  const legal = ([["Engineering consultant", p.consultant], ["Land allocation decision", p.land_allocation], ["Ministerial decree", p.ministerial_decree], ["Launches", p.launches]] as [string, string][])
-    .filter(([, v]) => v);
 
   return (
     <>
-      <p className="sub"><Link href={`/dashboard${backQ}`}>← Market map</Link></p>
-      <div className="top">
+      <Link className="back" href={`/dashboard${backQ}`}><Ic.back /> Back to results</Link>
+      <div className="pj-tags">
+        <span className={`tag ${ready ? "tag-dark" : ""}`}>{ready ? "Ready to move" : "Off-plan"}</span>
+        {dev?.is_reviewed && <span className="tag"><Ic.check /> Dose reviewed</span>}
+        <span className="tag">Prices updated {updated}</span>
+      </div>
+      <header className="pj-head">
         <div>
-          <h1>{p.name}</h1>
-          <p className="sub">
-            {p.developer} · {[p.destination, p.region].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")}{" "}
-            <span className={`badge ${p.status === "ready" ? "yes" : "new"}`}>{STATUS[p.status]}</span>
-          </p>
-          <p className="help">From the list &ldquo;{p.list_name}&rdquo; · updated {new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium" }).format(new Date(p.updated_at))}</p>
+          <h1 className="pj-name">{p.name}</h1>
+          <p className="sub">{[p.developer, where].filter(Boolean).join(" · ")}</p>
         </div>
-        <div className="actions">
-          <StarButton id={p.id} name={p.name} on={!!fav} withText />
+        <div className="pj-acts">
+          <StarButton id={p.id} name={p.name} on={!!fav} />
           <CompareToggle id={p.id} name={p.name} withText />
-          {p.map_url && /^https?:\/\//.test(p.map_url) && <a className="btn light" href={p.map_url} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>}
-          {site?.slug && site.is_published && <a className="btn light" href={`/en/projects/${site.slug}`} target="_blank" rel="noopener">View on website ↗</a>}
-          {site?.slug && <Link className="btn light" href={`/dashboard/projects/${site.slug}`}>Partner details</Link>}
+          {site?.slug && site.is_published && <a className="btn light" href={`/en/projects/${site.slug}`} target="_blank" rel="noopener"><Ic.globe /> Website</a>}
+          <SendButton projectId={p.id} />
         </div>
-      </div>
+      </header>
 
-      <div className="mm-facts">
-        {facts.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}
-      </div>
+      <dl className="pj-facts">
+        {facts.map(([k, v, c]) => <div key={k} className={c}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
 
-      {plans.size > 0 && (
-        <>
-          <h2>Payment plans</h2>
-          <ul className="mm-plans">
-            {[...plans].map(([plan, types]) => (
-              <li key={plan}>
-                {plan.includes("\n")
-                  ? <ol>{plan.split("\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ol>
-                  : <b>{plan}</b>}
-                {plans.size > 1 && <span className="help">For: {[...types].join(", ")}</span>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <div className="pj-grid">
+        <div className="pj-main">
+          <UnitsTable units={rows} updated={updated} />
 
-      <h2>Units ({units.length})</h2>
-      {phases.map((ph) => {
-        const rows = units.filter((u) => (u.phase || "") === ph);
-        const hasLand = rows.some((u) => u.land_from != null);
-        const hasGarden = rows.some((u) => u.garden_from != null);
-        return (
-          <section key={ph || "all"} className="mm-phase">
-            {phases.length > 1 && <h3>{ph || "Other units"}</h3>}
-            <div className="scroll">
-              <table className="mm-table">
-                <thead><tr>
-                  <th scope="col">Unit type</th><th scope="col">Beds</th><th scope="col">BUA</th>
-                  {hasGarden && <th scope="col">Garden / outdoor</th>}
-                  {hasLand && <th scope="col">Land</th>}
-                  <th scope="col">Price (EGP)</th><th scope="col">Per m²</th><th scope="col">Finishing</th><th scope="col">Delivery</th>
-                </tr></thead>
-                <tbody>
-                  {rows.map((u) => (
-                    <tr key={u.id}>
-                      <td>{u.unit_type}<span className="mm-dev">{CATEGORY_LABEL[u.category] ?? ""}</span></td>
-                      <td className="nowrap">{beds(u.bedrooms)}</td>
-                      <td className="nowrap num">{area(u.bua_from, u.bua_to)}</td>
-                      {hasGarden && <td className="nowrap num">{u.garden_from != null ? area(u.garden_from, u.garden_to) : "—"}</td>}
-                      {hasLand && <td className="nowrap num">{u.land_from != null ? area(u.land_from, u.land_to) : "—"}</td>}
-                      <td className="nowrap num">{range(u.price_from, u.price_to, fmtInt)}</td>
-                      <td className="nowrap num">{range(u.ppm_from, u.ppm_to, fmtInt)}</td>
-                      <td>{u.finishing || "—"}</td>
-                      <td>{u.delivery || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        );
-      })}
+          {(plan || p.map_url || nearby.length > 0) && (
+            <section className="pp-card pj-plan" aria-labelledby="mp-h">
+              <div className="pu-top">
+                <h2 id="mp-h">Master plan &amp; location</h2>
+                <div className="pj-plan-acts">
+                  {plan && <Link className="btn light sm" href={`/dashboard?view=map&q=${encodeURIComponent(p.name)}`}><Ic.map /> Open on the map</Link>}
+                  {plan && <a className="btn sm" href={mediaUrl(plan.image_path)} download target="_blank" rel="noopener"><Ic.download /> Download plan</a>}
+                  {!plan && p.map_url && /^https?:\/\//.test(p.map_url) && <a className="btn light sm" href={p.map_url} target="_blank" rel="noopener noreferrer"><Ic.pin /> Google Maps</a>}
+                </div>
+              </div>
+              <div className={plan ? "pj-plan-in" : undefined}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {plan && <a href={mediaUrl(plan.image_path)} target="_blank" rel="noopener" className="pj-plan-img"><img src={mediaUrl(plan.image_path)} alt={`${p.name} master plan`} loading="lazy" /><span className="tag tag-dark">{p.name} · master plan</span></a>}
+                <div>
+                  {nearby.length > 0 && (
+                    <>
+                      <p className="lbl">Nearby</p>
+                      <ul className="pj-near">{nearby.map(([place, mins], i) => <li key={i}><span>{place}</span>{mins && <b>{mins}</b>}</li>)}</ul>
+                    </>
+                  )}
+                  {plan && p.map_url && /^https?:\/\//.test(p.map_url) && <p><a className="pj-link" href={p.map_url} target="_blank" rel="noopener noreferrer">Open the location in Google Maps ↗</a></p>}
+                </div>
+              </div>
+            </section>
+          )}
 
-      {(p.company_profile || p.facilities || legal.length > 0) && (
-        <div className="mm-more">
-          {p.company_profile && <section className="card"><h2>About the developer</h2><p className="mm-text">{p.company_profile}</p></section>}
-          {p.facilities && <section className="card"><h2>Facilities</h2><p className="mm-text">{p.facilities}</p></section>}
-          {legal.length > 0 && (
-            <section className="card">
-              <h2>Licences</h2>
-              <dl className="mm-dl">{legal.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {(extra.length > 0 || p.facilities || p.company_profile) && (
+            <section className="pp-card" aria-labelledby="dt-h">
+              <h2 id="dt-h">Details</h2>
+              {extra.length > 0 && <dl className="pj-dl">{extra.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+              {p.facilities && <><p className="lbl pj-lbl">Facilities</p><p className="pj-text">{p.facilities}</p></>}
+              {p.company_profile && <><p className="lbl pj-lbl">About the developer</p><p className="pj-text">{p.company_profile}</p></>}
             </section>
           )}
         </div>
-      )}
-      <CompareBar />
+
+        <aside className="pj-side" aria-label="Plans, documents and developer">
+          {groups.size > 0 && (
+            <section aria-labelledby="pl-h">
+              <p className="lbl pj-side-h" id="pl-h">Payment plans</p>
+              <ul className="pj-plans">
+                {allOpts.map((o, i) => (
+                  <li key={i} className={o === main ? "main" : undefined}>
+                    {o === main && <span className="pj-plans-k">Longest plan</span>}
+                    <b>{planLong(o)}</b>
+                    {o.extra > 0 || o.down == null ? <small>{o.text}</small> : null}
+                  </li>
+                ))}
+                {p.cash_discount && <li><b>Cash</b><small>{/^\s*\d+(\.\d+)?\s*%\s*$/.test(p.cash_discount) ? `${p.cash_discount.trim()} discount on the full price` : p.cash_discount}</small></li>}
+              </ul>
+              {groups.size > 1 && <p className="help">Plans differ by unit type. The calculator uses the plan of the unit you tick.</p>}
+            </section>
+          )}
+          <QuickCalc units={rows} />
+
+          {(priv?.payment_details || priv?.internal_notes) && (
+            <section className="pp-card pj-notes" aria-labelledby="nt-h">
+              <p className="lbl" id="nt-h">For partners only</p>
+              {priv.payment_details && <p className="pj-text">{priv.payment_details}</p>}
+              {priv.internal_notes && <p className="pj-text">{priv.internal_notes}</p>}
+            </section>
+          )}
+
+          <section className="pp-card" aria-labelledby="dc-h">
+            <div className="pj-docs-h"><p className="lbl" id="dc-h">Documents</p>{docs.length > 0 && <small>Tap to download</small>}</div>
+            {docs.length ? (
+              <ul className="pj-docs">
+                {docs.map((d) => (
+                  <li key={d.href}><a href={d.href} target="_blank" rel="noopener noreferrer" download><Ic.doc /><span>{d.name}</span><small>{d.kind}</small><Ic.download /></a></li>
+                ))}
+              </ul>
+            ) : <p className="help">No documents yet. An admin adds brochures and price sheets in the project&rsquo;s partner details.</p>}
+          </section>
+
+          {(dev || p.developer) && (
+            <section className="pp-card pj-dev">
+              <span className="pj-dev-logo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {dev?.logo_url ? <img src={mediaUrl(dev.logo_url)} alt="" /> : <span aria-hidden="true">{(dev?.name_en || p.developer || "?")[0]}</span>}
+              </span>
+              <div>
+                <p className="lbl acc">Developer</p>
+                <p className="pj-dev-n">{dev?.name_en || p.developer}</p>
+                <Link className="pj-link" href={`/dashboard?q=${encodeURIComponent(p.developer || dev?.name_en || "")}`}>All their projects <Ic.arrow /></Link>
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+      <UnitBar units={rows} />
     </>
   );
 }

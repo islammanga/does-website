@@ -40,7 +40,8 @@ export function ProposalSheet({ data, client, withUnits, partner }: {
       <table className="pp-frame">
         <tbody><tr><td>
           <header className="pp-head">
-            <div className="pp-logo"><b>DOSE</b><span>INVESTMENT</span></div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pp-logo-img" src="/brand/dose-logo-gold.svg" alt="Dose Investment" width={92} height={36} />
             <div className="pp-meta">
               <span>Property comparison</span>
               <span>{today()}</span>

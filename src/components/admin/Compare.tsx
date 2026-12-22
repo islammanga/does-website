@@ -1,10 +1,11 @@
 "use client";
-// "Compare" picks: up to 4 market projects, kept in this browser (localStorage)
-// while the partner moves between pages. CompareToggle adds/removes one;
-// CompareBar shows the picks and opens /dashboard/compare?ids=….
+// Picked projects: up to 4 market projects, kept in this browser (localStorage)
+// while the partner moves between pages. CompareToggle ticks one;
+// CompareBar shows the picks with Compare and Send to client.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Ic } from "./PortalIcons";
 
 import { MAX_COMPARE } from "@/lib/market/compare";
 type Pick = { id: string; name: string };
@@ -34,42 +35,35 @@ function write(v: Pick[]) {
 export function usePicks() { return useSyncExternalStore(subscribe, snapshot, () => EMPTY); }
 export const comparePicks = { set: write, clear: () => write([]) };
 
+/** The tick on a project card (Find) or "Select" on a project page: adds the project to the picks. */
 export function CompareToggle({ id, name, withText = false }: { id: string; name: string; withText?: boolean }) {
   const picks = usePicks();
   const on = picks.some((p) => p.id === id);
   const full = !on && picks.length >= MAX_COMPARE;
   return (
-    <label className={`cmp-toggle${withText ? " btn light" : ""}`} title={full ? `You can compare up to ${MAX_COMPARE} projects` : undefined}>
+    <label className={withText ? "btn light pick-btn" : "pick"} title={full ? `You can pick up to ${MAX_COMPARE} projects at a time` : undefined}>
       <input
         type="checkbox"
         checked={on}
         disabled={full}
         onChange={() => write(on ? picks.filter((p) => p.id !== id) : [...picks, { id, name }])}
       />
-      <span className={withText ? "" : "sr-only"}>{withText ? "Compare" : `Compare ${name}`}</span>
+      <span className={withText ? "" : "sr-only"}>{withText ? (on ? "Selected" : "Select") : `Select ${name}`}</span>
     </label>
   );
 }
 
+/** The dark bar at the bottom once projects are ticked: Compare (2+) and Send to client. */
 export function CompareBar() {
   const picks = usePicks();
   if (!picks.length) return null;
+  const ids = picks.map((p) => p.id).join(",");
   return (
-    <div className="cmp-bar" role="region" aria-label="Projects to compare">
-      <span className="cmp-names">
-        <b>Compare ({picks.length}/{MAX_COMPARE}):</b>{" "}
-        {picks.map((p) => (
-          <span key={p.id} className="cmp-chip">
-            {p.name}
-            <button type="button" aria-label={`Remove ${p.name}`} onClick={() => write(picks.filter((x) => x.id !== p.id))}>×</button>
-          </span>
-        ))}
-      </span>
-      <span className="cmp-actions">
-        {picks.length < 2 ? <span className="sub">Pick at least 2</span>
-          : <Link className="btn gold" href={`/dashboard/compare?ids=${picks.map((p) => p.id).join(",")}`}>Compare now</Link>}
-        <button type="button" className="btn light" onClick={() => write([])}>Clear</button>
-      </span>
+    <div className="selbar" role="region" aria-label="Selected projects">
+      <p className="selbar-t"><b>{picks.length} selected</b><span>{picks.map((p) => p.name).join(" · ")}</span></p>
+      <button type="button" className="selbar-clear" onClick={() => write([])}>Clear</button>
+      {picks.length >= 2 && <Link className="btn light sm" href={`/dashboard/compare?ids=${ids}`}>Compare</Link>}
+      <Link className="btn gold" href={`/dashboard/send?p=${ids}`}><Ic.send /> Send to client</Link>
     </div>
   );
 }

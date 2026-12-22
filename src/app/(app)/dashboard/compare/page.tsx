@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { serverClient } from "@/lib/supabase/server";
 import { CATEGORY_LABEL } from "@/lib/market/normalize";
-import { area, beds, fmtInt, range } from "@/lib/market/format";
+import { fmtInt } from "@/lib/market/format";
 import { OpenSavedPicks, SyncPicks } from "@/components/admin/Compare";
 import { MAX_COMPARE } from "@/lib/market/compare";
-import { StarButton } from "@/components/admin/StarButton";
-import { areaText, loadCompare, parseIds, STATUS } from "@/lib/market/compare-data";
+import { areaText, loadCompare, parseIds } from "@/lib/market/compare-data";
+import { deliveryShort, instalments, mainOption, parsePlan } from "@/lib/market/plan";
+import { mediaUrl } from "@/lib/data";
 import { requireMember } from "@/lib/auth";
+import { Ic } from "@/components/admin/PortalIcons";
 
-// Side-by-side comparison of 2–4 market projects: /dashboard/compare?ids=a,b,c
+// Side by side (design: PortalCompare): /dashboard/compare?ids=a,b,c
+// Highlights the lowest price, lowest down payment, longest plan, lightest quarterly payment and ready now.
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string }> }) {
   const sp = await searchParams;
   const ids = parseIds(sp.ids);
@@ -19,107 +22,121 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     const favIds = (favs ?? []).map((f) => f.market_project_id as string);
     return (
       <>
-        <div className="top"><div><h1>Compare projects</h1><p className="sub">See 2 to {MAX_COMPARE} projects side by side.</p></div></div>
+        <p className="kick">Compare</p>
+        <h1>Side by side, <em>the best is easy to see.</em></h1>
         {!sp.ids && <OpenSavedPicks />}
-        <div className="card">
-          <p>Tick <b>Compare</b> next to 2 to {MAX_COMPARE} projects in the <Link href="/dashboard">market map</Link>, then press <b>Compare now</b> at the bottom of the screen.</p>
-          {favIds.length >= 2 && (
-            <p><Link className="btn gold" href={`/dashboard/compare?ids=${favIds.join(",")}`}>Compare my shortlist{favIds.length === MAX_COMPARE ? ` (latest ${MAX_COMPARE})` : ""}</Link></p>
-          )}
+        <div className="fd-empty cmp-empty">
+          <p>Tick 2 to {MAX_COMPARE} projects in <Link href="/dashboard">Find a project</Link>, then press <b>Compare</b> in the bar at the bottom.</p>
+          {favIds.length >= 2 && <Link className="btn gold" href={`/dashboard/compare?ids=${favIds.join(",")}`}>Compare my saved projects{favIds.length === MAX_COMPARE ? ` (latest ${MAX_COMPARE})` : ""}</Link>}
         </div>
       </>
     );
   }
 
   const me = await requireMember();
-  const [{ cols, bestPrice, bestPpm }, { data: favs }] = await Promise.all([
-    loadCompare(supa, ids),
-    supa.from("favorites").select("market_project_id").in("market_project_id", ids),
-  ]);
-  const starred = new Set((favs ?? []).map((f) => f.market_project_id as string));
+  const { cols } = await loadCompare(supa, ids);
+  const siteIds = cols.map((c) => c.site?.id).filter(Boolean) as string[];
+  const { data: priv } = siteIds.length ? await supa.from("project_private").select("project_id, commission_pct, units_available").in("project_id", siteIds) : { data: [] as any[] };
+  const pv = new Map((priv ?? []).map((r: any) => [r.project_id, r]));
   const projects = cols.map((c) => c.p);
   const without = (id: string) => ids.filter((x) => x !== id).join(",");
 
-  const rows: [string, (c: (typeof cols)[number]) => React.ReactNode][] = [
-    ["Developer", (c) => c.p.developer || "—"],
-    ["Area", (c) => areaText(c.p) || "—"],
-    ["Status", (c) => STATUS[c.p.status] ?? c.p.status],
-    ["Delivery", (c) => c.p.delivery || "—"],
-    ["Starting price (EGP)", (c) => <span className={c.priceMin != null && c.priceMin === bestPrice ? "cmp-best" : ""}>{fmtInt(c.priceMin)}{c.priceMin === bestPrice && c.priceMin != null && <small> lowest</small>}</span>],
-    ["Price range (EGP)", (c) => range(c.priceMin, c.priceMax)],
-    ["Price per m² (EGP)", (c) => <span className={c.ppmMin != null && c.ppmMin === bestPpm ? "cmp-best" : ""}>{range(c.ppmMin, c.ppmMax, fmtInt)}{c.ppmMin === bestPpm && c.ppmMin != null && <small> lowest</small>}</span>],
-    ["Unit sizes (BUA)", (c) => area(c.buaMin, c.buaMax)],
-    ["Bedrooms", (c) => beds(c.bedMin, c.bedMax)],
-    ["Unit types", (c) => [...c.cats].map(([k, n]) => `${CATEGORY_LABEL[k] ?? k} (${n})`).join(", ") || "—"],
+  const fig = cols.map((c) => {
+    const plan = mainOption(parsePlan(c.plans.join("\n")));
+    const calc = instalments(c.priceMin, plan);
+    const ready = c.p.status === "ready" || /ready/i.test(c.p.delivery ?? "");
+    const extra = pv.get(c.site?.id);
+    return { plan, calc, ready, comm: extra?.commission_pct != null ? Number(extra.commission_pct) : null, left: extra?.units_available ?? null };
+  });
+  const best = (vals: (number | null | undefined)[], dir: "min" | "max") => {
+    const v = vals.filter((x): x is number => x != null);
+    if (v.length < 2) return null;
+    const b = dir === "min" ? Math.min(...v) : Math.max(...v);
+    return v.every((x) => x === b) ? null : b; // no mark when every project is the same
+  };
+  const bPrice = best(cols.map((c) => c.priceMin), "min");
+  const bDown = best(fig.map((f) => f.calc?.down), "min");
+  const bYears = best(fig.map((f) => f.plan?.years), "max");
+  const bQ = best(fig.map((f) => f.calc?.quarterly), "min");
+  const anyReady = fig.some((f) => f.ready) && !fig.every((f) => f.ready);
+  const mark = (on: boolean, word: string) => (on ? <span className="cmp-mark">{word}</span> : null);
+
+  type Row = [string, (c: (typeof cols)[number], k: number) => React.ReactNode, ((k: number) => boolean)?];
+  const rows: Row[] = [
+    ["Starting price", (c) => <>{c.priceMin ? `EGP ${fmtInt(c.priceMin)}` : "On request"}{mark(c.priceMin != null && c.priceMin === bPrice, "Lowest")}</>, (k) => cols[k].priceMin != null && cols[k].priceMin === bPrice],
+    ["Sizes", (c) => (c.buaMin != null ? `${fmtInt(c.buaMin)}${c.buaMax !== c.buaMin ? ` – ${fmtInt(c.buaMax)}` : ""} m²` : "—")],
+    ["Down payment", (_, k) => { const f = fig[k]; return f.plan?.down == null ? "—" : f.plan.down >= 100 ? "Cash" : <>{f.plan.down}%{f.calc ? ` · EGP ${fmtInt(f.calc.down)}` : ""}{mark(f.calc?.down === bDown && bDown != null, "Lowest")}</>; }, (k) => bDown != null && fig[k].calc?.down === bDown],
+    ["Instalments", (_, k) => { const y = fig[k].plan?.years; return y != null && y >= 1 ? <>{y} years{mark(y === bYears, "Longest")}</> : "—"; }, (k) => bYears != null && fig[k].plan?.years === bYears],
+    ["Every quarter", (_, k) => { const q = fig[k].calc?.quarterly; return q != null ? <>≈ EGP {fmtInt(q)}{mark(q === bQ, "Lightest")}</> : "—"; }, (k) => bQ != null && fig[k].calc?.quarterly === bQ],
+    ["Delivery", (c, k) => <>{deliveryShort(c.p.delivery, c.p.status)}{mark(anyReady && fig[k].ready, "Ready")}</>, (k) => anyReady && fig[k].ready],
+    [fig.some((f) => f.left != null) ? "Units left" : "Unit types", (c, k) => (fig.some((f) => f.left != null) ? fig[k].left ?? "—" : [...c.cats].map(([x, n]) => `${CATEGORY_LABEL[x] ?? x} (${n})`).join(", ") || "—")],
+    ["Bedrooms", (c) => (c.bedMin == null ? "—" : c.bedMin === c.bedMax ? String(c.bedMin) : `${c.bedMin} – ${c.bedMax}`)],
     ["Finishing", (c) => c.p.finishing || "—"],
-    ["Payment plans", (c) => c.plans.length
-      ? <ul className="cmp-plans">{[...new Set(c.plans.flatMap((pl) => pl.split("\n")).map((l) => l.trim()).filter(Boolean))].slice(0, 8).map((l, i) => <li key={i}>{l}</li>)}</ul>
-      : "—"],
     ["Cash discount", (c) => c.p.cash_discount || "—"],
     ["Maintenance", (c) => c.p.maintenance || "—"],
     ["Club fees", (c) => c.p.club_fees || "—"],
-    ["Parking", (c) => c.p.parking_fees || "—"],
-    ["Project size", (c) => c.p.project_area || "—"],
-    ["Links", (c) => (
-      <span className="cmp-links">
-        <Link href={`/dashboard/market/${c.p.id}`}>All {c.units.length} units →</Link>
-        {c.p.map_url && /^https?:\/\//.test(c.p.map_url) && <a href={c.p.map_url} target="_blank" rel="noopener noreferrer">Google Maps ↗</a>}
-        {c.site?.slug && c.site.is_published && <a href={`/en/projects/${c.site.slug}`} target="_blank" rel="noopener">Website ↗</a>}
-      </span>
-    )],
   ];
 
   return (
     <>
       <SyncPicks picks={projects.map((p) => ({ id: p.id, name: p.name }))} />
-      <div className="top">
-        <div><h1>Compare projects</h1><p className="sub">{projects.length} projects side by side. Lowest starting price and price per m² are marked.</p></div>
-        <div className="actions"><Link className="btn light" href="/dashboard">← Back to the market map</Link></div>
+      <Link className="back" href="/dashboard"><Ic.back /> Back to results</Link>
+      <p className="kick">Compare · {projects.length} projects</p>
+      <h1>Side by side, <em>the best is easy to see.</em></h1>
+      <div className="cmp-acts">
+        <Link className="btn light" href="/dashboard"><Ic.plus /> Add a project</Link>
+        <a className="btn gold" href="#send"><Ic.send /> Send this comparison</a>
       </div>
       {projects.length < ids.length && <p className="notice">Some projects are no longer in the market data and were left out.</p>}
 
-      {projects.length >= 1 && (
-        <form className="card pp-make" action="/dashboard/compare/proposal" method="get" target="_blank">
-          <input type="hidden" name="ids" value={projects.map((p) => p.id).join(",")} />
-          <div>
-            <h2>Client proposal (PDF)</h2>
-            <p className="help">One page per comparison in the Dose layout, with your name and phone at the bottom of every page.</p>
-          </div>
-          <label className="f">Prepared for (client name, optional)<input name="client" maxLength={80} autoComplete="off" /></label>
-          <label className="pw-show"><input type="checkbox" name="units" value="1" /> Add each project&rsquo;s unit price list</label>
-          {me.phone ? (
-            <button className="btn gold" type="submit">Download PDF</button>
-          ) : (
-            <p className="notice err">Add your phone number in <Link href="/dashboard/account">My account</Link> first; it is printed on every proposal.</p>
-          )}
-        </form>
-      )}
-      <div className="scroll">
-        <table className="cmp-table">
+      <div className="cmp-wrap">
+        <table className="cmp">
           <thead>
             <tr>
-              <th scope="col"><span className="sr-only">Detail</span></th>
+              <td />
               {cols.map((c) => (
                 <th scope="col" key={c.p.id}>
-                  <Link className="mm-name" href={`/dashboard/market/${c.p.id}`}>{c.p.name}</Link>
-                  <span className="cmp-head-tools">
-                    <StarButton id={c.p.id} name={c.p.name} on={starred.has(c.p.id)} />
-                    {cols.length > 2 && <Link className="cmp-remove" href={`/dashboard/compare?ids=${without(c.p.id)}`} aria-label={`Remove ${c.p.name} from the comparison`}>Remove</Link>}
-                  </span>
+                  <Link href={`/dashboard/market/${c.p.id}`} className="cmp-img" tabIndex={-1} aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {c.site?.cover_image_url ? <img src={mediaUrl(c.site.cover_image_url)} alt="" /> : <span>{c.p.name[0]}</span>}
+                  </Link>
+                  <div className="cmp-name">
+                    <div><Link href={`/dashboard/market/${c.p.id}`}>{c.p.name}</Link><small>{[c.p.developer, areaText(c.p)].filter(Boolean).join(" · ")}</small></div>
+                    {cols.length > 2 && <Link className="sd-x" href={`/dashboard/compare?ids=${without(c.p.id)}`} aria-label={`Remove ${c.p.name}`}><Ic.close /></Link>}
+                  </div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map(([label, cell]) => (
+            {rows.map(([label, cell, hi]) => (
               <tr key={label}>
                 <th scope="row">{label}</th>
-                {cols.map((c) => <td key={c.p.id}>{cell(c)}</td>)}
+                {cols.map((c, k) => <td key={c.p.id} className={hi?.(k) ? "best" : undefined}>{cell(c, k)}</td>)}
               </tr>
             ))}
+            {fig.some((f) => f.comm != null) && (
+              <tr className="cmp-comm">
+                <th scope="row">Your commission</th>
+                {fig.map((f, k) => <td key={k}>{f.comm != null ? `${f.comm}%` : "—"}</td>)}
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
+      <p className="help cmp-foot">Lowest price and easiest plan are highlighted. Quarterly payments are approximate, on the starting price, before maintenance and club fees. Commission is never shown on what the client receives.</p>
+
+      <form id="send" className="pp-card cmp-send" action="/dashboard/compare/proposal" method="get" target="_blank">
+        <input type="hidden" name="ids" value={projects.map((p) => p.id).join(",")} />
+        <div>
+          <h2>Send this comparison</h2>
+          <p className="help">A PDF in the Dose layout, with your name and phone on every page. No commission.</p>
+        </div>
+        <label className="f">Prepared for (client name, optional)<input name="client" maxLength={80} autoComplete="off" /></label>
+        <label className="check"><input type="checkbox" name="units" value="1" /> Add each project&rsquo;s unit price list</label>
+        {me.phone ? <button className="btn gold" type="submit"><Ic.doc /> Make the PDF</button>
+          : <p className="notice err">Add your mobile in <Link href="/dashboard/account">My account</Link> first; it is printed on every page.</p>}
+      </form>
     </>
   );
 }

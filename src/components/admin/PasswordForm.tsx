@@ -1,7 +1,7 @@
 "use client";
 // Change-password form (My account) and new-password form (after the reset email).
 import { useActionState, useState } from "react";
-import { changePassword, setNewPassword, type FormState } from "@/lib/actions/account";
+import { changePassword, setNewPassword, signOutOthers, type FormState } from "@/lib/actions/account";
 
 export function PasswordForm({ mode }: { mode: "change" | "reset" }) {
   const [state, action, pending] = useActionState<FormState, FormData>(mode === "change" ? changePassword : setNewPassword, {});
@@ -39,18 +39,39 @@ export function ForgotForm({ action }: { action: (s: FormState, f: FormData) => 
   );
 }
 
-export function ContactForm({ action, name, phone }: { action: (s: FormState, f: FormData) => Promise<FormState>; name: string; phone: string }) {
+export function ContactForm({ action, name, phone, email }: { action: (s: FormState, f: FormData) => Promise<FormState>; name: string; phone: string; email?: string | null }) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
+  const [n, setN] = useState(name);
+  const [p, setP] = useState(phone);
+  const ini = (n || email || "?").trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   return (
     <form action={run} className="pw-form">
       {state.error && <p className="notice err" role="alert">{state.error}</p>}
       {state.ok && <p className="notice" role="status">{state.message}</p>}
-      <label className="f">Name<input name="full_name" defaultValue={name} required minLength={2} maxLength={120} autoComplete="name" /></label>
-      <label className="f">Phone<input name="phone" type="tel" dir="ltr" defaultValue={phone} maxLength={40} autoComplete="tel" placeholder="+20 100 000 0000" /></label>
-      <p className="help">Your name and phone are printed at the bottom of every proposal PDF you download.</p>
-      <button className="btn gold" type="submit" disabled={pending}>
+      <label className="f">Name on your offers<input name="full_name" value={n} onChange={(e) => setN(e.currentTarget.value)} required minLength={2} maxLength={120} autoComplete="name" /></label>
+      <label className="f">Mobile on your offers<input name="phone" type="tel" dir="ltr" value={p} onChange={(e) => setP(e.currentTarget.value)} maxLength={40} autoComplete="tel" placeholder="+20 1xx xxx xxxx" /></label>
+      {email !== undefined && (
+        <label className="f">Work email<input value={email ?? ""} readOnly aria-describedby="ac-em" /><small id="ac-em">Only an admin can change your email.</small></label>
+      )}
+      <div className="ac-card" aria-label="How clients see you">
+        <span className="ofp-av" aria-hidden="true">{ini}</span>
+        <div><b>{n || "Your name"}</b><span>Your advisor · <span dir="ltr">{p || "your mobile"}</span></span></div>
+        <small>How clients see you</small>
+      </div>
+      <button className="btn" type="submit" disabled={pending}>
         {pending ? <><span className="spinner" aria-hidden="true" /> Saving…</> : "Save details"}
       </button>
+    </form>
+  );
+}
+
+export function SignOutOthers() {
+  const [state, run, pending] = useActionState<FormState, FormData>(signOutOthers, {});
+  return (
+    <form action={run} className="ac-others">
+      <div><b>Other devices</b><span>{state.ok ? state.message : "Signed in on another phone or computer? Sign it out."}</span></div>
+      {state.error && <p className="notice err" role="alert">{state.error}</p>}
+      <button className="btn light sm" type="submit" disabled={pending}>{pending ? "Signing out…" : "Sign out others"}</button>
     </form>
   );
 }

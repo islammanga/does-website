@@ -20,7 +20,7 @@ export function parseIds(raw: string | undefined) {
 export async function loadCompare(supa: SupabaseClient, ids: string[]) {
   const { data } = await supa
     .from("market_projects")
-    .select("*, units:market_units(*), site:projects(slug, is_published)")
+    .select("*, units:market_units(*), site:projects(id, slug, is_published, cover_image_url)")
     .in("id", ids)
     .order("sort_order", { referencedTable: "market_units" });
   const projects = ids.map((id) => (data ?? []).find((p) => p.id === id)).filter(Boolean) as any[];

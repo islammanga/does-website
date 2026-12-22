@@ -106,3 +106,11 @@ export async function setNewPassword(_: FormState, form: FormData): Promise<Form
   if (!p?.is_active) { await supa.auth.signOut(); redirect("/login?error=inactive"); }
   redirect(p.role === "admin" ? "/admin?saved=password" : "/dashboard?saved=password");
 }
+
+/** My account → sign out everywhere else (other browsers and phones); this device stays signed in. */
+export async function signOutOthers(_: FormState): Promise<FormState> {
+  await requireMember();
+  const supa = await serverClient();
+  const { error } = await supa.auth.signOut({ scope: "others" });
+  return error ? { error: "That didn't work. Try again." } : { ok: true, message: "Signed out on your other devices." };
+}

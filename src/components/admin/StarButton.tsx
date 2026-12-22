@@ -1,20 +1,21 @@
 "use client";
-// ☆ / ★ — add a market project to the partner's shortlist. Updates at once, saves in the background.
+// ★ — save a market project for the signed-in partner ("Saved"). Updates at once, saves in the background.
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setFavorite } from "@/lib/actions/account";
+import { Ic } from "./PortalIcons";
 
-export function StarButton({ id, name, on: initial, withText = false }: { id: string; name: string; on: boolean; withText?: boolean }) {
+export function StarButton({ id, name, on: initial }: { id: string; name: string; on: boolean; withText?: boolean }) {
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const label = on ? `Remove ${name} from my shortlist` : `Add ${name} to my shortlist`;
+  const label = on ? `Remove ${name} from Saved` : `Save ${name}`;
   return (
     <button
       type="button"
-      className={`star${on ? " on" : ""}${withText ? " btn light" : ""}`}
+      className={`star${on ? " on" : ""}`}
       aria-pressed={on}
-      aria-label={withText ? undefined : label}
+      aria-label={label}
       title={label}
       disabled={pending}
       onClick={() => {
@@ -27,8 +28,7 @@ export function StarButton({ id, name, on: initial, withText = false }: { id: st
         });
       }}
     >
-      <span aria-hidden="true">{on ? "★" : "☆"}</span>
-      {withText && <span>{on ? " In my shortlist" : " Add to shortlist"}</span>}
+      <Ic.star />
     </button>
   );
 }

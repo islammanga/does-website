@@ -268,21 +268,30 @@ export const RESOURCES: Record<string, Resource> = {
   },
 };
 
+/** Partner links: everyone signed in (partners and admins). Icons are names in PortalIcons. */
+export const PARTNER_NAV = [
+  { href: "/dashboard", label: "Find a project", icon: "search", short: "Find" },
+  { href: "/dashboard?fav=1", label: "Saved", icon: "star", short: "Saved" },
+  { href: "/dashboard/offers", label: "Offers sent", icon: "send", short: "Offers" },
+  { href: "/dashboard/account", label: "My account", icon: "user", short: "Account" },
+] as const;
+
+/** Admin links: rendered only for admins (and the routes check requireAdmin). */
 export const NAV = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/projects", label: "Projects" },
-  { href: "/admin/developers", label: "Developers" },
-  { href: "/admin/areas", label: "Areas" },
-  { href: "/admin/news_items", label: "News ticker" },
-  { href: "/admin/team_members", label: "Team members" },
-  { href: "/admin/leads", label: "Leads" },
-  { href: "/admin/media", label: "Media library" },
-  { href: "/admin/master-plans", label: "Map master plans" },
-  { href: "/admin/market-import", label: "Market data import" },
-  { href: "/admin/settings", label: "Site settings" },
-  { href: "/admin/users", label: "User accounts" },
-  { href: "/admin/activity", label: "Activity log" },
-];
+  { href: "/admin", label: "Overview", icon: "chart" },
+  { href: "/admin/projects", label: "Projects", icon: "building" },
+  { href: "/admin/market-import", label: "Price import", icon: "upload" },
+  { href: "/admin/developers", label: "Developers", icon: "grid" },
+  { href: "/admin/master-plans", label: "Master plans", icon: "layers" },
+  { href: "/admin/leads", label: "Leads", icon: "mail" },
+  { href: "/admin/users", label: "Team accounts", icon: "users" },
+  { href: "/admin/settings", label: "Site settings", icon: "sliders" },
+  { href: "/admin/areas", label: "Areas", icon: "pin" },
+  { href: "/admin/team_members", label: "Team on About page", icon: "user" },
+  { href: "/admin/news_items", label: "News ticker", icon: "news" },
+  { href: "/admin/media", label: "Media library", icon: "image" },
+  { href: "/admin/activity", label: "Activity log", icon: "clock" },
+] as const;
 
 export function slugify(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 80);
