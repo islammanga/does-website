@@ -53,7 +53,13 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
   const socials = [
     ["Instagram", "إنستجرام", s.instagram_url], ["Facebook", "فيسبوك", s.facebook_url],
     ["LinkedIn", "لينكدإن", s.linkedin_url], ["YouTube", "يوتيوب", s.youtube_url],
+    ["TikTok", "تيك توك", s.tiktok_url],
   ].filter(([, , u]) => u);
+  const ar = locale === "ar";
+  const regs = [
+    s.commercial_reg_no && `${ar ? "سجل تجاري رقم" : "Commercial reg. no."} ${digits(String(s.commercial_reg_no), locale)}`,
+    s.brokerage_licence_no && `${ar ? "ترخيص وساطة رقم" : "Brokerage licence no."} ${digits(String(s.brokerage_licence_no), locale)}`,
+  ].filter(Boolean).join(" · ");
   return (
     <footer className="site-footer">
       <div className="wrap footer">
@@ -85,7 +91,7 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
         )}
       </div>
       <div className="wrap legal">
-        <span>© {digits(String(new Date().getFullYear()), locale)} {locale === "ar" ? "دوز للاستثمار" : "Dose Investment"}. {t.rights}</span>
+        <span>© {digits(String(new Date().getFullYear()), locale)} {locale === "ar" ? "دوز للاستثمار" : "Dose Investment"}. {t.rights}{regs && <> · {regs}</>}</span>
         <span className="legal-links"><Link href={`/${locale}/privacy`}>{t.privacy}</Link><Link href="/login">{t.partnerSignIn}</Link></span>
       </div>
     </footer>
