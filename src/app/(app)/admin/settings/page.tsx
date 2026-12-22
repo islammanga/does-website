@@ -47,9 +47,9 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <form id={FORM} action={saveRecord.bind(null, "settings", "1", "/admin/settings")} className="st-form">
           <DirtyGuard />
           {sections.map((s) => (
-            <section key={s.title} id={`st-${slug(s.title)}`} className="card pe-card">
+            <section key={s.title} id={`st-${slug(s.title)}`} className="card ed-card">
               <h2>{s.title}</h2>
-              <div className="fields pe-fields">
+              <div className="fields ed-fields">
                 {s.fields.map((f) => <FieldBlock key={f.name} f={f} v={row?.[f.name]} row={row} refs={refs} />)}
               </div>
             </section>

@@ -38,7 +38,7 @@ export function EditorTabs({ tabs, storeKey }: { tabs: { id: string; label: stri
   };
 
   return (
-    <div className="pe-tabs" role="tablist" aria-label="Sections">
+    <div className="ed-tabs" role="tablist" aria-label="Sections">
       {tabs.map((t, i) => (
         <button
           key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={active === t.id} tabIndex={active === t.id ? 0 : -1}

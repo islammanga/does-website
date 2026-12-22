@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ParsedFile, Warning } from "@/lib/market/normalize";
+import { Ic } from "./PortalIcons";
 
 type Existing = { key: string; list_name: string; destination: string };
 type Result = { added: number; updated: number; removed: number; units: number; site_new: number; site_updated: number; site_hidden: number };
@@ -120,10 +121,26 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
   const units = parsed?.projects.reduce((n, p) => n + p.units.length, 0) ?? 0;
   const groups = parsed ? groupWarnings(parsed.warnings) : [];
 
+  const step = done ? 3 : parsed ? 2 : 1;
+  const steps = ["Upload the sheet", "Check what changes", "Apply"];
   return (
-    <div className="card mi">
-      <label className="f">
-        <span>Excel files (.xlsx); you can pick several at once</span>
+    <div className="mi">
+      <ol className="mi-steps" aria-label="Steps">
+        {steps.map((t, i) => (
+          <li key={t} className={i + 1 < step ? "done" : i + 1 === step ? "now" : undefined} aria-current={i + 1 === step ? "step" : undefined}>
+            <span className="mi-n" aria-hidden="true">{i + 1 < step ? <Ic.check /> : i + 1}</span>{t}
+          </li>
+        ))}
+      </ol>
+      {parsed && (
+        <div className="mi-file">
+          <span className="ov-ic"><Ic.doc /></span>
+          <p><b>{files.join(", ")}</b><small>{fmt(parsed.lists.length)} {parsed.lists.length === 1 ? "list" : "lists"} · {fmt(parsed.projects.length)} projects · {fmt(units)} unit rows</small></p>
+        </div>
+      )}
+      <label className={`mi-drop${parsed ? " small" : ""}`}>
+        <Ic.upload />
+        <span><b>{parsed ? "Choose another file" : "Choose the Excel price sheets"}</b><small>.xlsx files; you can pick several at once</small></span>
         <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple
           disabled={!!busy} onChange={(e) => read(e.currentTarget.files)} />
       </label>
@@ -138,15 +155,17 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
       )}
 
       {parsed && diff && (
-        <div className="mi-preview">
-          <h2>Preview: nothing is saved yet</h2>
-          <div className="grid">
-            <div className="card stat"><b>{fmt(parsed.projects.length)}</b><span>projects</span></div>
-            <div className="card stat"><b>{fmt(units)}</b><span>unit rows</span></div>
-            <div className="card stat"><b>{fmt(diff.added)}</b><span>new</span></div>
-            <div className="card stat"><b>{fmt(diff.updated)}</b><span>updated</span></div>
-            <div className="card stat"><b>{fmt(parsed.projects.filter((p) => p.latitude == null).length)}</b><span>without map coordinates</span></div>
+        <div className="mi-preview card">
+          <h2>Check what changes <small>Nothing is saved until you press Import.</small></h2>
+          <div className="ad-stats mi-stats">
+            <div><span className="lbl">Projects in the file</span><b>{fmt(parsed.projects.length)}</b><small>{fmt(units)} unit rows</small></div>
+            <div><span className="lbl">New projects</span><b>{fmt(diff.added)}</b><small>added to the market</small></div>
+            <div><span className="lbl">Updated</span><b>{fmt(diff.updated)}</b><small>prices and units replaced</small></div>
+            <div className={diff.removed.length ? "hot" : undefined}><span className="lbl">Removed</span><b>{fmt(diff.removed.length)}</b><small>no longer in the sheet</small></div>
           </div>
+          {parsed.projects.some((p) => p.latitude == null) && (
+            <p className="help">{fmt(parsed.projects.filter((p) => p.latitude == null).length)} projects have no map coordinates in the file. Use <b>Find map locations</b> after importing.</p>
+          )}
 
           <div className="scroll">
             <table>
@@ -222,11 +241,12 @@ export function MarketImport({ existing }: { existing: Existing[] }) {
             ) : <p className="help">Nothing will be removed.</p>}
           </div>
 
-          <div className="actions">
+          <div className="actions mi-apply">
             <button className="btn gold" type="button" onClick={upload} disabled={!!busy}>
               {busy === "importing" ? <><span className="spinner" aria-hidden="true" /> Importing… part {progress}</> : `Import ${fmt(parsed.projects.length)} projects`}
             </button>
             <button className="btn light" type="button" onClick={() => { setParsed(null); setError(""); }} disabled={!!busy}>Cancel</button>
+            <p className="help">Nothing changes until you press Import. Repeating an import is safe.</p>
           </div>
         </div>
       )}

@@ -129,12 +129,12 @@ export default async function Developers({ searchParams }: { searchParams: Promi
               </div>
               <div className="adv-body">
                 <div className="adv-logo">{block("logo_url")}<p className="help">A logo on a light or clear background shows best.</p></div>
-                <div className="fields pe-fields">{MAIN.map((n) => block(n))}</div>
+                <div className="fields ed-fields">{MAIN.map((n) => block(n))}</div>
               </div>
               <div className="adv-flags">{FLAGS.map((n) => block(n))}</div>
               <details className="adv-more">
                 <summary>Web address and spellings in the price sheets</summary>
-                <div className="fields pe-fields">{MORE.map((n) => block(n))}{extra.map((f) => block(f))}</div>
+                <div className="fields ed-fields">{MORE.map((n) => block(n))}{extra.map((f) => block(f))}</div>
               </details>
             </form>
             {row && projects.length > 0 && (
@@ -146,7 +146,7 @@ export default async function Developers({ searchParams }: { searchParams: Promi
               </>
             )}
             {row && (
-              <details className="pe-del adv-del">
+              <details className="ed-del adv-del">
                 <summary>Delete this developer…</summary>
                 <form action={deleteRecord.bind(null, "developers", row.id)}>
                   <p className="help">{projects.length ? `Its ${projects.length} projects stay, without a developer.` : "It has no projects."} To only hide it, switch off Published.</p>

@@ -23,18 +23,21 @@ export default async function MasterPlansPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <div className="top">
+      <header className="fd-head">
         <div>
-          <h1>Map master plans</h1>
-          <p className="sub">Master plans shown on top of the satellite map when visitors zoom in. Website projects appear on the public map and the partner dashboard; market-only projects on the partner dashboard.</p>
+          <p className="kick">Admin · Master plans</p>
+          <h1>Master plans, <em>on the satellite map.</em></h1>
+          <p className="help mi-lead">Shown on top of the satellite map when visitors zoom in. Website projects appear on the public map and in the partner portal; projects only in the price sheets appear in the partner portal.</p>
         </div>
-      </div>
+      </header>
       <Flash sp={sp} />
 
-      <h2 style={{ marginTop: 0 }}>Add a master plan</h2>
-      <PlanUpload projects={projectOpts} market={marketOpts} />
+      <section id="add" className="card ed-card mp-add">
+        <h2>Add a master plan</h2>
+        <PlanUpload projects={projectOpts} market={marketOpts} />
+      </section>
 
-      <h2>Master plans ({plans?.length ?? 0})</h2>
+      <h2 className="mp-h">Master plans · {plans?.length ?? 0}</h2>
       {plans?.length ? (
         <div className="mp-grid">
           {plans.map((p: any) => {
@@ -46,7 +49,7 @@ export default async function MasterPlansPage({ searchParams }: { searchParams: 
                   <b>{p.name || proj?.name_en || mk?.name}</b>
                   <small>{proj ? `Website: ${proj.name_en}` : `Market map: ${mk?.name ?? "—"}`}</small>
                   <span>
-                    <span className={`badge ${p.is_published ? "yes" : "no"}`}>{p.is_published ? "On the map" : "Hidden"}</span>
+                    <span className={`tag${p.is_published ? " tag-dark" : ""}`}>{p.is_published ? "On the map" : "Not on the map yet"}</span>
                     <small> · {when(p.updated_at)}</small>
                   </span>
                 </span>

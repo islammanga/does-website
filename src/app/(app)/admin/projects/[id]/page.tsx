@@ -97,7 +97,7 @@ export default async function EditProject({ params, searchParams }: {
     ...(row ? [{ id: "partner", label: "Partner-only" }] : []),
   ];
   const sw = (name: "is_published" | "is_featured", title: string, sub: string) => (
-    <label className="pe-sw">
+    <label className="ed-sw">
       <span><b>{title}</b><small>{sub}</small></span>
       <input type="checkbox" role="switch" className="sw" name={name} form={FORM} defaultChecked={row ? !!row[name] : name === "is_published"} />
     </label>
@@ -106,7 +106,7 @@ export default async function EditProject({ params, searchParams }: {
   return (
     <>
       <Link className="back" href="/admin/projects"><Ic.back /> All projects</Link>
-      <header className="fd-head pe-head">
+      <header className="fd-head ed-head">
         <div>
           <p className="kick">{isNew ? "New project" : "Editing project"}</p>
           <h1>{row?.name_en || "New project"}</h1>
@@ -124,50 +124,50 @@ export default async function EditProject({ params, searchParams }: {
       <Flash sp={sp} />
       <EditorTabs tabs={tabs} storeKey={`pe-tab-${id}`} />
 
-      <div className="pe-grid">
-        <div className="pe-main">
+      <div className="ed-grid">
+        <div className="ed-main">
           <form id={FORM} action={save}>
             <DirtyGuard />
             <div data-tab="basics">
-              <section className="card pe-card">
+              <section className="card ed-card">
                 <h2>The basics</h2>
-                <div className="fields pe-fields">{BASICS.map((n) => block(n))}</div>
+                <div className="fields ed-fields">{BASICS.map((n) => block(n))}</div>
                 <p className="help">Leave the description empty and the website writes a short summary from the numbers.</p>
               </section>
-              <section className="card pe-card">
+              <section className="card ed-card">
                 <h2>The numbers</h2>
-                <div className="fields pe-fields pe-3">{NUMBERS.map((n) => block(n))}</div>
+                <div className="fields ed-fields ed-3">{NUMBERS.map((n) => block(n))}</div>
                 <p className="help">With &ldquo;Update from the price sheets&rdquo; on (Units &amp; prices), each upload refreshes the starting price, down payment, years and delivery.</p>
               </section>
               {extra.length > 0 && (
-                <section className="card pe-card">
+                <section className="card ed-card">
                   <h2>More</h2>
-                  <div className="fields pe-fields">{extra.map((f) => block(f))}</div>
+                  <div className="fields ed-fields">{extra.map((f) => block(f))}</div>
                 </section>
               )}
             </div>
             <div data-tab="photos" hidden>
-              <section className="card pe-card">
+              <section className="card ed-card">
                 <h2>Photos</h2>
-                <div className="fields pe-fields">{block("cover_image_url")}{block("gallery")}</div>
+                <div className="fields ed-fields">{block("cover_image_url")}{block("gallery")}</div>
               </section>
-              <section className="card pe-card">
+              <section className="card ed-card">
                 <h2>Files</h2>
-                <div className="fields pe-fields">{block("brochure_url")}{block("master_plan_url")}</div>
+                <div className="fields ed-fields">{block("brochure_url")}{block("master_plan_url")}</div>
                 <p className="help">The brochure and master plan can be downloaded from the project page. To place a master plan on the satellite map, use <Link href="/admin/master-plans">Master plans</Link>.</p>
               </section>
             </div>
             <div data-tab="location" hidden>
-              <section className="card pe-card">
+              <section className="card ed-card">
                 <h2>On the map</h2>
-                <div className="fields pe-fields">{block("latitude")}{block("longitude")}</div>
+                <div className="fields ed-fields">{block("latitude")}{block("longitude")}</div>
                 {row?.latitude != null && row?.longitude != null && (
                   <p className="help"><a href={`https://www.google.com/maps?q=${row.latitude},${row.longitude}`} target="_blank" rel="noreferrer">Check the spot in Google Maps ↗</a></p>
                 )}
               </section>
-              <section className="card pe-card">
+              <section className="card ed-card">
                 <h2>Nearby &amp; amenities</h2>
-                <div className="fields pe-fields">{["nearby_en", "nearby_ar", "amenities_en", "amenities_ar"].map((n) => block(n))}</div>
+                <div className="fields ed-fields">{["nearby_en", "nearby_ar", "amenities_en", "amenities_ar"].map((n) => block(n))}</div>
                 <p className="help">One per line. For nearby places add the minutes after a bar, like: <i>Cairo Airport | 25</i>.</p>
               </section>
             </div>
@@ -176,17 +176,17 @@ export default async function EditProject({ params, searchParams }: {
           {row && (
             <>
               <div data-tab="units" hidden>
-                <section className="card pe-card">
+                <section className="card ed-card">
                   <h2>From the price sheets</h2>
                   {market ? (
-                    <p className="pe-p">
+                    <p className="ed-p">
                       <b>{fmtInt(market.units)}</b> unit {market.units === 1 ? "type" : "types"} with prices come from the uploaded sheets as <b>{market.name}</b>.
                       Partners see them all. <Link href={`/dashboard/market/${market.id}`}>See the partner view</Link> · <Link href="/admin/market-import">Upload new prices</Link>
                     </p>
-                  ) : <p className="pe-p">This project isn&rsquo;t in the uploaded price sheets. Add unit types by hand below, or <Link href="/admin/market-import">upload a price sheet</Link>.</p>}
-                  <div className="fields pe-fields">{block("market_sync", FORM)}</div>
+                  ) : <p className="ed-p">This project isn&rsquo;t in the uploaded price sheets. Add unit types by hand below, or <Link href="/admin/market-import">upload a price sheet</Link>.</p>}
+                  <div className="fields ed-fields">{block("market_sync", FORM)}</div>
                 </section>
-                <h2 className="pe-h">Unit types on the website</h2>
+                <h2 className="ed-h">Unit types on the website</h2>
                 <InlineRows
                   rows={units}
                   action={saveChildRows.bind(null, "project_units", id)}
@@ -218,7 +218,7 @@ export default async function EditProject({ params, searchParams }: {
                 <p className="help">The note shows on the website when &ldquo;Years&rdquo; is empty (e.g. &ldquo;Cash&rdquo;). &ldquo;Most chosen&rdquo; highlights one plan.</p>
               </div>
               <div data-tab="partner" hidden>
-                <p className="pe-p pe-lock"><Ic.user /> Only signed-in partners and admins see these. Never on the website or on offers sent to clients.</p>
+                <p className="ed-p ed-lock"><Ic.user /> Only signed-in partners and admins see these. Never on the website or on offers sent to clients.</p>
                 <div className="private card" style={{ padding: 0 }}>
                   <RecordForm resource={RESOURCES.project_private} row={priv} action={saveRecord.bind(null, "project_private", id, self)} submitLabel="Save partner-only details" />
                 </div>
@@ -227,21 +227,21 @@ export default async function EditProject({ params, searchParams }: {
           )}
         </div>
 
-        <aside className="pe-side">
-          <section className="card pe-web">
+        <aside className="ed-side">
+          <section className="card ed-web">
             <h2 className="lbl">On the website</h2>
             {sw("is_published", "Published", "Visible to visitors")}
             {sw("is_featured", "On the home page", "In “Selected this season”")}
             <label className="f">Web address
               <input name="slug" form={FORM} defaultValue={row?.slug ?? ""} dir="ltr" placeholder="made from the English name" />
             </label>
-            {row && <p className="help pe-url" dir="ltr">doseinvestment.com/en/projects/{row.slug}</p>}
+            {row && <p className="help ed-url" dir="ltr">doseinvestment.com/en/projects/{row.slug}</p>}
           </section>
 
           {row && (
-            <section className="card pe-ready">
-              <div className="pe-ready-h"><h2 className="lbl">Ready to publish</h2><b>{done} / {checks.length}</b></div>
-              <div className="pe-meter" aria-hidden="true"><span style={{ width: `${(done / checks.length) * 100}%` }} /></div>
+            <section className="card ed-ready">
+              <div className="ed-ready-h"><h2 className="lbl">Ready to publish</h2><b>{done} / {checks.length}</b></div>
+              <div className="ed-meter" aria-hidden="true"><span style={{ width: `${(done / checks.length) * 100}%` }} /></div>
               <ul>
                 {checks.map(([ok, t]) => (
                   <li key={t} className={ok ? "ok" : "no"}>{ok ? <Ic.check /> : <Ic.close />}<span>{t}<span className="sr-only">{ok ? ": done" : ": missing"}</span></span></li>
@@ -251,7 +251,7 @@ export default async function EditProject({ params, searchParams }: {
           )}
 
           {row && (
-            <details className="pe-del">
+            <details className="ed-del">
               <summary>Delete this project…</summary>
               <form action={deleteRecord.bind(null, "projects", id)}>
                 <p className="help">Its units, payment plans, master plan and partner-only details are deleted too. Leads about it are kept. To only hide it, switch off Published.</p>

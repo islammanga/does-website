@@ -53,7 +53,7 @@ export function SaveBar({ form }: { form: string }) {
   const { dirty, saving } = useFormState(form);
   if (!dirty && !saving) return null;
   return (
-    <div className="selbar pe-bar" role="status">
+    <div className="selbar ed-bar" role="status">
       <p className="selbar-t">{saving ? "Saving your changes…" : "You have unsaved changes"}</p>
       <button type="submit" form={form} className="btn gold" disabled={saving} onClick={busyCheck}>
         {saving && <span className="spinner" aria-hidden="true" />}{saving ? "Saving…" : "Save changes"}

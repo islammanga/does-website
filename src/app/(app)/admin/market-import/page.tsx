@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/supabase/all-rows";
 import { MarketImport } from "@/components/admin/MarketImport";
@@ -8,6 +9,7 @@ const when = (s: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" }).format(new Date(s));
 
 export default async function MarketImportPage() {
+  await requireAdmin();
   const supa = await serverClient();
   const [{ data: existing }, { data: imports }, { count: waiting }, { count: failed }] = await Promise.all([
     allRows((a, b) => supa.from("market_projects").select("key, list_name, destination, updated_at").order("key").range(a, b)),
@@ -27,30 +29,54 @@ export default async function MarketImportPage() {
 
   return (
     <>
-      <div className="top">
+      <header className="fd-head">
         <div>
-          <h1>Market data import</h1>
-          <p className="sub">
-            One Excel upload updates the whole site. Partners see every unit and price in the dashboard.
-            Visitors see a teaser on each project page (starting price, down payment, years, one or two sample units)
-            and are asked to request the full price list, which brings you leads. You can upload one area at a time,
-            e.g. a file with only R7 and R8.{" "}
-            <Link href="/dashboard">Partner dashboard ↗</Link> · <Link href="/en/projects">Website projects ↗</Link>
+          <p className="kick">Admin · Price import</p>
+          <h1>New prices, <em>checked before they go live.</em></h1>
+          <p className="help mi-lead">
+            One Excel upload updates the partner portal and the project pages. Partners see every unit and price; visitors see the starting
+            price, down payment and years, and ask for the full price list. You can upload one area at a time, e.g. a file with only R7 and R8.
           </p>
         </div>
-      </div>
+        <div className="actions" style={{ paddingTop: 0 }}>
+          <Link className="btn light" href="/dashboard">Partner view</Link>
+        </div>
+      </header>
 
       <MarketImport existing={(existing ?? []).map(({ key, list_name, destination }) => ({ key, list_name, destination }))} />
 
       {(existing?.length ?? 0) > 0 && (
-        <div className="card" style={{ marginBottom: 24 }}>
-          <h2 style={{ marginTop: 0 }}>Map locations</h2>
+        <section className="card ed-card mi-sec">
+          <h2>Map locations</h2>
           <MapLookup waiting={waiting ?? 0} failed={failed ?? 0} />
-        </div>
+        </section>
       )}
 
-      <div className="card">
-        <h2>How the file should look</h2>
+      <section className="apl-card mi-sec" aria-labelledby="mi-now">
+        <div className="ov-head"><h2 id="mi-now">On the site now, by area</h2></div>
+        {rows.length === 0 ? <p className="ov-empty">Nothing yet. Upload a file above.</p> : (
+          <div className="scroll"><table className="apl-table">
+            <thead><tr><th scope="col">List</th><th scope="col">Area</th><th scope="col">Projects</th><th scope="col">Last updated (Cairo)</th></tr></thead>
+            <tbody>{rows.map((r) => <tr key={r.list + r.dest}><td>{r.list}</td><td>{r.dest || "—"}</td><td>{r.n}</td><td className="nowrap">{when(r.at)}</td></tr>)}</tbody>
+          </table></div>
+        )}
+      </section>
+
+      {!!imports?.length && (
+        <section className="apl-card mi-sec" aria-labelledby="mi-recent">
+          <div className="ov-head"><h2 id="mi-recent">Recent imports</h2></div>
+          <div className="scroll"><table className="apl-table">
+            <thead><tr><th scope="col">When (Cairo)</th><th scope="col">Files</th><th scope="col">By</th><th scope="col">New</th><th scope="col">Updated</th><th scope="col">Removed</th><th scope="col">Units</th></tr></thead>
+            <tbody>{imports.map((i) => (
+              <tr key={i.id}><td className="nowrap">{when(i.created_at)}</td><td>{i.file_name}</td><td>{i.user_email}</td>
+                <td>{i.added}</td><td>{i.updated}</td><td>{i.removed}</td><td>{i.units}</td></tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+      )}
+
+      <details className="card ed-card mi-sec mi-how">
+        <summary><h2>How the file should look</h2></summary>
         <ul className="help-list">
           <li>Row 1 is the list&rsquo;s title, e.g. <i>Ready To Move - New Cairo</i>. The part after the dash is the area.</li>
           <li>Next comes a header row with at least <b>Project</b> and <b>Unit Type</b>. Other columns it understands: Destination, Developer, Location On Map, Phase, No of Bedrooms, Land/BUA/Garden From–To, Price From, Price To, Price Per Meter, Finishing type, Delivery Date, Payment Plan, Cash Discount, Maintenance, Club and Parking fees, Company Profile, Project Area, Facilities.</li>
@@ -59,29 +85,7 @@ export default async function MarketImportPage() {
           <li>Each project gets a website page (made the first time it is imported). Projects removed from the files are hidden on the website, not deleted.</li>
           <li>Map links with coordinates (<i>google.com/maps?q=30.02,31.47</i>) put the project on the map. Short links (<i>maps.app.goo.gl/…</i>) are looked up with the <b>Find map locations</b> button after an import.</li>
         </ul>
-      </div>
-
-      <div className="card">
-        <h2>On the site now, by area</h2>
-        {rows.length === 0 ? <p className="sub">Nothing yet. Import a file above.</p> : (
-          <div className="scroll"><table>
-            <thead><tr><th scope="col">List</th><th scope="col">Area</th><th scope="col">Projects</th><th scope="col">Last updated (Cairo)</th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.list + r.dest}><td>{r.list}</td><td>{r.dest || "—"}</td><td>{r.n}</td><td style={{ whiteSpace: "nowrap" }}>{when(r.at)}</td></tr>)}</tbody>
-          </table></div>
-        )}
-        {!!imports?.length && (
-          <>
-            <h3>Recent imports</h3>
-            <div className="scroll"><table>
-              <thead><tr><th scope="col">When (Cairo)</th><th scope="col">Files</th><th scope="col">By</th><th scope="col">New</th><th scope="col">Updated</th><th scope="col">Removed</th><th scope="col">Units</th></tr></thead>
-              <tbody>{imports.map((i) => (
-                <tr key={i.id}><td style={{ whiteSpace: "nowrap" }}>{when(i.created_at)}</td><td>{i.file_name}</td><td>{i.user_email}</td>
-                  <td>{i.added}</td><td>{i.updated}</td><td>{i.removed}</td><td>{i.units}</td></tr>
-              ))}</tbody>
-            </table></div>
-          </>
-        )}
-      </div>
+      </details>
     </>
   );
 }
