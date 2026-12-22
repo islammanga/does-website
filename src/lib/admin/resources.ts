@@ -1,3 +1,4 @@
+import { LEAD_STATUSES } from "./leads";
 /**
  * ADMIN PORTAL — what can be edited, and how.
  * To add a field to a form: add the column in Supabase (SQL), then add one line here.
@@ -45,7 +46,7 @@ const STATUS = [
   { value: "under_construction", label: "Under construction" },
   { value: "ready", label: "Ready to move" },
 ];
-const LEAD_STATUS = [{ value: "new", label: "New" }, { value: "contacted", label: "Contacted" }, { value: "closed", label: "Closed" }];
+const LEAD_STATUS = LEAD_STATUSES.map(([value, label]) => ({ value, label }));
 const en = (name: string, label: string, type: FieldType = "text", extra: Partial<Field> = {}): Field[] => [
   { name: `${name}_en`, label: `${label} (English)`, type, half: type === "text", ...extra },
   { name: `${name}_ar`, label: `${label} (Arabic)`, type, half: type === "text", dir: "rtl", ...extra, required: false, group: undefined },
@@ -202,6 +203,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "timeline", label: "Timeline (booking)", type: "readonly", half: true },
       { name: "pay_by", label: "Paying by (booking)", type: "readonly", half: true },
       { name: "message", label: "Message", type: "readonly" },
+      { name: "notes", label: "Notes (only the team sees these)", type: "textarea" },
     ],
   },
   settings: {

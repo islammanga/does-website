@@ -81,7 +81,6 @@ export default async function ListPage({ params, searchParams }: {
           </p>
         </div>
         <div className="actions" style={{ paddingTop: 0 }}>
-          {r.key === "leads" && <Link className="btn light" href="#export">Export to CSV</Link>}
           {r.canCreate && <Link className="btn gold" href={`/admin/${r.key}/new${sp.project ? `?project=${sp.project}` : ""}`}>+ Add {r.singular}</Link>}
         </div>
       </div>
@@ -122,28 +121,6 @@ export default async function ListPage({ params, searchParams }: {
         reorder={canReorder ? reorderRecords.bind(null, r.key) : undefined}
       />
 
-      {r.key === "leads" && <LeadsExport />}
-    </>
-  );
-}
-
-function LeadsExport() {
-  const today = new Date().toISOString().slice(0, 10);
-  const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  return (
-    <>
-      <h2 id="export">Export leads</h2>
-      <form className="card list-tools" action="/admin/leads-export" method="get">
-        <label className="f">From<input type="date" name="from" defaultValue={monthAgo} max={today} /></label>
-        <label className="f">To<input type="date" name="to" defaultValue={today} max={today} /></label>
-        <label className="f">Status
-          <select name="status" defaultValue="">
-            <option value="">Any</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option>
-          </select>
-        </label>
-        <button className="btn" type="submit">Download CSV</button>
-      </form>
-      <p className="help">Opens in Excel or Google Sheets. Dates are in Cairo time.</p>
     </>
   );
 }

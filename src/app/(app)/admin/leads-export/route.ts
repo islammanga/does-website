@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/supabase/all-rows";
 import { csvCell as cell } from "@/lib/csv";
+import { isLeadStatus, leadBudget, leadFrom, leadPay, leadStatusLabel, leadTimeline, leadWants } from "@/lib/admin/leads";
 
 const TZ = "Africa/Cairo";
 
@@ -27,19 +28,20 @@ export async function GET(req: Request) {
 
   const supa = await serverClient();
   const query = () => {
-    let q = supa.from("leads").select("*, project:projects(name_en)").order("created_at", { ascending: true }).order("id");
+    let q = supa.from("leads").select("*, project:projects(name_en), owner:profiles!leads_assigned_to_fkey(full_name, email)").order("created_at", { ascending: true }).order("id");
     if (from) q = q.gte("created_at", from.toISOString());
     if (to) q = q.lt("created_at", to.toISOString());
-    if (["new", "contacted", "closed"].includes(status)) q = q.eq("status", status);
+    if (isLeadStatus(status)) q = q.eq("status", status);
     return q;
   };
   const { data, error } = await allRows((a, b) => query().range(a, b));
   if (error) return new Response(`Export failed: ${error.message}`, { status: 500 });
 
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const head = ["Received (Cairo)", "Name", "Phone", "Email", "Project", "Unit type", "Best time", "Status", "Message", "Sent from page"];
+  const head = ["Received (Cairo)", "Name", "Phone", "Email", "Wants", "Project", "Unit type", "Budget", "Buying", "Pays by", "Best time", "Status", "Assigned to", "Notes", "Message", "Sent from", "Sent from page"];
   const lines = (data ?? []).map((l: any) => [
-    fmt.format(new Date(l.created_at)).replace(",", ""), l.name, l.phone, l.email, l.project?.name_en ?? "", l.unit_type, l.best_time, l.status, l.message, l.source_page,
+    fmt.format(new Date(l.created_at)).replace(",", ""), l.name, l.phone, l.email, leadWants(l), l.project?.name_en ?? "", l.unit_type, leadBudget(l.budget), leadTimeline(l.timeline), leadPay(l.pay_by),
+    l.slot_at ? fmt.format(new Date(l.slot_at)).replace(",", "") : l.best_time, leadStatusLabel(l.status), l.owner?.full_name || l.owner?.email || "", l.notes ?? "", l.message, leadFrom(l), l.source_page,
   ].map(cell).join(","));
   // The BOM makes Excel read Arabic names correctly.
   const csv = "﻿" + [head.join(","), ...lines].join("\r\n") + "\r\n";

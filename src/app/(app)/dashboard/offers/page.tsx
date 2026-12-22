@@ -5,18 +5,9 @@ import { fmtInt } from "@/lib/market/format";
 import { followUpMessage, STATUSES, waNumber, type OfferItem } from "@/lib/offers";
 import { OfferStatus } from "@/components/admin/OfferStatus";
 import { Ic } from "@/components/admin/PortalIcons";
+import { when } from "@/lib/when";
 
 export const metadata = { title: "Offers sent · Dose Investment" };
-
-function when(iso: string) {
-  const d = new Date(iso);
-  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(x);
-  const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" }).format(d);
-  if (day(d) === day(new Date())) return `Today, ${time}`;
-  if (day(d) === day(new Date(Date.now() - 864e5))) return "Yesterday";
-  const age = Date.now() - d.getTime();
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", ...(age < 6 * 864e5 ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short" }) }).format(d);
-}
 
 // Offers sent (design: PortalOffers). A partner sees their own; admins see everyone's (?who=all).
 export default async function Offers({ searchParams }: { searchParams: Promise<{ s?: string; who?: string }> }) {

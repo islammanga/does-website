@@ -21,6 +21,7 @@ The database schema lives in the numbered SQL files in this folder. Each file is
 | `15-lead-limits.sql` | ✅ Run in production 2026-12-16 (enquiry limits: same phone at most 3 times an hour, at most 30 visitor leads in 10 minutes) |
 | `16-redesign.sql` | ✅ Run in production 2026-12-22 (redesign: booking answers on leads; developer founded year, chairman, reviewed; fourth figure, privacy text, registration numbers, TikTok in Site settings) |
 | `17-portal-offers.sql` | â Run in production 2026-12-22 (Offers sent: every offer a partner sends from Send to client, with its follow-up status; partners see their own, admins all) |
+| `18-admin-leads.sql` | ✅ Run in production 2026-12-22 (Leads inbox: who a lead is assigned to, notes, and the statuses New · Call booked · Contacted · Sale · Not now) |
 | `tests/rls.sql` | Security tests. Run any time; it changes nothing. Last run 2026-12-15: all 29 checks passed. |
 
 ## Rules
