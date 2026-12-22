@@ -182,7 +182,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
                       <span className="adv-ring" aria-hidden="true" /><span className="adv-ring small" aria-hidden="true" />
                       <span className="kicker">{t.advKicker}</span>
                       <span className="adv-title">{t.advTitle} <em>{t.advAccent}</em> {t.advEnd}</span>
-                      <Link href={`${p}/contact`} className="btn btn--primary">{t.bookCallFree}</Link>
+                      <Link href={`${p}/contact`} className="btn btn--primary" data-book="">{t.bookCallFree}</Link>
                     </div>
                   );
                   return i === 4 || (i === rows.length - 1 && rows.length <= 4) ? [card, adv] : [card];

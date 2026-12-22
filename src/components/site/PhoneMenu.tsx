@@ -65,7 +65,7 @@ export function PhoneMenu({ locale, items, t, bookHref }: { locale: string; item
         </nav>
         <div className="menu-foot">
           <LangSwitch locale={locale} label={t.switchLang} />
-          <Link href={bookHref} className="btn btn--primary" onClick={() => setOpen(false)}>{t.talkToAdvisor}</Link>
+          <Link href={bookHref} className="btn btn--primary" data-book="" onClick={() => setOpen(false)}>{t.talkToAdvisor}</Link>
         </div>
       </div>
     </>

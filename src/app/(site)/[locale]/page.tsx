@@ -261,7 +261,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <div className="h-cta-btns">
             {wa && <a className="btn btn--primary btn--lg" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t.whatsappUs}</a>}
             {s.phone_number && <a className="btn btn-outline btn--lg" href={`tel:${s.phone_number}`}><PhoneIcon size={18} />{t.callNow}</a>}
-            <Link className="btn btn-outline btn--lg" href={`${p}/contact`}>
+            <Link className="btn btn-outline btn--lg" href={`${p}/contact`} data-book="">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="1" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
               {t.bookCall}
             </Link>

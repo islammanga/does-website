@@ -33,7 +33,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
         <Nav items={items} label={t.mainNav} />
         <div className="header-actions">
           <LangSwitch locale={locale} label={t.switchLang} />
-          <Link href={bookHref(locale)} className="btn btn--header">{t.bookCall}</Link>
+          <Link href={bookHref(locale)} className="btn btn--header" data-book="">{t.bookCall}</Link>
           <PhoneMenu
             locale={locale}
             items={[{ href: p, label: t.home }, ...items]}

@@ -90,7 +90,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <div className="wrap cta-row">
           <h2>{t.ctaTitle} <span style={{ color: "var(--gold)" }}>{t.ctaAsk}</span></h2>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-            <Link href={`${p}/contact`} className="btn btn-gold">{t.bookCall}</Link>
+            <Link href={`${p}/contact`} className="btn btn-gold" data-book="">{t.bookCall}</Link>
             <Link href={`${p}/projects`} className="btn btn-ghost">{t.browseProjects}</Link>
           </div>
         </div>

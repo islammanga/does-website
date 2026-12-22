@@ -4,7 +4,7 @@
 // 2. security check: the button waits for Cloudflare Turnstile;
 // 3. sending: spinner, the button can't be pressed twice;
 // 4. couldn't send: a banner, the details stay filled in, and Try again + WhatsApp + Call.
-import { useActionState, useId, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { submitLead, type LeadState } from "@/lib/actions/leads";
 import type { Dict } from "@/lib/i18n";
 import { Turnstile } from "./Turnstile";
@@ -19,13 +19,15 @@ function fullPhone(code: string, local: string) {
   return `${code} ${n.replace(/^0+/, "")}`;
 }
 
-export function LeadForm({ t, projectId, unitTypes, source, withMessage = false, message, submitLabel, turnstileKey, reach, noBestTime = false }: {
+export function LeadForm({ t, projectId, unitTypes, source, withMessage = false, message, submitLabel, turnstileKey, reach, noBestTime = false, extra, onDone }: {
   t: Dict; /** Turnstile site key; without it there is no bot check. */ turnstileKey?: string; projectId?: string; unitTypes?: string[]; source: string; withMessage?: boolean;
   /** Sent with the lead when there is no message box, e.g. "Please send me the full price list." */
   message?: string; submitLabel?: string;
   /** WhatsApp number (digits) and phone number, offered when sending fails. */
   reach?: { wa?: string; tel?: string };
   /** Leave out the "best time to call" question. */ noBestTime?: boolean;
+  /** More answers sent as hidden fields, e.g. the booking pop-up's choices. */ extra?: Record<string, string>;
+  /** Called once the lead is saved, instead of showing the thank-you message here. */ onDone?: () => void;
 }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, { ok: false });
   // Kept in state so nothing is lost when a send fails (React clears a form after its action).
@@ -40,7 +42,10 @@ export function LeadForm({ t, projectId, unitTypes, source, withMessage = false,
     if (k === "name" || k === "phone") setErrs((o) => ({ ...o, [k]: false }));
   };
 
+  useEffect(() => { if (state.ok) onDone?.(); }, [state.ok, onDone]);
+
   if (state.ok) {
+    if (onDone) return null;
     return (
       <div className="form-done" role="status">
         <CheckCircleIcon />
@@ -73,6 +78,7 @@ export function LeadForm({ t, projectId, unitTypes, source, withMessage = false,
       <input type="hidden" name="source_page" value={source} />
       <input type="hidden" name="phone" value={v.phone.trim() ? fullPhone(v.code, v.phone) : ""} />
       {!withMessage && message && <input type="hidden" name="message" value={message} />}
+      {extra && Object.entries(extra).map(([k, val]) => <input key={k} type="hidden" name={k} value={val} />)}
       {/* spam trap: real people never fill this in */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
 

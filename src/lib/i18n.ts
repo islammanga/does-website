@@ -158,6 +158,18 @@ const en = {
   fromLabel: "From", priceLabel: "Price", onRequest: "On request", sizesLabel: "Sizes", planLabel: "Plan",
   advKicker: "Not sure yet?", advTitle: "Tell us your budget. We shortlist", advAccent: "three", advEnd: "for you.",
   showingOf: "Showing {a} of {b}", loadMore: "Load more projects", removeFilter: "Remove filter", searchFor: "Search: {q}",
+  // Project page
+  factPrice: "Starting price", factPlan: "Payment plan", readyNow: "Ready now", allPhotos: "All photos",
+  unitsT1: "Units &", unitsT2: "prices", pricesChange: "Prices change often. We send you today’s list.",
+  gateTitle: "More units, floors and today’s offers", unitCol: "Unit", sizeCol: "Size", priceCol: "Price", planCol: "Plan",
+  payT1: "What you’d", payT2: "really pay", basedOn: "Based on the starting unit · {p} · {d} down · {y}",
+  monthly: "Monthly", quarterly: "Quarterly", eachMonth: "Each month · {n} months", eachQuarter: "Each quarter · {n} payments",
+  askAdvisor: "Ask your advisor", payNote: "An estimate before maintenance and club fees. Your advisor sends the exact schedule.", payFreq: "Show instalments",
+  locT1: "The", locT2: "location", nearbyLabel: "Nearby", openMaps: "Open in Google Maps",
+  theDeveloper: "The developer", allTheirProjects: "All their projects",
+  consultKicker: "Private consultation", consultTitle: "Talk to an advisor about", consultNote: "Free · No obligation · We reply within the hour",
+  simT1: "You may also", simT2: "consider", allAreaProjects: "All {a} projects", downShort: "down",
+  partnerLine: "Partner? Sign in for live availability and documents.", amenitiesT1: "Life at", pageSections: "On this page",
 };
 export type Dict = typeof en;
 
@@ -263,6 +275,18 @@ const ar: Dict = {
   fromLabel: "يبدأ من", priceLabel: "السعر", onRequest: "عند الطلب", sizesLabel: "المساحات", planLabel: "الخطة",
   advKicker: "لم تقرر بعد؟", advTitle: "أخبرنا بميزانيتك، ونرشّح لك", advAccent: "ثلاثة", advEnd: "مشروعات.",
   showingOf: "عرض {a} من {b}", loadMore: "عرض المزيد من المشروعات", removeFilter: "إزالة التصفية", searchFor: "بحث: {q}",
+  // صفحة المشروع
+  factPrice: "السعر يبدأ من", factPlan: "خطة السداد", readyNow: "جاهز الآن", allPhotos: "كل الصور",
+  unitsT1: "الوحدات و", unitsT2: "الأسعار", pricesChange: "الأسعار تتغير باستمرار. نرسل لك قائمة اليوم.",
+  gateTitle: "وحدات وأدوار أخرى وعروض اليوم", unitCol: "الوحدة", sizeCol: "المساحة", priceCol: "السعر", planCol: "الخطة",
+  payT1: "ما ستدفعه", payT2: "فعلًا", basedOn: "على أساس أقل وحدة سعرًا · {p} · مقدم {d} · {y}",
+  monthly: "شهري", quarterly: "ربع سنوي", eachMonth: "كل شهر · {n} شهرًا", eachQuarter: "كل ثلاثة أشهر · {n} قسطًا",
+  askAdvisor: "اسأل مستشارك", payNote: "تقدير قبل رسوم الصيانة والنادي. يرسل لك مستشارك الجدول الدقيق.", payFreq: "عرض الأقساط",
+  locT1: "", locT2: "الموقع", nearbyLabel: "بالقرب من المشروع", openMaps: "افتح في خرائط جوجل",
+  theDeveloper: "المطوّر", allTheirProjects: "كل مشروعاتهم",
+  consultKicker: "استشارة خاصة", consultTitle: "تحدّث مع مستشار عن", consultNote: "مجانًا · بلا أي التزام · نرد خلال ساعة",
+  simT1: "قد يعجبك", simT2: "أيضًا", allAreaProjects: "كل مشروعات {a}", downShort: "مقدم",
+  partnerLine: "شريك معنا؟ سجّل الدخول لمعرفة المتاح والمستندات.", amenitiesT1: "الحياة في", pageSections: "في هذه الصفحة",
 };
 
 export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type Labels = { open: string; photo: string; of: string; close: string; prev: string; next: string; more: string };
 
-export function Gallery({ images, name, dir, labels, fmt }: { images: string[]; name: string; dir: "ltr" | "rtl"; labels: Labels; fmt: string[] }) {
+export function Gallery({ images, name, dir, labels, fmt, all, children }: {
+  images: string[]; name: string; dir: "ltr" | "rtl"; labels: Labels; fmt: string[];
+  /** Text of an "All photos" button over the last photo. */ all?: string;
+  /** Shown over the first photo, e.g. status badges. */ children?: React.ReactNode;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [i, setI] = useState(0);
   const n = images.length;
@@ -43,6 +47,8 @@ export function Gallery({ images, name, dir, labels, fmt }: { images: string[]; 
 
   return (
     <>
+      <div className="gallery-wrap">
+      {children && <div className="gallery-badges">{children}</div>}
       <div className="gallery">
         {[0, 1, 2, 3, 4].map((k) =>
           images[k] ? (
@@ -52,6 +58,13 @@ export function Gallery({ images, name, dir, labels, fmt }: { images: string[]; 
             </button>
           ) : <div key={k} className="photo" />,
         )}
+      </div>
+      {all && n > 1 && (
+        <button type="button" className="gallery-all" onClick={() => open(0)}>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
+          {all} <span className="num">({fmt[n - 1]})</span>
+        </button>
+      )}
       </div>
 
       <dialog ref={dialog} className="lightbox" aria-label={name} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

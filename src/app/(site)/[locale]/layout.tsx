@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { dict, dirOf, isLocale, type Locale } from "@/lib/i18n";
 import { getNews, getSettings, mediaUrl } from "@/lib/data";
 import { indexable, origin } from "@/lib/seo";
-import { isConfigured } from "@/lib/env";
+import { isConfigured, turnstile } from "@/lib/env";
 import { Ticker } from "@/components/site/Ticker";
 import { NavProgress } from "@/components/NavProgress";
 import { Header, Footer, FloatingContact } from "@/components/site/Chrome";
 import { TopShell } from "@/components/site/TopShell";
 import { Reveal } from "@/components/site/Reveal";
+import { Booking } from "@/components/site/Booking";
 import "../../site.css";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <main>{children}</main>
         <Footer locale={locale} t={t} s={settings} />
         <FloatingContact locale={locale} t={t} s={settings} />
+        <Booking locale={locale} turnstileKey={turnstile()?.siteKey} wa={(settings.whatsapp_number ?? "").replace(/[^\d]/g, "")} tel={settings.phone_number ?? ""} />
         <Reveal />
       </body>
     </html>

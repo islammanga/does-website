@@ -42,7 +42,7 @@ export function ContactButtons({ wa, tel, bookHref, t }: { wa: string; tel: stri
       <div className="mbar">
         {wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}><WhatsAppIcon size={20} /></a>}
         {tel && <a href={tel} aria-label={t.call}><PhoneIcon size={19} /></a>}
-        <Link href={bookHref} className="btn btn--primary">{t.bookCallFree}</Link>
+        <Link href={bookHref} className="btn btn--primary" data-book="">{t.bookCallFree}</Link>
       </div>
     </>
   );
