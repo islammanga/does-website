@@ -46,8 +46,9 @@ export function yearsWord(n: number | null | undefined, locale: Locale) {
 export const fill = (text: string, vars: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 
+/** "EGP 2,795,000" / "٢٬٧٩٥٬٠٠٠ ج.م"; a missing price reads "Price on request", never "EGP —". */
 export function formatPrice(n: number | null | undefined, locale: Locale) {
-  if (n == null) return "—";
+  if (n == null) return locale === "ar" ? "السعر عند الطلب" : "Price on request";
   const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0 });
   return locale === "ar" ? `${fmt.format(n)} ج.م` : `EGP ${fmt.format(n)}`;
 }
@@ -126,6 +127,29 @@ const en = {
   sendFailed: "We couldn't send that. Your details are still here: try again, or reach us directly.",
   checkFailed: "The security check didn't finish. Please wait a moment for it under the form, then press the button again.",
   neverShare: "We never share your number.", thanksTitle: "Thank you", thanksBody: "An advisor will contact you shortly, usually within the hour on WhatsApp during working hours.",
+  // Redesign, step 2: Home page
+  hKicker: "Real estate investment advisory", hTitle: "Find the right property,", hAccent: "in the right dose.",
+  hSub: "Compare new projects in New Capital, New Cairo, Sheikh Zayed, 6th of October and the coast: prices, payment plans and delivery dates, with advice from our team.",
+  findProject: "Find a project", budgetLabel: "Budget",
+  destKicker: "Destinations", destTitle: "Choose your", destAccent: "destination.", destHint: "Hover or tap a panel", exploreProjects: "Explore projects",
+  numbersLabel: "Dose in numbers", nProjectsCompared: "Projects compared on Dose", nDevelopersDb: "Developers in our database",
+  whyKicker: "Why Dose", whyTitle: "Advice first.", whyAccent: "Listings second.",
+  whyQuote: "We are paid by developers only when you buy, so our advice costs you nothing.", whyQuoteBy: "Dose Investment · Our promise",
+  why1t: "Side-by-side comparison", why1b: "Projects compared on price, payment plan and delivery date, so you see the whole market, not one brochure.",
+  why2t: "The real cost of every plan", why2b: "Down payment, instalments, maintenance and club fees spelled out before you sign anything.",
+  why3t: "Developers reviewed first", why3b: "Every developer we list is checked for its delivery record before its projects reach you.",
+  featKicker: "Selected this season", featTitle: "Projects worth a", featAccent: "closer look.", viewAllN: "View all {n} projects", downWord: "down",
+  asKicker: "Your shortlist", asTitle: "Not sure where to start?", asAccent: "Answer three questions.",
+  asBody: "Tell us what you need, and an advisor sends you the three projects that fit it best, with their real prices and payment plans. No obligation.",
+  asStep: "Step {n} of 3", asQ1: "What are you looking for?", asQ2: "Where would you like it?", asQ3: "What is your budget?",
+  asGoals: "A home to live in|An investment|A holiday home|Commercial, office or clinic", asNotSure: "Not sure yet",
+  asReady: "Your shortlist is ready to prepare", asIn: " in {a}", asOpen: ", area still open", asBudget: ", budget {b}. Where should we send your three best matches?",
+  asSend: "Send me my shortlist", asRestart: "Start again", asBack: "Back", asMsg: "Shortlist request: {s}",
+  pKicker: "Our valued partners", pTitle: "The names", pAccent: "behind the buildings.",
+  pBody: "We work side by side with Egypt’s developers, so you get their real prices, their real offers and their real delivery record, from one advisor.",
+  pProjects: "Projects compared", pDestinations: "Destinations covered", pPartner: "Partner {n}", pOnDose: "On Dose", pViewProjects: "View their projects", pAllN: "All {n} developers",
+  ctaPriceTitle: "Get the full price list", ctaPriceAccent: "for any project.",
+  ctaPriceBody: "Every available unit, every payment plan, the exact cash discount and the fees nobody mentions. Sent to your WhatsApp.",
 };
 export type Dict = typeof en;
 
@@ -202,6 +226,28 @@ const ar: Dict = {
   sendFailed: "لم نتمكن من الإرسال. بياناتك ما زالت هنا: حاول مرة أخرى، أو تواصل معنا مباشرة.",
   checkFailed: "لم يكتمل التحقق الأمني. انتظر لحظة حتى يظهر أسفل النموذج، ثم اضغط الزر مرة أخرى.",
   neverShare: "لا نشارك رقمك مع أي جهة.", thanksTitle: "شكرًا لك", thanksBody: "سيتواصل معك مستشار قريبًا، غالبًا خلال ساعة على واتساب في مواعيد العمل.",
+  hKicker: "استشارات الاستثمار العقاري", hTitle: "اعثر على العقار المناسب،", hAccent: "بالجرعة المناسبة.",
+  hSub: "قارن المشروعات الجديدة في العاصمة الإدارية والقاهرة الجديدة والشيخ زايد وأكتوبر والساحل: الأسعار وخطط السداد ومواعيد الاستلام، مع نصيحة فريقنا.",
+  findProject: "ابحث عن مشروع", budgetLabel: "الميزانية",
+  destKicker: "الوجهات", destTitle: "اختر", destAccent: "وجهتك.", destHint: "مرّر أو اضغط على أي لوحة", exploreProjects: "استكشف المشروعات",
+  numbersLabel: "دوز بالأرقام", nProjectsCompared: "مشروعًا نقارنها لك", nDevelopersDb: "مطوّرًا في قاعدة بياناتنا",
+  whyKicker: "لماذا دوز", whyTitle: "النصيحة أولًا.", whyAccent: "ثم الوحدات.",
+  whyQuote: "يدفع لنا المطوّر فقط عندما تشتري، لذلك نصيحتنا لا تكلّفك شيئًا.", whyQuoteBy: "دوز للاستثمار · وعدنا",
+  why1t: "مقارنة جنبًا إلى جنب", why1b: "نقارن المشروعات بالسعر وخطة السداد وموعد الاستلام، لترى السوق كله لا كتيّب مطوّر واحد.",
+  why2t: "التكلفة الحقيقية لكل خطة", why2b: "المقدّم والأقساط والصيانة ورسوم النادي، بوضوح قبل أن توقّع أي شيء.",
+  why3t: "مطوّرون نراجعهم أولًا", why3b: "نراجع سجل التسليم لكل مطوّر قبل أن تصل مشروعاته إليك.",
+  featKicker: "مختارات هذا الموسم", featTitle: "مشروعات تستحق", featAccent: "نظرة أقرب.", viewAllN: "كل المشروعات الـ{n}", downWord: "مقدّم",
+  asKicker: "ترشيحاتك", asTitle: "لا تعرف من أين تبدأ؟", asAccent: "أجب عن ثلاثة أسئلة.",
+  asBody: "أخبرنا بما تحتاجه، وسيرسل لك مستشارنا أنسب ثلاثة مشروعات بأسعارها الحقيقية وخطط سدادها. دون أي التزام.",
+  asStep: "الخطوة {n} من ٣", asQ1: "عمّ تبحث؟", asQ2: "أين تفضّل أن يكون؟", asQ3: "ما ميزانيتك؟",
+  asGoals: "منزل للسكن|استثمار|بيت للعطلات|محل أو مكتب أو عيادة", asNotSure: "لم أحدد بعد",
+  asReady: "ترشيحاتك جاهزة للإعداد", asIn: " في {a}", asOpen: "، والمنطقة مفتوحة", asBudget: "، بميزانية {b}. أين نرسل لك أفضل ثلاثة ترشيحات؟",
+  asSend: "أرسل لي ترشيحاتي", asRestart: "ابدأ من جديد", asBack: "رجوع", asMsg: "طلب ترشيحات: {s}",
+  pKicker: "شركاؤنا", pTitle: "الأسماء", pAccent: "وراء المباني.",
+  pBody: "نعمل جنبًا إلى جنب مع مطوّري مصر، لتحصل على أسعارهم الحقيقية وعروضهم الحقيقية وسجل تسليمهم الحقيقي، من مستشار واحد.",
+  pProjects: "مشروعًا نقارنها", pDestinations: "وجهات نغطيها", pPartner: "شريك {n}", pOnDose: "على دوز", pViewProjects: "شاهد مشروعاتهم", pAllN: "كل المطوّرين الـ{n}",
+  ctaPriceTitle: "احصل على قائمة الأسعار الكاملة", ctaPriceAccent: "لأي مشروع.",
+  ctaPriceBody: "كل وحدة متاحة، وكل خطة سداد، وخصم الكاش الدقيق، والرسوم التي لا يذكرها أحد. تصلك على واتساب.",
 };
 
 export const dict = (l: Locale): Dict => (l === "ar" ? ar : en);

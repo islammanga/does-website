@@ -45,6 +45,30 @@ async function readDevelopers(featuredOnly = false): Promise<Row[]> {
 }
 
 /** Developers list page: search by name (either language) and paginate. */
+/** Home page: featured developers with the names and areas of their published projects. */
+async function readSpotlight(): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  const { data } = must(await publicClient()
+    .from("developers")
+    .select("id,slug,name_en,name_ar,logo_url,projects(name_en,name_ar,is_published,sort_order,area:areas(name_en,name_ar))")
+    .eq("is_published", true).eq("is_featured", true)
+    .order("sort_order").limit(6));
+  return (data ?? []).map((d: Row) => ({
+    ...d,
+    projects: (d.projects ?? []).filter((x: Row) => x.is_published).sort((a: Row, b: Row) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
+  }));
+}
+
+/** How many published projects and developers there are (the numbers on the Home page). */
+async function readCounts(): Promise<{ projects: number; developers: number }> {
+  if (!isConfigured()) return { projects: 0, developers: 0 };
+  const [p, d] = await Promise.all([
+    publicClient().from("projects").select("id", { count: "exact", head: true }).eq("is_published", true),
+    publicClient().from("developers").select("id", { count: "exact", head: true }).eq("is_published", true),
+  ]);
+  return { projects: must(p).count ?? 0, developers: must(d).count ?? 0 };
+}
+
 async function readDevelopersPage(f: { q?: string; page?: number; perPage?: number } = {}): Promise<{ rows: Row[]; total: number }> {
   if (!isConfigured()) return { rows: [], total: 0 };
   const perPage = f.perPage ?? 12;
@@ -77,7 +101,9 @@ async function readTeam(): Promise<Row[]> {
 }
 
 export type ProjectFilters = {
-  q?: string; area?: string; developer?: string; status?: string; budget?: string; sort?: string;
+  /** `area`: one area slug, or several joined by commas (a destination such as West Cairo).
+   *  `type`: residential (no filter), commercial, administrative or medical, matched on the unit types. */
+  q?: string; area?: string; developer?: string; status?: string; budget?: string; type?: string; sort?: string;
   page?: number; perPage?: number; featured?: boolean; excludeId?: string;
 };
 
@@ -87,23 +113,34 @@ const NONE = "00000000-0000-0000-0000-000000000000";
 
 /** Turns the area/developer slugs into ids (needed before building the query). */
 async function filterIds(f: ProjectFilters) {
+  const slugs = (f.area ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 12);
   const [a, d] = await Promise.all([
-    f.area ? publicClient().from("areas").select("id").eq("slug", f.area).maybeSingle() : null,
+    slugs.length ? publicClient().from("areas").select("id").in("slug", slugs) : null,
     f.developer ? publicClient().from("developers").select("id").eq("slug", f.developer).maybeSingle() : null,
   ]);
   if (a) must(a);
   if (d) must(d);
-  return { areaId: a?.data?.id ?? NONE, devId: d?.data?.id ?? NONE };
+  const areaIds = (a?.data ?? []).map((r: Row) => r.id as string);
+  return { areaIds: areaIds.length ? areaIds : [NONE], devId: d?.data?.id ?? NONE };
 }
+
+/** Words in a project's unit types that mean each kind of property (English and Arabic). */
+const TYPE_WORDS: Record<string, string[]> = {
+  commercial: ["commercial", "retail", "shop", "تجاري", "محل"],
+  administrative: ["administrative", "office", "إداري", "مكتب", "مكاتب"],
+  medical: ["medical", "clinic", "طبي", "عياد"],
+};
 
 /** Applies the public filters to a projects query. Synchronous on purpose: a Supabase
  *  query returned from an async function would be run (awaited) too early. */
-function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, ids: { areaId: string; devId: string }): Q {
+function filterProjects<Q extends Record<string, any>>(q: Q, f: ProjectFilters, ids: { areaIds: string[]; devId: string }): Q {
   let r: any = q;
   if (f.featured) r = r.eq("is_featured", true);
   if (f.status && f.status !== "all") r = r.eq("status", f.status);
   if (f.excludeId) r = r.neq("id", f.excludeId);
-  if (f.area) r = r.eq("area_id", ids.areaId);
+  if (f.area) r = r.in("area_id", ids.areaIds);
+  const words = f.type ? TYPE_WORDS[f.type] : undefined;
+  if (words) r = r.or(words.flatMap((w) => [`unit_types_en.ilike.%${w}%`, `unit_types_ar.ilike.%${w}%`]).join(","));
   if (f.developer) r = r.eq("developer_id", ids.devId);
   if (f.q) {
     const term = f.q.replace(/[%,()]/g, " ").trim();
@@ -203,6 +240,8 @@ export const getAreas = cached("areas", readAreas, [] as Row[]);
 export const getDevelopers = cached("developers", readDevelopers, [] as Row[]);
 export const getDeveloper = cached("developer", readDeveloper); // no fallback: an error page, not "not found"
 export const getTeam = cached("team", readTeam, [] as Row[]);
+export const getSpotlight = cached("spotlight", readSpotlight, [] as Row[]);
+export const getCounts = cached("counts", readCounts, { projects: 0, developers: 0 });
 export const getMasterPlans = cached("master-plans", readMasterPlans, [] as MapPlan[]);
 const cDevelopersPage = cached("developers-page", readDevelopersPage, NO_ROWS);
 const cProjects = cached("projects", readProjects, NO_ROWS);

@@ -19,12 +19,13 @@ function fullPhone(code: string, local: string) {
   return `${code} ${n.replace(/^0+/, "")}`;
 }
 
-export function LeadForm({ t, projectId, unitTypes, source, withMessage = false, message, submitLabel, turnstileKey, reach }: {
+export function LeadForm({ t, projectId, unitTypes, source, withMessage = false, message, submitLabel, turnstileKey, reach, noBestTime = false }: {
   t: Dict; /** Turnstile site key; without it there is no bot check. */ turnstileKey?: string; projectId?: string; unitTypes?: string[]; source: string; withMessage?: boolean;
   /** Sent with the lead when there is no message box, e.g. "Please send me the full price list." */
   message?: string; submitLabel?: string;
   /** WhatsApp number (digits) and phone number, offered when sending fails. */
   reach?: { wa?: string; tel?: string };
+  /** Leave out the "best time to call" question. */ noBestTime?: boolean;
 }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, { ok: false });
   // Kept in state so nothing is lost when a send fails (React clears a form after its action).
@@ -99,7 +100,7 @@ export function LeadForm({ t, projectId, unitTypes, source, withMessage = false,
           <select name="unit_type" value={v.unit} onChange={set("unit")}><option value="">{t.any}</option>{unitTypes.map((u) => <option key={u}>{u}</option>)}</select>
         </label>
       )}
-      {!withMessage && (
+      {!withMessage && !noBestTime && (
         <label>{t.bestTime}
           <select name="best_time" value={v.time || t.morning} onChange={set("time")}><option>{t.morning}</option><option>{t.afternoon}</option><option>{t.evening}</option></select>
         </label>

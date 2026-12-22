@@ -7,6 +7,8 @@ import { isConfigured } from "@/lib/env";
 import { Ticker } from "@/components/site/Ticker";
 import { NavProgress } from "@/components/NavProgress";
 import { Header, Footer, FloatingContact } from "@/components/site/Chrome";
+import { TopShell } from "@/components/site/TopShell";
+import { Reveal } from "@/components/site/Reveal";
 import "../../site.css";
 
 export const dynamic = "force-dynamic";
@@ -53,11 +55,14 @@ export default async function SiteLayout({ children, params }: { children: React
             The database is not connected yet. Add the Supabase keys (SETUP.md, step 4).
           </div>
         )}
-        <Ticker items={news} locale={locale} t={t} />
-        <Header locale={locale} t={t} />
+        <TopShell locale={locale}>
+          <Ticker items={news} locale={locale} t={t} />
+          <Header locale={locale} t={t} />
+        </TopShell>
         <main>{children}</main>
         <Footer locale={locale} t={t} s={settings} />
         <FloatingContact locale={locale} t={t} s={settings} />
+        <Reveal />
       </body>
     </html>
   );

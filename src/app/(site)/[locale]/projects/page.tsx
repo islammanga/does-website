@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BUDGETS } from "@/lib/search-options";
 import type { Metadata } from "next";
 import { dict, fmtNum, formatPrice, L, type Locale } from "@/lib/i18n";
 import { getAreas, getDevelopers, getMasterPlans, getProjectPins, getProjects, mediaUrl } from "@/lib/data";
@@ -17,12 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 }
 const PER_PAGE = 9;
 const STATUSES = ["all", "new_launch", "under_construction", "ready"] as const;
-const BUDGETS = [
-  { v: "", en: "Any budget", ar: "أي ميزانية" },
-  { v: "0-5000000", en: "Up to EGP 5M", ar: "حتى 5 مليون" },
-  { v: "5000000-10000000", en: "EGP 5M – 10M", ar: "5 – 10 مليون" },
-  { v: "10000000-", en: "Above EGP 10M", ar: "أكثر من 10 مليون" },
-];
 
 type SP = Record<string, string | undefined>;
 
@@ -34,7 +29,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
   const page = Math.max(1, Number(sp.page) || 1);
   const status = STATUSES.includes(sp.status as any) ? sp.status! : "all";
   const view = sp.view === "map" ? "map" : "grid";
-  const filters = { q: sp.q, area: sp.area, developer: sp.developer, status, budget: sp.budget };
+  const filters = { q: sp.q, area: sp.area, developer: sp.developer, status, budget: sp.budget, type: sp.type };
   const [areas, devs, { rows, total }, map] = await Promise.all([
     getAreas(), getDevelopers(),
     view === "grid" ? getProjects({ ...filters, sort: sp.sort, page, perPage: PER_PAGE }) : { rows: [], total: 0 },
