@@ -93,12 +93,12 @@ export default async function Projects({ searchParams }: { searchParams: Promise
       </header>
       <Flash sp={sp} />
 
-      <div className="pj-bar">
-        <form className="ld-search pj-search" role="search" action="/admin/projects">
+      <div className="apl-bar">
+        <form className="ld-search apl-search" role="search" action="/admin/projects">
           {sp.show && <input type="hidden" name="show" value={sp.show} />}
-          <label className="sr-only" htmlFor="pj-q">Search projects</label>
+          <label className="sr-only" htmlFor="apl-q">Search projects</label>
           <Ic.search />
-          <input id="pj-q" type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Search by project or developer" />
+          <input id="apl-q" type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Search by project or developer" />
         </form>
         <div className="fd-chips" role="group" aria-label="Show">
           {[["all", "All"], ["published", "Published"], ["drafts", "Drafts"], ["attention", "Needs attention"]].map(([k, l]) => (
@@ -106,21 +106,21 @@ export default async function Projects({ searchParams }: { searchParams: Promise
           ))}
         </div>
       </div>
-      {need && <p className="help pj-need">Showing published projects with {need === "photos" ? "no photos" : "no starting price"}. <Link href={href({ need: undefined })}>Show both</Link></p>}
+      {need && <p className="help apl-need">Showing published projects with {need === "photos" ? "no photos" : "no starting price"}. <Link href={href({ need: undefined })}>Show both</Link></p>}
 
       {error ? <p className="notice err">Projects couldn&rsquo;t be loaded. Refresh the page.</p> : rows.length ? (
-        <div className="pj-card">
+        <div className="apl-card">
           <ProjectsTable key={`${page}-${show}-${term}-${need}`} rows={rows} offset={from} canReorder={!filtered} />
-          <div className="pj-foot">
+          <div className="apl-foot">
             <p className="help">
               Showing {fmtInt(from + 1)}–{fmtInt(from + rows.length)} of {fmtInt(count ?? 0)}
               {filtered ? " · clear the search and filters to change the order" : " · drag rows to change the order on the website"}
             </p>
             {pages > 1 && (
-              <nav className="pj-pages" aria-label="Pages">
+              <nav className="apl-pages" aria-label="Pages">
                 {pageList.map((n, i) => (
-                  <span key={n} className="pj-pg">
-                    {i > 0 && n - pageList[i - 1] > 1 && <span className="pj-gap" aria-hidden="true">…</span>}
+                  <span key={n} className="apl-pg">
+                    {i > 0 && n - pageList[i - 1] > 1 && <span className="apl-gap" aria-hidden="true">…</span>}
                     <Link href={href({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? "page" : undefined} aria-label={`Page ${n}`}>{n}</Link>
                   </span>
                 ))}

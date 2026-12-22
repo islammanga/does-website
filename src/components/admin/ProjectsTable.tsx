@@ -13,6 +13,11 @@ export type ProjectRow = {
 };
 
 function Switch({ id, field, on: initial, label }: { id: string; field: "is_featured" | "is_published"; on: boolean; label: string }) {
+  return <ToggleSwitch on={initial} label={label} save={setProjectFlag.bind(null, id, field)} />;
+}
+
+/** A switch that saves at once and flips back if saving fails. */
+export function ToggleSwitch({ on: initial, label, save, disabled }: { on: boolean; label: string; save: (on: boolean) => Promise<{ ok: boolean; error?: string }>; disabled?: boolean }) {
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   const [err, setErr] = useState("");
@@ -20,14 +25,14 @@ function Switch({ id, field, on: initial, label }: { id: string; field: "is_feat
     const next = !on;
     setOn(next); setErr("");
     start(async () => {
-      const res = await setProjectFlag(id, field, next);
+      const res = await save(next);
       if (!res.ok) { setOn(!next); setErr(res.error ?? "Not saved"); }
     });
   };
   return (
     <>
-      <button type="button" role="switch" aria-checked={on} aria-label={label} className="sw" onClick={flip} disabled={pending} title={err || undefined} />
-      {err && <span className="sr-only" role="alert">{label}: not saved. {err}</span>}
+      <button type="button" role="switch" aria-checked={on} aria-label={label} className="sw" onClick={flip} disabled={pending || disabled} title={err || undefined} />
+      {err && <span className="sw-err" role="alert">Not saved: {err}</span>}
     </>
   );
 }
@@ -60,12 +65,12 @@ export function ProjectsTable({ rows: initial, offset, canReorder }: { rows: Pro
         </div>
       )}
       <div className="scroll">
-        <table className="pj-table">
+        <table className="apl-table">
           <thead>
             <tr>
               {canReorder && <th scope="col"><span className="sr-only">Order</span></th>}
-              <th scope="col">Project</th><th scope="col" className="pj-opt">Area</th><th scope="col">Status</th>
-              <th scope="col" className="pj-opt">From</th><th scope="col" className="pj-opt">Units</th><th scope="col" className="pj-opt">Updated</th>
+              <th scope="col">Project</th><th scope="col" className="apl-opt">Area</th><th scope="col">Status</th>
+              <th scope="col" className="apl-opt">From</th><th scope="col" className="apl-opt">Units</th><th scope="col" className="apl-opt">Updated</th>
               <th scope="col">Home page</th><th scope="col">Published</th><th scope="col"><span className="sr-only">Edit</span></th>
             </tr>
           </thead>
@@ -80,34 +85,34 @@ export function ProjectsTable({ rows: initial, offset, canReorder }: { rows: Pro
                 onDragEnd={canReorder ? () => setDrag(null) : undefined}
               >
                 {canReorder && (
-                  <td className="pj-handle">
+                  <td className="apl-handle">
                     <button
-                      type="button" className="pj-grip" aria-label={`Move ${r.name}: use the up and down arrow keys`} title="Drag to change the order"
+                      type="button" className="apl-grip" aria-label={`Move ${r.name}: use the up and down arrow keys`} title="Drag to change the order"
                       onKeyDown={(e) => { if (e.key === "ArrowUp") { e.preventDefault(); move(k, k - 1); } if (e.key === "ArrowDown") { e.preventDefault(); move(k, k + 1); } }}
                     >⋮⋮</button>
                   </td>
                 )}
                 <td>
-                  <div className="pj-name">
+                  <div className="apl-name">
                     {r.thumb
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img className="pj-tile" src={r.thumb} alt="" loading="lazy" />
-                      : <span className="pj-tile" aria-hidden="true">{r.name.trim()[0]?.toUpperCase()}</span>}
-                    <span className="pj-nt">
+                      ? <img className="apl-tile" src={r.thumb} alt="" loading="lazy" />
+                      : <span className="apl-tile" aria-hidden="true">{r.name.trim()[0]?.toUpperCase()}</span>}
+                    <span className="apl-nt">
                       <Link href={`/admin/projects/${r.id}`}>{r.name}</Link>
                       <small>{r.developer}</small>
                     </span>
-                    {r.flags.map((f) => <span key={f} className="pj-flag">{f}</span>)}
+                    {r.flags.map((f) => <span key={f} className="apl-flag">{f}</span>)}
                   </div>
                 </td>
-                <td className="pj-opt">{r.area}</td>
-                <td><span className={`tag pj-st-${r.status}`}>{r.statusLabel}</span></td>
-                <td className="pj-opt nowrap">{r.from}</td>
-                <td className="pj-opt">{r.units ?? "—"}</td>
-                <td className="pj-opt nowrap pj-upd">{r.is_published ? r.updated : "Draft"}</td>
+                <td className="apl-opt">{r.area}</td>
+                <td><span className={`tag apl-st-${r.status}`}>{r.statusLabel}</span></td>
+                <td className="apl-opt nowrap">{r.from}</td>
+                <td className="apl-opt">{r.units ?? "—"}</td>
+                <td className="apl-opt nowrap apl-upd">{r.is_published ? r.updated : "Draft"}</td>
                 <td><Switch id={r.id} field="is_featured" on={r.is_featured} label={`Show ${r.name} on the home page`} /></td>
                 <td><Switch id={r.id} field="is_published" on={r.is_published} label={`${r.name} is published on the website`} /></td>
-                <td className="end"><Link className="pj-edit" href={`/admin/projects/${r.id}`} aria-label={`Edit ${r.name}`} title="Edit"><Ic.edit /></Link></td>
+                <td className="end"><Link className="apl-edit" href={`/admin/projects/${r.id}`} aria-label={`Edit ${r.name}`} title="Edit"><Ic.edit /></Link></td>
               </tr>
             ))}
           </tbody>

@@ -239,3 +239,16 @@ export async function signOut() {
   await supa.auth.signOut();
   redirect("/login");
 }
+
+/** The Active switch on Team accounts. Off also blocks signing in (banned in Auth), as in updateUser. */
+export async function setUserActive(id: string, active: boolean): Promise<{ ok: boolean; error?: string }> {
+  const me = await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: "Unknown account" };
+  if (id === me.id && !active) return { ok: false, error: "You can't switch off your own account." };
+  const admin = adminClient();
+  const { error } = await admin.from("profiles").update({ is_active: !!active }).eq("id", id);
+  if (error) return { ok: false, error: error.message };
+  const { error: e2 } = await admin.auth.admin.updateUserById(id, { ban_duration: active ? "none" : "876000h" });
+  if (e2) return { ok: false, error: `Saved, but the sign-in change failed: ${e2.message}` };
+  return { ok: true };
+}
