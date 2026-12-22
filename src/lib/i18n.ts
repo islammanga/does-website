@@ -158,6 +158,18 @@ const en = {
   fromLabel: "From", priceLabel: "Price", onRequest: "On request", sizesLabel: "Sizes", planLabel: "Plan",
   advKicker: "Not sure yet?", advTitle: "Tell us your budget. We shortlist", advAccent: "three", advEnd: "for you.",
   showingOf: "Showing {a} of {b}", loadMore: "Load more projects", removeFilter: "Remove filter", searchFor: "Search: {q}",
+  // Developers page
+  devKicker: "The developers", devT1: "The names behind", devT2: "every address.",
+  devSub: "{n}. We check each one’s delivery record before we put their projects in front of you.",
+  devSearch: "Search a developer or a project", picksT1: "Our picks", picksT2: "this season", picksBy: "Chosen by our advisors",
+  devCount: "{n} developers", devCountOne: "1 developer", viewWord: "View", projWord: "Projects", letterFilter: "First letter",
+  devCtaKicker: "Before you sign", devCtaT1: "Considering a developer we don’t list?", devCtaT2: "Ask us about their record.",
+  nProjects1: "1 project", nProjectsN: "{n} projects", loadMoreDevs: "Load more developers",
+  // Developer page
+  reviewedBadge: "Dose reviewed", statWithUs: "Projects with us", statDests: "Destinations", statFounded: "Founded", statChairman: "Chairman",
+  trackKicker: "Track record", trackT1: "Everything they’ve", trackT2: "built and are building", legendDone: "Delivered",
+  deliveredReady: "Delivered · Ready to move", availT1: "Available", availT2: "through Dose", allNProjects: "All {n}",
+  devCtaQ: "Considering a {d} project?", devCtaA: "We’ll compare them all for you.",
   // Project page
   factPrice: "Starting price", factPlan: "Payment plan", readyNow: "Ready now", allPhotos: "All photos",
   unitsT1: "Units &", unitsT2: "prices", pricesChange: "Prices change often. We send you today’s list.",
@@ -275,6 +287,18 @@ const ar: Dict = {
   fromLabel: "يبدأ من", priceLabel: "السعر", onRequest: "عند الطلب", sizesLabel: "المساحات", planLabel: "الخطة",
   advKicker: "لم تقرر بعد؟", advTitle: "أخبرنا بميزانيتك، ونرشّح لك", advAccent: "ثلاثة", advEnd: "مشروعات.",
   showingOf: "عرض {a} من {b}", loadMore: "عرض المزيد من المشروعات", removeFilter: "إزالة التصفية", searchFor: "بحث: {q}",
+  // صفحة المطوّرين
+  devKicker: "المطوّرون", devT1: "الأسماء وراء", devT2: "كل عنوان.",
+  devSub: "{n}. نراجع سجل التسليم لكل مطوّر قبل أن نعرض عليك مشروعاته.",
+  devSearch: "ابحث عن مطوّر أو مشروع", picksT1: "اختياراتنا", picksT2: "هذا الموسم", picksBy: "يختارها مستشارونا",
+  devCount: "{n} مطوّرًا", devCountOne: "مطوّر واحد", viewWord: "عرض", projWord: "المشروعات", letterFilter: "الحرف الأول",
+  devCtaKicker: "قبل أن توقّع", devCtaT1: "تفكر في مطوّر غير موجود لدينا؟", devCtaT2: "اسألنا عن سجله.",
+  nProjects1: "مشروع واحد", nProjectsN: "{n} مشروعات", loadMoreDevs: "عرض المزيد من المطوّرين",
+  // صفحة المطوّر
+  reviewedBadge: "راجعته دوز", statWithUs: "مشروعات معنا", statDests: "وجهات", statFounded: "سنة التأسيس", statChairman: "رئيس مجلس الإدارة",
+  trackKicker: "سجل الأعمال", trackT1: "كل ما", trackT2: "بنوه وما يبنونه الآن", legendDone: "تم التسليم",
+  deliveredReady: "تم التسليم · استلام فوري", availT1: "متاح", availT2: "عبر دوز", allNProjects: "عرض {n}",
+  devCtaQ: "تفكر في مشروع من {d}؟", devCtaA: "سنقارنها كلها لك.",
   // صفحة المشروع
   factPrice: "السعر يبدأ من", factPlan: "خطة السداد", readyNow: "جاهز الآن", allPhotos: "كل الصور",
   unitsT1: "الوحدات و", unitsT2: "الأسعار", pricesChange: "الأسعار تتغير باستمرار. نرسل لك قائمة اليوم.",

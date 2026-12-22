@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { L, type Dict, type Locale } from "@/lib/i18n";
+import { digits, L, type Dict, type Locale } from "@/lib/i18n";
 import type { Row } from "@/lib/data";
 import { Nav, LangSwitch } from "./Nav";
 import { PhoneMenu } from "./PhoneMenu";
@@ -85,7 +85,7 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
         )}
       </div>
       <div className="wrap legal">
-        <span>© {new Date().getFullYear()} {locale === "ar" ? "دوز للاستثمار" : "Dose Investment"}. {t.rights}</span>
+        <span>© {digits(String(new Date().getFullYear()), locale)} {locale === "ar" ? "دوز للاستثمار" : "Dose Investment"}. {t.rights}</span>
         <Link href="/login">{t.partnerSignIn}</Link>
       </div>
     </footer>

@@ -59,6 +59,21 @@ async function readSpotlight(): Promise<Row[]> {
   }));
 }
 
+/** Developers page: every published developer with the names and area slugs of its published projects
+ *  (the page filters by destination, first letter and search itself; ~150 rows). */
+async function readDevDirectory(): Promise<Row[]> {
+  if (!isConfigured()) return [];
+  const { data } = must(await publicClient()
+    .from("developers")
+    .select("id,slug,name_en,name_ar,logo_url,is_featured,sort_order,projects(name_en,name_ar,is_published,area:areas(slug))")
+    .eq("is_published", true)
+    .order("sort_order").order("name_en"));
+  return (data ?? []).map((d: Row) => {
+    const pr = (d.projects ?? []).filter((x: Row) => x.is_published);
+    return { ...d, projects: pr, project_count: pr.length, area_slugs: [...new Set(pr.map((x: Row) => x.area?.slug).filter(Boolean))] };
+  });
+}
+
 /** Published projects per area slug (the counts on the Projects page tabs). */
 async function readAreaCounts(): Promise<Record<string, number>> {
   if (!isConfigured()) return {};
@@ -255,6 +270,7 @@ export const getDeveloper = cached("developer", readDeveloper); // no fallback: 
 export const getTeam = cached("team", readTeam, [] as Row[]);
 export const getSpotlight = cached("spotlight", readSpotlight, [] as Row[]);
 export const getCounts = cached("counts", readCounts, { projects: 0, developers: 0 });
+export const getDevDirectory = cached("dev-directory", readDevDirectory, [] as Row[]);
 export const getAreaCounts = cached("area-counts", readAreaCounts, {} as Record<string, number>);
 export const getMasterPlans = cached("master-plans", readMasterPlans, [] as MapPlan[]);
 const cDevelopersPage = cached("developers-page", readDevelopersPage, NO_ROWS);
