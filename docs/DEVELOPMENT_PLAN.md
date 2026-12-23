@@ -206,12 +206,12 @@ Redesign order: **1** colours, fonts and shared parts (header, phone menu, foote
 - [x] **6.5 Error tracking:** Workers Logs are on; `docs/ERRORS.md` is a short guide for the owner on finding and reading errors.
   - Failed database reads are logged (`[data] … failed`), are never cached, and fall back to empty lists so the rest of the page still shows; a project or developer page shows the error page instead of a wrong "not found". Tested with the database unreachable.
   - Failed enquiries are logged (`[lead] …`).
-- [ ] **6.6 Automated tests:** Playwright end-to-end tests for these flows, run in CI against a separate **staging** Supabase project, never production:
+- [x] **6.6 Automated tests, done 2026-12-23:** Playwright end-to-end tests for these flows, run in CI against a separate **staging** Supabase project, never production:
   - visitor submits an enquiry
   - admin creates a project
   - partner sees members-only data
   - deactivated user is blocked
-  - *Started 2026-12-22:* Playwright tests in `e2e/` (public pages in both languages and the 404s, enquiry, admin creates a project, partner-only prices, deactivated account), `npm run test:setup` builds the test database from `supabase/` (refuses any database that isn't empty or marked as the test copy), guide in [`TESTING.md`](TESTING.md). **Waiting for:** the owner's test Supabase project, then a first run, then running them in CI.
+  - Done: Playwright tests in `e2e/` (these four flows, plus every public page in both languages and the 404s). `npm run test:setup` builds the test database (`dose-test`) from `supabase/`; it refuses any database that isn't empty or marked as the test copy. `.github/workflows/e2e.yml` runs everything after every push to `main` (28 tests, all passing). Guide: [`TESTING.md`](TESTING.md).
 
 ---
 
