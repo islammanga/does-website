@@ -23,7 +23,7 @@ test("visitors can't open the partner portal or see partner prices", async ({ pa
 test("a deactivated account is blocked", async ({ page }) => {
   await signIn(page, users().inactive);
   await expect(page).toHaveURL(/\/login\?error=inactive/, { timeout: 30_000 });
-  await expect(page.getByRole("alert")).toContainText("not active");
+  await expect(page.getByText("This account is not active")).toBeVisible();
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);
 });

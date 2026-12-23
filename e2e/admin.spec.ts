@@ -2,6 +2,10 @@
 import { expect, test } from "@playwright/test";
 import { signedIn, testDb, users } from "./helpers";
 
+test.afterEach(async () => {
+  await testDb().from("projects").delete().like("name_en", "E2E New Project %");
+});
+
 test("admin creates a project", async ({ page }) => {
   const name = `E2E New Project ${Date.now()}`;
   await signedIn(page, users().admin, /\/admin/);
@@ -9,10 +13,10 @@ test("admin creates a project", async ({ page }) => {
   await page.locator('input[name="name_en"]').fill(name);
   await page.locator('input[name="name_ar"]').fill("مشروع اختبار");
   await page.getByRole("button", { name: "Create project" }).first().click();
-  await expect(page).toHaveURL(/\/admin\/projects.*saved=1/, { timeout: 30_000 });
+  // After saving, the editor opens the new project's own page.
+  await expect(page).toHaveURL(/\/admin\/projects\/[0-9a-f-]{36}/, { timeout: 30_000 });
 
-  const db = testDb();
-  const { data } = await db.from("projects").select("id, slug").eq("name_en", name);
+  const { data } = await testDb().from("projects").select("id, sort_order").eq("name_en", name);
   expect(data).toHaveLength(1);
-  await db.from("projects").delete().eq("id", data![0].id);
+  expect(page.url()).toContain(data![0].id);
 });

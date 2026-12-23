@@ -26,7 +26,9 @@ async function guard() {
   const { marked } = await one("select to_regclass('public._dose_staging') is not null as marked");
   if (marked) return say("✓ This is the marked test database.");
   const { users } = await one("select count(*)::int as users from auth.users");
-  const { projects } = await one("select case when to_regclass('public.projects') is null then 0 else (select count(*)::int from public.projects) end as projects");
+  // Postgres reads the whole query before running it, so the count only runs when the table exists.
+  const { has_projects } = await one("select to_regclass('public.projects') is not null as has_projects");
+  const { projects } = has_projects ? await one("select count(*)::int as projects from public.projects") : { projects: 0 };
   if (users > 0 || projects > 0) {
     throw new Error(`STOP: this database already has ${users} accounts and ${projects} projects and is not marked as the test copy. ` +
       "Use a new, empty Supabase project for the tests (docs/TESTING.md). Nothing was changed.");

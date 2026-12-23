@@ -28,6 +28,8 @@ async function readField(supa: Supa, resource: string, f: Field, form: FormData)
       return [true, raw === "on"];
     case "number": {
       const s = String(raw ?? "").replace(/,/g, "").trim();
+      // An empty order box keeps the current order (or the default 0 for a new item): the column can't be empty.
+      if (s === "" && f.name === "sort_order") return [false, undefined];
       return [true, s === "" ? null : Number(s)];
     }
     case "ref":
