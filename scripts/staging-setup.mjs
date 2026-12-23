@@ -15,8 +15,8 @@ import pg from "pg";
 import { createClient } from "@supabase/supabase-js";
 import { testEnv } from "./test-env.mjs";
 
-const env = testEnv();
-const db = new pg.Client({ connectionString: env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } });
+let env;
+let db;
 const say = (s) => console.log(s);
 const hideDb = (s) => String(s).replace(/postgres(ql)?:\/\/\S+/g, "[database address]");
 
@@ -125,6 +125,8 @@ async function accounts() {
 }
 
 try {
+  env = testEnv();
+  db = new pg.Client({ connectionString: env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } });
   await db.connect();
   await guard();
   await migrate();
@@ -136,5 +138,5 @@ try {
   console.error(`\n✗ ${hideDb(e.message)}`);
   process.exitCode = 1;
 } finally {
-  await db.end().catch(() => {});
+  await db?.end().catch(() => {});
 }

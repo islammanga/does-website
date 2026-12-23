@@ -26,7 +26,7 @@ export function testEnv() {
   }
   const live = readFile(".env.local").SUPABASE_URL;
   if (live && live.replace(/\/+$/, "") === env.SUPABASE_URL.replace(/\/+$/, "")) {
-    throw new Error("STOP: .env.test.local points at the LIVE Supabase project. The tests only run on a separate test project.");
+    throw new Error("STOP: the test settings point at the LIVE Supabase project (the one in .env.local). The tests only run on a separate test project. Nothing was changed.");
   }
   return env;
 }
