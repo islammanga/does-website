@@ -10,6 +10,7 @@ import { BUDGETS, DESTINATIONS } from "@/lib/search-options";
 import { ContactWizard } from "@/components/site/contact/ContactWizard";
 import { Clocks } from "@/components/site/contact/Clocks";
 import { PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
+import { telHref } from "@/lib/phone";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const t = dict((await params).locale);
@@ -39,7 +40,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   const cards = [
     wa && { href: `https://wa.me/${wa}`, ext: true, icon: <WhatsAppIcon size={18} />, title: t.whatsapp, line: `+${wa}`, ltr: true, note: t.ctWaNote },
-    tel && { href: `tel:${tel.replace(/\s/g, "")}`, icon: <PhoneIcon size={18} />, title: t.ctCallT, line: tel, ltr: true, note: hours[0]?.join(" · ") ?? "" },
+    tel && { href: telHref(tel), icon: <PhoneIcon size={18} />, title: t.ctCallT, line: tel, ltr: true, note: hours[0]?.join(" · ") ?? "" },
     { href: `${p}/contact#book`, book: true, icon: <CalIcon />, title: t.ctMeetT, line: t.ctMeetD, note: t.ctMeetNote },
     s.email && { href: `mailto:${s.email}`, icon: <MailIcon />, title: t.email, line: s.email, ltr: true, note: t.ctEmailNote },
   ].filter(Boolean) as { href: string; ext?: boolean; book?: boolean; icon: React.ReactNode; title: string; line: string; ltr?: boolean; note: string }[];

@@ -22,6 +22,7 @@ export type MapText = {
   onMap: string;       // "On the map" (the chosen project's bar)
   zoomIn: string; zoomOut: string; close: string;
   list?: string;       // full-screen map: the button that shows or hides the list
+  gestures?: [win: string, mac: string, phone: string]; // the "use Ctrl + scroll" hint; MapLibre's own is English only
 };
 
 const arDigits = (s: string) => s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -131,6 +132,11 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
       center: [31.4, 30.05], zoom: 9, maxZoom: 19,
       cooperativeGestures: variant === "site",
       attributionControl: { compact: true },
+      // The map's name for screen readers and the scroll hint, in the page's language.
+      locale: {
+        "Map.Title": label,
+        ...(text.gestures ? { "CooperativeGesturesHandler.WindowsHelpText": text.gestures[0], "CooperativeGesturesHandler.MacHelpText": text.gestures[1], "CooperativeGesturesHandler.MobileHelpText": text.gestures[2] } : {}),
+      },
       dragRotate: false, pitchWithRotate: false, touchPitch: false,
     });
     m.touchZoomRotate.disableRotation();
@@ -192,7 +198,7 @@ export default function PlanMap({ pins, plans, dir, cta, label, text, token, var
   const chosen = sel ? byId.get(sel) : undefined;
   const zoom = (by: number) => map.current?.easeTo({ zoom: (map.current?.getZoom() ?? 9) + by, duration: 300 });
   return (
-    <div className={`pmap pmap-${variant}${side ? " pmap-side" : ""}`} dir={dir} role="region" aria-label={label}>
+    <div className={`pmap pmap-${variant}${side ? " pmap-side" : ""}`} dir={dir}> {/* MapLibre makes the map itself a region named after `label` (below) */}
       <div className="pmap-stage" ref={box} dir="ltr">
         <div className="pmap-canvas" />
         <div className="pmap-top" dir={dir}>

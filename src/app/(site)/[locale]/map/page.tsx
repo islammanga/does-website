@@ -75,7 +75,7 @@ export default async function MapPage({ params, searchParams }: { params: Promis
         <MapView
           pins={pins} plans={plans} dir={locale === "ar" ? "rtl" : "ltr"} cta={t.viewProject} label={t.mapView} token={mapboxToken()} variant="full" focus={focus}
           text={{ inView: t.mapInView, count: t.mapCount, countOne: t.mapCountOne, satellite: t.mapSatellite, streets: t.mapStreets, draw: t.mapDraw, finish: t.mapFinish, clear: t.mapClear,
-            drawHelp: t.mapDrawHelp, none: t.mapNone, onMap: t.mapOnMap, zoomIn: t.mapZoomIn, zoomOut: t.mapZoomOut, close: t.mapClose, list: t.mapList }}
+            drawHelp: t.mapDrawHelp, none: t.mapNone, onMap: t.mapOnMap, zoomIn: t.mapZoomIn, gestures: [t.mapGestureWin, t.mapGestureMac, t.mapGesturePhone], zoomOut: t.mapZoomOut, close: t.mapClose, list: t.mapList }}
         />
         {!pins.length && <p className="mf-empty" role="status">{map.total ? t.noPins : t.noProjects}</p>}
       </div>

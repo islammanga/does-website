@@ -62,7 +62,7 @@ export default async function MarketImportPage() {
       <section className="apl-card mi-sec" aria-labelledby="mi-now">
         <div className="ov-head"><h2 id="mi-now">On the site now, by area</h2></div>
         {rows.length === 0 ? <p className="ov-empty">Nothing yet. Upload a file above.</p> : (
-          <div className="scroll"><table className="apl-table">
+          <div className="scroll" tabIndex={0} role="region" aria-label="Table of areas on the site now"><table className="apl-table">
             <thead><tr><th scope="col">List</th><th scope="col">Area</th><th scope="col">Projects</th><th scope="col">Last updated (Cairo)</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.list + r.dest}><td>{r.list}</td><td>{r.dest || "—"}</td><td>{r.n}</td><td className="nowrap">{when(r.at)}</td></tr>)}</tbody>
           </table></div>
@@ -72,7 +72,7 @@ export default async function MarketImportPage() {
       {!!imports?.length && (
         <section className="apl-card mi-sec" aria-labelledby="mi-recent">
           <div className="ov-head"><h2 id="mi-recent">Recent imports</h2></div>
-          <div className="scroll"><table className="apl-table">
+          <div className="scroll" tabIndex={0} role="region" aria-label="Table of recent imports"><table className="apl-table">
             <thead><tr><th scope="col">When (Cairo)</th><th scope="col">Files</th><th scope="col">By</th><th scope="col">New</th><th scope="col">Updated</th><th scope="col">Removed</th><th scope="col">Units</th><th scope="col">Price changes</th><th scope="col">Sold out</th><th scope="col"><span className="sr-only">Undo</span></th></tr></thead>
             <tbody>{imports.map((i) => (
               <tr key={i.id}><td className="nowrap">{when(i.created_at)}</td><td>{i.file_name}</td><td>{i.user_email}</td>

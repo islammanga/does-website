@@ -4,6 +4,7 @@ import type { Row } from "@/lib/data";
 import { Nav, LangSwitch } from "./Nav";
 import { PhoneMenu } from "./PhoneMenu";
 import { ContactButtons } from "./ContactButtons";
+import { telHref } from "@/lib/phone";
 
 /** The gold Dose Investment logo (public/brand/dose-logo-gold.svg, 364 × 142). */
 export function Logo({ href, label, height = 40 }: { href: string; label: string; height?: number }) {
@@ -79,7 +80,7 @@ export function Footer({ locale, t, s }: { locale: Locale; t: Dict; s: Row }) {
         {(s.phone_number || wa || s.email || address) && (
           <div>
             <h2>{t.contact}</h2>
-            {s.phone_number && <a href={`tel:${s.phone_number}`} dir="ltr">{s.phone_number}</a>}
+            {s.phone_number && <a href={telHref(s.phone_number)} dir="ltr">{s.phone_number}</a>}
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">{t.whatsapp}</a>}
             {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
             {address && <address>{address}</address>}
@@ -106,9 +107,9 @@ export function FloatingContact({ locale, t, s }: { locale: Locale; t: Dict; s: 
   return (
     <ContactButtons
       wa={s.show_whatsapp !== false && wa ? `https://wa.me/${wa}${msg ? `?text=${encodeURIComponent(msg)}` : ""}` : ""}
-      tel={s.show_call !== false && s.phone_number ? `tel:${s.phone_number}` : ""}
+      tel={s.show_call !== false && s.phone_number ? telHref(s.phone_number) : ""}
       bookHref={bookHref(locale)}
-      t={{ whatsapp: t.whatsapp, call: t.call, whatsappUs: t.whatsappUs, callNow: t.callNow, bookCallFree: t.bookCallFree }}
+      t={{ whatsapp: t.whatsapp, call: t.call, whatsappUs: t.whatsappUs, callNow: t.callNow, bookCallFree: t.bookCallFree, quickContact: t.quickContact }}
     />
   );
 }

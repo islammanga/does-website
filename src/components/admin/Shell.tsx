@@ -55,7 +55,7 @@ export async function Shell({ profile, children }: { profile: Profile; children:
           <img src="/brand/dose-logo-gold.svg" alt="" width={77} height={30} />
         </a>
         <details className="pt-acct">
-          <summary aria-label="Menu"><span className="pt-av" aria-hidden="true">{initials(profile)}</span></summary>
+          <summary><span className="pt-av" aria-hidden="true">{initials(profile)}</span><span className="sr-only">Menu</span></summary>
           <div className="pt-acct-menu">
             {admin && <><p className="pt-navh">Admin</p><SideNav items={adminNav} label="Admin" /></>}
             <a className="pt-site" href="/en" target="_blank" rel="noopener"><Ic.globe /> View the website</a>

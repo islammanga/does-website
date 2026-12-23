@@ -6,7 +6,7 @@ export default async function ActivityPage() {
   return (
     <>
       <header className="fd-head"><div><p className="kick">Admin</p><h1>Activity log</h1><p className="help">The last 200 changes, newest first. Times are in Cairo.</p></div></header>
-      <div className="apl-card"><div className="scroll">
+      <div className="apl-card"><div className="scroll" tabIndex={0} role="region" aria-label="Activity log">
         <table className="apl-table">
           <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Section</th></tr></thead>
           <tbody>

@@ -90,7 +90,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       acts.push({ at: a.created_at, icon: "mail", who: "", text: n > 1 ? `${n} new leads from the website` : "New lead from the website" });
       continue;
     }
-    const what = n > 1 ? `${fmtInt(n)} ${many}` : `A ${one}`;
+    const what = n > 1 ? `${fmtInt(n)} ${many}` : `${/^[aeiou]/i.test(one) ? "An" : "A"} ${one}`;
     acts.push({ at: a.created_at, icon: a.table_name === "master_plans" ? "layers" : a.table_name === "developers" ? "building" : "doc", who: a.user_email ?? "", text: `${what} ${VERB[a.action] ?? a.action}` });
   }
   acts.sort((a, b) => b.at.localeCompare(a.at));
@@ -117,7 +117,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <div className="ad-stats">
         <Link href="/admin/projects"><span className="lbl">Projects</span><b>{fmtInt(projects)}</b><small>{fmtInt(published)} published · {fmtInt(projects - published)} {projects - published === 1 ? "draft" : "drafts"}</small></Link>
         <Link href="/admin/developers"><span className="lbl">Developers</span><b>{fmtInt(developers)}</b><small>{fmtInt(withLogo)} with a logo</small></Link>
-        <Link href="/admin/market-import"><span className="lbl">Units with prices</span><b>{fmtInt(units)}</b><small>In {fmtInt(market?.length ?? 0)} projects partners can search</small></Link>
+        <Link href="/admin/market-import"><span className="lbl">Units with prices</span><b>{fmtInt(units)}</b><small>In {fmtInt(market?.length ?? 0)} {market?.length === 1 ? "project" : "projects"} partners can search</small></Link>
         <Link href="/admin/leads" className="dark"><span className="lbl">New leads this week</span><b>{fmtInt(leadsWeek)}</b><small>From the website pop-up and forms</small></Link>
       </div>
 

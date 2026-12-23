@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon, PhoneIcon } from "./Icons";
 
-type T = { whatsapp: string; call: string; whatsappUs: string; callNow: string; bookCallFree: string };
+type T = { whatsapp: string; call: string; whatsappUs: string; callNow: string; bookCallFree: string; quickContact: string };
 
 export function ContactButtons({ wa, tel, bookHref, t }: { wa: string; tel: string; bookHref: string; t: T }) {
   const [footerInView, setFooterInView] = useState(false);
@@ -19,7 +19,7 @@ export function ContactButtons({ wa, tel, bookHref, t }: { wa: string; tel: stri
   }, []);
 
   return (
-    <>
+    <aside aria-label={t.quickContact}>
       {(wa || tel) && (
         <div className={`fab${footerInView ? " is-hidden" : ""}`} aria-hidden={footerInView || undefined}>
           {wa && (
@@ -44,6 +44,6 @@ export function ContactButtons({ wa, tel, bookHref, t }: { wa: string; tel: stri
         {tel && <a href={tel} aria-label={t.call}><PhoneIcon size={19} /></a>}
         <Link href={bookHref} className="btn btn--primary" data-book="">{t.bookCallFree}</Link>
       </div>
-    </>
+    </aside>
   );
 }

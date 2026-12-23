@@ -9,6 +9,7 @@ import { submitLead, type LeadState } from "@/lib/actions/leads";
 import type { Dict } from "@/lib/i18n";
 import { Turnstile } from "./Turnstile";
 import { WhatsAppIcon, PhoneIcon, CheckCircleIcon } from "./Icons";
+import { telHref } from "@/lib/phone";
 
 const CODES = ["+20", "+966", "+971", "+965", "+974", "+44", "+1"];
 
@@ -124,7 +125,7 @@ export function LeadForm({ t, projectId, unitTypes, source, withMessage = false,
         {failed && (reach?.wa || reach?.tel) && (
           <div className="form-reach">
             {reach.wa && <a className="btn btn--outline-dark" href={`https://wa.me/${reach.wa}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={16} />{t.whatsapp}</a>}
-            {reach.tel && <a className="btn btn--outline-dark" href={`tel:${reach.tel}`}><PhoneIcon size={16} />{t.call}</a>}
+            {reach.tel && <a className="btn btn--outline-dark" href={telHref(reach.tel)}><PhoneIcon size={16} />{t.call}</a>}
           </div>
         )}
         <p className="form-note">{t.neverShare}</p>

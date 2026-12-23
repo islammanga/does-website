@@ -10,6 +10,7 @@ import { Header, Footer, FloatingContact } from "@/components/site/Chrome";
 import { TopShell } from "@/components/site/TopShell";
 import { Reveal } from "@/components/site/Reveal";
 import { Booking } from "@/components/site/Booking";
+import { fontVars } from "@/lib/fonts";
 import "../../site.css";
 
 export const dynamic = "force-dynamic";
@@ -29,12 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-// The redesign's fonts (design/HANDOFF.md §3): Cormorant Garamond + Outfit; Arabic: Amiri + IBM Plex Sans Arabic.
-const FONTS_EN =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap";
-const FONTS_AR =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Outfit:wght@300;400;500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap";
-
 export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
@@ -43,11 +38,8 @@ export default async function SiteLayout({ children, params }: { children: React
   const [settings, news] = await Promise.all([getSettings(), getNews()]);
 
   return (
-    <html lang={locale} dir={dirOf(locale)}>
+    <html lang={locale} dir={dirOf(locale)} className={fontVars}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href={locale === "ar" ? FONTS_AR : FONTS_EN} />
       </head>
       <body>
         <NavProgress />

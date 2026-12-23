@@ -10,6 +10,7 @@ import { dict, digits, fill, type Locale } from "@/lib/i18n";
 import { BUDGETS, METHODS, PAYS, TIMELINES, TIMES, bookingText } from "@/lib/booking";
 import { LeadForm } from "./LeadForm";
 import { CheckCircleIcon, PhoneIcon, WhatsAppIcon } from "./Icons";
+import { telHref } from "@/lib/phone";
 
 type Method = (typeof METHODS)[number];
 type St = { step: number; method?: Method; budget?: string; timeline?: string; pay?: string; day?: string; time?: string };
@@ -196,7 +197,7 @@ export function Booking({ locale, turnstileKey, wa, tel }: { locale: Locale; tur
           {(wa || tel) && (
             <div className="bk-foot">
               {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="lk-line"><WhatsAppIcon size={16} />{b.waNow}</a>}
-              {tel && <a href={`tel:${tel}`} className="lk-line"><PhoneIcon size={16} />{b.callNow}</a>}
+              {tel && <a href={telHref(tel)} className="lk-line"><PhoneIcon size={16} />{b.callNow}</a>}
             </div>
           )}
         </div>

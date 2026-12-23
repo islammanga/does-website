@@ -48,10 +48,10 @@
   --warning:        #B0703F;
 
   /* ---------- Type ---------- */
-  --font-display: "Cormorant Garamond", Georgia, serif;          /* 300 headlines, 400 names; italic = accent phrase */
-  --font-body:    "Outfit", system-ui, sans-serif;               /* 300–600 */
-  --font-display-ar: "Amiri", "Cormorant Garamond", serif;       /* Arabic headlines, names */
-  --font-body-ar:    "IBM Plex Sans Arabic", "Outfit", sans-serif;
+  --font-display: var(--f-display), "Cormorant Garamond", Georgia, serif;          /* 300 headlines, 400 names; italic = accent phrase */
+  --font-body:    var(--f-body), "Outfit", system-ui, sans-serif;               /* 300–600 */
+  --font-display-ar: var(--f-display-ar), "Amiri", var(--f-display), serif;       /* Arabic headlines, names */
+  --font-body-ar:    var(--f-body-ar), "IBM Plex Sans Arabic", var(--f-body), sans-serif;
 
   /* sizes (desktop → phone) */
   --fs-hero:   clamp(56px, 6.4vw, 96px);
@@ -569,8 +569,10 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, select:focus-visible,
 .pmap-item small { color: var(--on-dark-faint); font-size: 12px; }
 .pmap-none { padding: 18px; color: var(--on-dark-faint); font-size: 14px; }
 .pmap .maplibregl-ctrl-icon { filter: invert(1); }
-.pmap .maplibregl-ctrl-attrib { background: rgba(11,11,10,.8); color: var(--on-dark-faint); }
-.pmap .maplibregl-ctrl-attrib a { color: var(--gold); }
+/* Stronger than MapLibre's own white box, which loads after this file. */
+.pmap .maplibregl-ctrl.maplibregl-ctrl-attrib { background: rgba(11,11,10,.85); color: var(--on-dark-muted); }
+.pmap .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--gold); }
+.pmap .maplibregl-ctrl-attrib-button { background-color: rgba(242,209,154,.9); }
 .pmap .maplibregl-cooperative-gesture-screen { font-family: var(--font-body); }
 @media (max-width: 900px) {
   .pmap { grid-template-columns: 1fr; }
@@ -772,7 +774,7 @@ html[dir="rtl"] .h-quote p { font-style: normal; font-size: 23px; line-height: 1
 .fcard-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-md); background: var(--cream-2); }
 .fcard-photo img, .fcard-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
 .fcard:hover .fcard-photo img { transform: scale(1.05); }
-.fcard-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; background: #E9E0D1; color: var(--text-faint); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.fcard-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; background: #E9E0D1; color: var(--text-muted); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .fcard-ph b { font-family: var(--font-display); font-size: 30px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--copper-text); }
 .fcard .ftag { position: absolute; inset-inline-start: 14px; }
 .ftag { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: var(--r-xs); font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
@@ -843,6 +845,7 @@ html[dir="rtl"] .h-quote p { font-style: normal; font-size: 23px; line-height: 1
 .spot-name { display: flex; flex-direction: column; gap: 8px; }
 .spot-title { font-family: var(--font-display); font-size: clamp(34px, 3.2vw, 48px); font-weight: 300; line-height: 1; }
 .spot-on { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--cream-2); padding-top: 24px; }
+.spot-on .label { color: var(--text-faint); }
 .spot-projects { font-family: var(--font-display); font-style: italic; font-size: 26px; line-height: 1.3; color: #3D3730; }
 html[dir="rtl"] .spot-projects { font-style: normal; }
 .spot-where { font-size: 14px; color: var(--text-muted); }
@@ -1010,7 +1013,7 @@ html[dir="rtl"] .pc-go { transform: translateX(8px) rotate(-135deg); }
 html[dir="rtl"] .pc:hover .pc-go, html[dir="rtl"] .pc:focus-visible .pc-go { transform: scaleX(-1); }
 .pc:hover .pc-name, .pc:focus-visible .pc-name { transform: translateY(-4px); }
 .adv { position: relative; overflow: hidden; background: var(--ink); color: var(--on-dark); padding: 30px; display: flex; flex-direction: column; justify-content: space-between; }
-.adv .kicker { margin: 0; }
+.adv .kicker { margin: 0; color: var(--sand); } /* a dark card inside a light grid */
 .adv-ring { position: absolute; inset-inline-end: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; border: 1px solid var(--line-dark-2); }
 .adv-ring.small { inset-inline-end: -20px; top: -20px; width: 120px; height: 120px; border-color: var(--line-dark); }
 .adv-title { font-family: var(--font-display); font-size: 30px; line-height: 1.15; color: var(--on-dark-strong); }
@@ -1158,6 +1161,7 @@ html[dir="rtl"] .seg--dark button { font-size: 13px; }
 .pj-plans > div.hl { border-color: var(--copper); }
 .pj-plans b { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--text); }
 .pj-plans small { font-size: 12px; }
+.pj-plans .label { color: var(--text-faint); } /* white cards: the dark-page label colour is too pale here */
 .pj-amen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .pj-amen li { padding: 9px 16px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--paper); font-size: 14px; color: var(--text); }
 
@@ -1518,7 +1522,7 @@ html[dir="rtl"] .ab-step-n { font-style: normal; }
 .am-map svg { display: block; width: 100%; height: auto; }
 .am-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: amDraw 2.2s var(--ease-in-out) forwards; }
 @keyframes amDraw { to { stroke-dashoffset: 0; } }
-.am-sea { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 22px; fill: #8E7A62; }
+.am-sea { font-family: var(--font-display); font-style: italic; font-size: 22px; fill: #8E7A62; }
 .am-nile { font-size: 18px; fill: #7E9C9E; }
 html[dir="rtl"] .am-sea, html[dir="rtl"] .am-lab, html[dir="rtl"] .am-cairo { font-family: var(--font-display-ar); font-style: normal; }
 .am-cairo { font: 12px var(--font-body); letter-spacing: 2px; fill: #5E574F; }
@@ -1689,7 +1693,7 @@ html[dir="rtl"] .st-code { letter-spacing: 0; }
 @media (max-width: 760px) { .pv { padding-block: 56px 72px; } .pv-rows > div { grid-template-columns: 1fr; gap: 10px; padding-block: 28px; } .pv-rows dt { font-size: 25px; } }
 
 /* ============ LOADING (design/source/Loader.dc.html, Skeleton.dc.html) ============ */
-.ld { position: relative; min-height: 78vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(40% 45% at 50% 50%, #241c15, var(--ink) 70%); opacity: 0; animation: ldIn .5s ease .35s forwards; }
+.ld { position: relative; min-height: 100vh; min-height: 100svh; /* full screen: the footer stays out of view, so it doesn't jump when the page arrives */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(40% 45% at 50% 50%, #241c15, var(--ink) 70%); opacity: 0; animation: ldIn .5s ease .35s forwards; }
 @keyframes ldIn { to { opacity: 1; } }
 .ld-ring { position: absolute; width: 440px; height: 440px; max-width: 86vw; max-height: 86vw; border-radius: 50%; border: 1px dashed rgba(242, 209, 154, .12); }
 .ld-ring::after { content: ""; position: absolute; inset: 60px; border-radius: 50%; border: 1px solid transparent; border-top-color: rgba(210, 140, 89, .7); animation: ldSpin 2.4s linear infinite; }
@@ -1726,7 +1730,7 @@ body:has(.mf) .site-footer, body:has(.mf) .fab { display: none; }
 .mf { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ink); }
 .mf-bar { flex: none; display: flex; align-items: center; gap: 16px 20px; padding: 10px 24px; border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); background: var(--ink); color: var(--on-dark); }
 .mf-bar h1 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 300; line-height: 1; color: var(--on-dark-strong, #F3EBDD); white-space: nowrap; }
-.mf-form { flex: 1; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.mf-form { position: relative; /* keeps the hidden labels inside this scrolling row; without it they widen the page on phones */ flex: 1; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .mf-sel select { min-height: 38px; padding-block: 0; padding-inline: 14px 34px; border: 1px solid var(--line-dark-2, #3A342B); border-radius: 999px; background-color: var(--panel); color: var(--on-dark); font: 400 13.5px/1 var(--font-body); cursor: pointer; }
 .mf-sel select:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
 .mf-back { flex: none; color: var(--champagne); font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
@@ -1738,7 +1742,7 @@ html[dir="rtl"] .mf-back span { display: inline-block; transform: scaleX(-1); }
 @media (max-width: 760px) {
   body:has(.mf) > main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); } /* the phone's call bar */
   .mf-bar { padding: 8px 12px; gap: 10px; }
-  .mf-bar h1 { display: none; }
+  .mf-bar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* hidden but still the page heading */
   .mf-back { display: none; }
   .mf-sel select { min-height: 36px; font-size: 13px; }
 }

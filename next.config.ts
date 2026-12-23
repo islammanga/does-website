@@ -6,8 +6,9 @@ const CSP = [
   "default-src 'self'",
   // Next.js puts small inline scripts in every page; Turnstile is the bot check on forms.
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  // Fonts are served from the site itself (lib/fonts.ts).
+  "font-src 'self' data:",
   // Any https image: admins may paste photo links from other sites.
   "img-src 'self' data: blob: https:",
   // The map fetches its tiles and master-plan images; Supabase storage holds the uploads.
@@ -32,6 +33,9 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // The automated tests build into their own folder (playwright.config.ts), so their cached
+  // test-database data never mixes with a local copy of the live site.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

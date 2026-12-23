@@ -10,6 +10,7 @@ import { Destinations } from "@/components/site/home/Destinations";
 import { Spotlight } from "@/components/site/home/Spotlight";
 import { Shortlist } from "@/components/site/home/Shortlist";
 import { WhatsAppIcon, PhoneIcon } from "@/components/site/Icons";
+import { telHref } from "@/lib/phone";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -115,7 +116,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <JsonLd data={org} />
 
       <section className="h-hero">
-        <div className="h-hero-bg">{heroImg && <img src={heroImg} alt="" />}</div>
+        <div className="h-hero-bg">{heroImg && <img src={heroImg} alt="" width={1920} height={1080} fetchPriority="high" decoding="async" />}</div>
         <div className="h-hero-in">
           <span className="h-line" aria-hidden="true" />
           <p className="h-kicker">{kicker}</p>
@@ -263,7 +264,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <p>{t.ctaPriceBody}</p>
           <div className="h-cta-btns">
             {wa && <a className="btn btn--primary btn--lg" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t.whatsappUs}</a>}
-            {s.phone_number && <a className="btn btn-outline btn--lg" href={`tel:${s.phone_number}`}><PhoneIcon size={18} />{t.callNow}</a>}
+            {s.phone_number && <a className="btn btn-outline btn--lg" href={telHref(s.phone_number)}><PhoneIcon size={18} />{t.callNow}</a>}
             <Link className="btn btn-outline btn--lg" href={`${p}/contact`} data-book="">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="1" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
               {t.bookCall}
