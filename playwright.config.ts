@@ -22,10 +22,11 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    command: `npm run build && npx next start -p ${PORT}`,
+    // Own build folder (.next-test) and a fresh cache each run: never data cached from another database.
+    command: `rm -rf .next-test/cache && npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/en`,
     timeout: 300_000,
     reuseExistingServer: false,
-    env: { ...blank, SUPABASE_URL: env.SUPABASE_URL, SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY },
+    env: { ...blank, NEXT_DIST_DIR: ".next-test", SUPABASE_URL: env.SUPABASE_URL, SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY },
   },
 });

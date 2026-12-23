@@ -1,5 +1,6 @@
 node_modules
 .next
+.next-test
 .open-next
 .wrangler
 .env
