@@ -1,0 +1,22 @@
+{
+  "slug": "hyde-park",
+  "source_page": "https://www.hydeparkdevelopments.com/projects/new-cairo",
+  "cover": "https://assets.live.beyond-creation.net/hydepark/central_banner2_10a96184b8.webp",
+  "gallery": [
+    "https://assets.live.beyond-creation.net/hydepark/central_banner1_2d175d19ce.webp",
+    "https://assets.live.beyond-creation.net/hydepark/central_banner3_d6bc7b4692.webp",
+    "https://assets.live.beyond-creation.net/hydepark/Grand_Park_villas_slider_11zon_702f79c080.jpg",
+    "https://assets.live.beyond-creation.net/hydepark/gardenville_slider_11zon_e8ea95d953.jpg",
+    "https://assets.live.beyond-creation.net/hydepark/greens_banner_001e910558.jpg",
+    {
+      "url": "https://assets.live.beyond-creation.net/hydepark/nc_phasebanner_7376dabeb2.jpg",
+      "crop": "landscape-top"
+    }
+  ],
+  "master_plan": "https://assets.live.beyond-creation.net/hydepark/masterplan_of_New_Cairo_D_37059db1e2.png",
+  "description_en": "Hyde Park New Cairo is the flagship community of Hyde Park Developments, set along South 90th Street in the Fifth Settlement, close to the American University in Cairo. At its heart is Central Park, a 15-acre landscaped park with walking trails, play areas and open lawns. Around it are neighbourhoods of standalone villas, townhouses and apartments, each with its own green spaces.",
+  "description_ar": "هايد بارك القاهرة الجديدة هو المشروع الرئيسي لشركة هايد بارك للتطوير العقاري، على شارع التسعين الجنوبي في التجمع الخامس بالقرب من الجامعة الأمريكية بالقاهرة. في قلبه سنترال بارك، حديقة بمساحة ١٥ فدانًا تضم ممرات للمشي ومناطق لعب ومساحات خضراء مفتوحة. وتحيط بها أحياء من الفيلات المستقلة والتاون هاوس والشقق، لكل منها مساحاتها الخضراء.",
+  "amenities_en": "Central Park (15 acres)\nClubhouse\nWalking and jogging trails\nKids' play areas\nCommercial area\n24/7 security",
+  "amenities_ar": "سنترال بارك (١٥ فدانًا)\nنادٍ اجتماعي\nممرات للمشي والجري\nمناطق لعب للأطفال\nمنطقة تجارية\nأمن على مدار الساعة",
+  "note": "Photos from the developer's official website (source_page). Texts written by Dose; check before publishing."
+}

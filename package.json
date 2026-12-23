@@ -12,7 +12,8 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test:setup": "node scripts/staging-setup.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "project-media": "node scripts/project-media.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
