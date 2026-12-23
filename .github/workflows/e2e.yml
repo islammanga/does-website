@@ -1,0 +1,61 @@
+# Browser tests (docs/TESTING.md) on every push to main, against the dose-test
+# Supabase project, never the live one. Needs four repository secrets:
+# TEST_SUPABASE_URL, TEST_SUPABASE_ANON_KEY, TEST_SUPABASE_SERVICE_ROLE_KEY, TEST_SUPABASE_DB_URL.
+# Until they are added, the run is skipped with a note instead of failing.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One run at a time: every run shares the same test database.
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TEST_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+      TEST_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}
+      TEST_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.TEST_SUPABASE_SERVICE_ROLE_KEY }}
+      TEST_SUPABASE_DB_URL: ${{ secrets.TEST_SUPABASE_DB_URL }}
+    steps:
+      - name: Check the test secrets are set
+        id: ready
+        run: |
+          if [ -z "$TEST_SUPABASE_URL" ] || [ -z "$TEST_SUPABASE_ANON_KEY" ] || [ -z "$TEST_SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$TEST_SUPABASE_DB_URL" ]; then
+            echo "::notice::Tests skipped: add the four TEST_SUPABASE_* secrets (docs/TESTING.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v5
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.ready.outputs.ok == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.ready.outputs.ok == 'true'
+        name: Prepare the test database
+        run: npm run test:setup
+      - if: steps.ready.outputs.ok == 'true'
+        name: Run the tests
+        run: npm run test:e2e
+      - if: failure() && steps.ready.outputs.ok == 'true'
+        name: Keep the report of what failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

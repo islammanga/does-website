@@ -36,3 +36,18 @@ npm run test:e2e
 This builds the site, starts it on port 3210 against the test database, and runs every test (a few minutes). A failing test prints what it expected and what it found. A screenshot and a step-by-step trace are kept in `test-results/` (open with `npx playwright show-trace <file>`).
 
 After adding a new `supabase/NN-….sql` file, run `npm run test:setup` again before testing.
+
+## On GitHub, after every push
+
+`.github/workflows/e2e.yml` runs the same tests on every push to `main`, against the same test project (it also runs any new SQL files there first). Its result is the **Tests** check next to each commit on GitHub: ✓ green means all tests passed, ✗ red means one failed. Open it to see which one; the screenshots and traces are under **Artifacts → test-report**. The live site deploys whatever the result, so a red check means "look at this soon", not "nothing was published".
+
+It needs four secrets, added once in GitHub: **repository → Settings → Secrets and variables → Actions → New repository secret**. Use these names, with the values from `.env.test.local`:
+
+| Secret name | Value from `.env.test.local` |
+|---|---|
+| `TEST_SUPABASE_URL` | `SUPABASE_URL` |
+| `TEST_SUPABASE_ANON_KEY` | `SUPABASE_ANON_KEY` |
+| `TEST_SUPABASE_SERVICE_ROLE_KEY` | `SUPABASE_SERVICE_ROLE_KEY` |
+| `TEST_SUPABASE_DB_URL` | `SUPABASE_DB_URL` |
+
+Until all four exist, the run is skipped with a note instead of failing. To run it by hand: **Actions → Tests → Run workflow**.
