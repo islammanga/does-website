@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
+  // Browsers and crawlers still ask for /favicon.ico; the icon itself is src/app/icon.png.
+  async redirects() {
+    return [{ source: "/favicon.ico", destination: "/icon.png", permanent: true }];
+  },
   // Images are served straight from Supabase Storage; Cloudflare's free plan
   // has no Next.js image optimiser, so we skip it.
   images: { unoptimized: true },
